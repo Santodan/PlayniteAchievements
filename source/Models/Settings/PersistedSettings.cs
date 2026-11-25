@@ -49,12 +49,12 @@ namespace PlayniteAchievements.Models.Settings
         public const string DefaultTestUnlockHotkey = "Ctrl+Alt+T";
         public const string DefaultWorkshopHotkey = "Ctrl+Alt+W";
         public const string DefaultAchievementEditorHotkey = "Ctrl+Alt+E";
-        public const string DefaultViewAchievementsControllerHotkey = "XInput: Back+Y";
-        public const string DefaultManageAchievementsControllerHotkey = "XInput: Back+X";
-        public const string DefaultOverviewControllerHotkey = "XInput: Back+B";
+        public const string DefaultViewAchievementsControllerHotkey = "XInput: View+Y";
+        public const string DefaultManageAchievementsControllerHotkey = "XInput: View+X";
+        public const string DefaultOverviewControllerHotkey = "XInput: View+B";
         public const string DefaultOpenSettingsControllerHotkey = "";
         public const string DefaultCategoryModeControllerHotkey = "";
-        public const string DefaultTestUnlockControllerHotkey = "XInput: Back+LB";
+        public const string DefaultTestUnlockControllerHotkey = "XInput: View+LB";
         public const string DefaultWorkshopControllerHotkey = "";
         public const string DefaultAchievementEditorControllerHotkey = "";
 

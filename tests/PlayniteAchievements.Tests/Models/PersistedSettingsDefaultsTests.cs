@@ -1153,10 +1153,10 @@ namespace PlayniteAchievements.Models.Tests
             var settings = new PersistedSettings();
 
             Assert.IsFalse(settings.EnableControllerHotkeys);
-            Assert.AreEqual("XInput: Back+Y", settings.ViewAchievementsControllerHotkey);
-            Assert.AreEqual("XInput: Back+X", settings.ManageAchievementsControllerHotkey);
-            Assert.AreEqual("XInput: Back+B", settings.OverviewControllerHotkey);
-            Assert.AreEqual("XInput: Back+LB", settings.TestUnlockControllerHotkey);
+            Assert.AreEqual("XInput: View+Y", settings.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: View+X", settings.ManageAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: View+B", settings.OverviewControllerHotkey);
+            Assert.AreEqual("XInput: View+LB", settings.TestUnlockControllerHotkey);
             Assert.AreEqual(string.Empty, settings.OpenSettingsControllerHotkey);
             Assert.AreEqual(string.Empty, settings.CategoryModeControllerHotkey);
             Assert.AreEqual(string.Empty, settings.WorkshopControllerHotkey);
@@ -1170,19 +1170,19 @@ namespace PlayniteAchievements.Models.Tests
             {
                 EnableControllerHotkeys = true,
                 ViewAchievementsControllerHotkey = "DInput: 10+4",
-                WorkshopControllerHotkey = "XInput: Guide+A"
+                WorkshopControllerHotkey = "XInput: Xbox+A"
             };
 
             var clone = settings.Clone();
             Assert.IsTrue(clone.EnableControllerHotkeys);
             Assert.AreEqual("DInput: 4+10", clone.ViewAchievementsControllerHotkey);
-            Assert.AreEqual("XInput: Guide+A", clone.WorkshopControllerHotkey);
+            Assert.AreEqual("XInput: Xbox+A", clone.WorkshopControllerHotkey);
 
             var target = new PersistedSettings();
             target.CopyFrom(settings);
             Assert.IsTrue(target.EnableControllerHotkeys);
             Assert.AreEqual("DInput: 4+10", target.ViewAchievementsControllerHotkey);
-            Assert.AreEqual("XInput: Guide+A", target.WorkshopControllerHotkey);
+            Assert.AreEqual("XInput: Xbox+A", target.WorkshopControllerHotkey);
 
             settings.ViewAchievementsControllerHotkey = "XInput: Nope";
             Assert.AreEqual(string.Empty, settings.ViewAchievementsControllerHotkey);

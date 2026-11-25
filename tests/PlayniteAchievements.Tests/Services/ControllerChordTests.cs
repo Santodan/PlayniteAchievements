@@ -15,7 +15,7 @@ namespace PlayniteAchievements.Services.Tests
         public void Press_CompletesTheFullHeldSet()
         {
             Assert.IsTrue(ControllerChord.TryGetPressedChord(Change(Back, Back | Y), out var chord));
-            Assert.AreEqual("XInput: Back+Y", chord.ToString());
+            Assert.AreEqual("XInput: View+Y", chord.ToString());
         }
 
         [TestMethod]
@@ -51,7 +51,7 @@ namespace PlayniteAchievements.Services.Tests
             Assert.IsNull(capture.Observe(Change(Back | Y, Y)));
 
             var captured = capture.Observe(Change(Y, 0));
-            Assert.AreEqual("XInput: Back+Y", captured?.ToString());
+            Assert.AreEqual("XInput: View+Y", captured?.ToString());
             Assert.IsTrue(capture.Pending.IsEmpty);
         }
 

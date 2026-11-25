@@ -9,9 +9,10 @@ namespace PlayniteAchievements.Models.Tests
         [TestMethod]
         public void TryParse_NormalizesToCanonicalText()
         {
-            AssertCanonical("XInput: Back+Y", "XInput: Back+Y");
-            AssertCanonical("xinput:y+back", "XInput: Back+Y");
-            AssertCanonical("XInput: A + LT + Guide", "XInput: Guide+LT+A");
+            AssertCanonical("XInput: View+Y", "XInput: View+Y");
+            AssertCanonical("xinput:y+view", "XInput: View+Y");
+            AssertCanonical("XInput: Back+Start+Guide", "XInput: Xbox+View+Menu");
+            AssertCanonical("XInput: A + LT + Xbox", "XInput: Xbox+LT+A");
             AssertCanonical("DInput: 10+4", "DInput: 4+10");
             AssertCanonical("dinput: povup+1", "DInput: 1+PovUp");
             AssertCanonical("DInput: 32", "DInput: 32");
@@ -29,7 +30,7 @@ namespace PlayniteAchievements.Models.Tests
         [TestMethod]
         public void TryParse_RejectsMalformedText()
         {
-            Assert.IsFalse(ControllerHotkeyGesture.TryParse("Back+Y", out _));
+            Assert.IsFalse(ControllerHotkeyGesture.TryParse("View+Y", out _));
             Assert.IsFalse(ControllerHotkeyGesture.TryParse("XInput:", out _));
             Assert.IsFalse(ControllerHotkeyGesture.TryParse("XInput: Z", out _));
             Assert.IsFalse(ControllerHotkeyGesture.TryParse("XInput: 4", out _));
@@ -43,8 +44,8 @@ namespace PlayniteAchievements.Models.Tests
         [TestMethod]
         public void Equality_ComparesSourceAndButtons()
         {
-            Assert.AreEqual(Parse("XInput: Back+Y"), Parse("XInput: Y+Back"));
-            Assert.AreNotEqual(Parse("XInput: Back+Y"), Parse("XInput: Y"));
+            Assert.AreEqual(Parse("XInput: View+Y"), Parse("XInput: Y+View"));
+            Assert.AreNotEqual(Parse("XInput: View+Y"), Parse("XInput: Y"));
             Assert.AreNotEqual(Parse("XInput: A"), Parse("DInput: 13"));
             Assert.AreEqual(ControllerHotkeyGesture.Empty, Parse(""));
         }
@@ -62,7 +63,7 @@ namespace PlayniteAchievements.Models.Tests
         [TestMethod]
         public void ToDisplayString_FormatsNumberedButtons()
         {
-            Assert.AreEqual("Back + Y", Parse("XInput: Back+Y").ToDisplayString("Button {0}"));
+            Assert.AreEqual("View + Y", Parse("XInput: View+Y").ToDisplayString("Button {0}"));
             Assert.AreEqual("Button 4 + Button 10 + Up", Parse("DInput: 10+4+PovUp").ToDisplayString("Button {0}"));
         }
 

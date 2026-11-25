@@ -17,8 +17,8 @@ namespace PlayniteAchievements.Models.Settings
 
     /// <summary>
     /// An order-free set of controller buttons bound to an achievement action. It matches when the
-    /// held set on one controller becomes exactly this set, so "Y" and "Back+Y" can coexist.
-    /// Stored as text such as "XInput: Back+Y" or "DInput: 4+10+PovUp".
+    /// held set on one controller becomes exactly this set, so "Y" and "View+Y" can coexist.
+    /// Stored as text such as "XInput: View+Y" or "DInput: 4+10+PovUp".
     /// </summary>
     public sealed class ControllerHotkeyGesture : IEquatable<ControllerHotkeyGesture>
     {
@@ -54,11 +54,12 @@ namespace PlayniteAchievements.Models.Settings
         private const string DInputPrefix = "DInput";
 
         // Canonical token order: system buttons, shoulders, sticks, d-pad, face buttons.
+        // System buttons use the names printed on current Xbox controllers.
         private static readonly KeyValuePair<string, ulong>[] XInputTokens =
         {
-            new KeyValuePair<string, ulong>("Guide", XInputGuide),
-            new KeyValuePair<string, ulong>("Back", XInputBack),
-            new KeyValuePair<string, ulong>("Start", XInputStart),
+            new KeyValuePair<string, ulong>("Xbox", XInputGuide),
+            new KeyValuePair<string, ulong>("View", XInputBack),
+            new KeyValuePair<string, ulong>("Menu", XInputStart),
             new KeyValuePair<string, ulong>("LB", XInputLeftShoulder),
             new KeyValuePair<string, ulong>("RB", XInputRightShoulder),
             new KeyValuePair<string, ulong>("LT", XInputLeftTrigger),
@@ -73,6 +74,14 @@ namespace PlayniteAchievements.Models.Settings
             new KeyValuePair<string, ulong>("B", XInputB),
             new KeyValuePair<string, ulong>("X", XInputX),
             new KeyValuePair<string, ulong>("Y", XInputY)
+        };
+
+        // Xbox 360 names for the same buttons, still accepted when parsing.
+        private static readonly KeyValuePair<string, ulong>[] XInputTokenAliases =
+        {
+            new KeyValuePair<string, ulong>("Guide", XInputGuide),
+            new KeyValuePair<string, ulong>("Back", XInputBack),
+            new KeyValuePair<string, ulong>("Start", XInputStart)
         };
 
         private static readonly KeyValuePair<string, ulong>[] DInputPovTokens =
@@ -199,7 +208,7 @@ namespace PlayniteAchievements.Models.Settings
         }
 
         /// <summary>
-        /// Stored form, e.g. "XInput: Back+Y". Empty for <see cref="Empty"/>.
+        /// Stored form, e.g. "XInput: View+Y". Empty for <see cref="Empty"/>.
         /// </summary>
         public override string ToString()
         {
@@ -306,7 +315,7 @@ namespace PlayniteAchievements.Models.Settings
             bit = 0;
             if (source == ControllerHotkeySource.XInput)
             {
-                foreach (var entry in XInputTokens)
+                foreach (var entry in XInputTokens.Concat(XInputTokenAliases))
                 {
                     if (string.Equals(entry.Key, token, StringComparison.OrdinalIgnoreCase))
                     {
