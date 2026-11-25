@@ -1148,6 +1148,47 @@ namespace PlayniteAchievements.Models.Tests
         }
 
         [TestMethod]
+        public void Constructor_DefaultsControllerHotkeysOffWithBindings()
+        {
+            var settings = new PersistedSettings();
+
+            Assert.IsFalse(settings.EnableControllerHotkeys);
+            Assert.AreEqual("XInput: Back+Y", settings.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Back+X", settings.ManageAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Back+B", settings.OverviewControllerHotkey);
+            Assert.AreEqual("XInput: Back+LB", settings.TestUnlockControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.OpenSettingsControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.CategoryModeControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.WorkshopControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.AchievementEditorControllerHotkey);
+        }
+
+        [TestMethod]
+        public void ControllerHotkeys_SurviveCloneAndCopy()
+        {
+            var settings = new PersistedSettings
+            {
+                EnableControllerHotkeys = true,
+                ViewAchievementsControllerHotkey = "DInput: 10+4",
+                WorkshopControllerHotkey = "XInput: Guide+A"
+            };
+
+            var clone = settings.Clone();
+            Assert.IsTrue(clone.EnableControllerHotkeys);
+            Assert.AreEqual("DInput: 4+10", clone.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Guide+A", clone.WorkshopControllerHotkey);
+
+            var target = new PersistedSettings();
+            target.CopyFrom(settings);
+            Assert.IsTrue(target.EnableControllerHotkeys);
+            Assert.AreEqual("DInput: 4+10", target.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Guide+A", target.WorkshopControllerHotkey);
+
+            settings.ViewAchievementsControllerHotkey = "XInput: Nope";
+            Assert.AreEqual(string.Empty, settings.ViewAchievementsControllerHotkey);
+        }
+
+        [TestMethod]
         public void GridLayoutSettings_NormalizeInvalidValues()
         {
             var settings = new PersistedSettings();
