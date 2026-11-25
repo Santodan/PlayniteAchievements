@@ -332,6 +332,38 @@ namespace PlayniteAchievements.ViewModels
             AddDuplicateHotkeyError(testUnlockValid, testUnlockGesture, assignedGestures, duplicateMessage, errors);
             AddDuplicateHotkeyError(workshopValid, workshopGesture, assignedGestures, duplicateMessage, errors);
             AddDuplicateHotkeyError(editorValid, editorGesture, assignedGestures, duplicateMessage, errors);
+
+            // Controller combinations are a separate namespace: a pad chord never collides with a key.
+            var assignedControllerGestures = new List<ControllerHotkeyGesture>();
+            foreach (var text in new[]
+            {
+                persisted.ViewAchievementsControllerHotkey,
+                persisted.ManageAchievementsControllerHotkey,
+                persisted.OverviewControllerHotkey,
+                persisted.OpenSettingsControllerHotkey,
+                persisted.CategoryModeControllerHotkey,
+                persisted.TestUnlockControllerHotkey,
+                persisted.WorkshopControllerHotkey,
+                persisted.AchievementEditorControllerHotkey,
+            })
+            {
+                if (!ControllerHotkeyGesture.TryParse(text, out var gesture) || gesture == null || gesture.IsEmpty)
+                {
+                    continue;
+                }
+
+                if (assignedControllerGestures.Contains(gesture))
+                {
+                    if (!errors.Contains(duplicateMessage))
+                    {
+                        errors.Add(duplicateMessage);
+                    }
+
+                    break;
+                }
+
+                assignedControllerGestures.Add(gesture);
+            }
         }
 
         private void ApplyThemeResources()
