@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 using Playnite.SDK;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Services.UI
 {
@@ -84,7 +85,7 @@ namespace PlayniteAchievements.Services.UI
             var unmatched = new List<string>();
             try
             {
-                foreach (var path in EnumerateHidPaths())
+                foreach (var path in HidInterfacePaths.Enumerate())
                 {
                     // Both HID path formats embed the vendor hex ("&vid_054c&" for USB,
                     // "_vid&0002054c_" for Bluetooth), so this prefilter avoids opening every
@@ -671,76 +672,6 @@ namespace PlayniteAchievements.Services.UI
             return interfaceNumber >= 2 && interfaceNumber <= 5;
         }
 
-        private static IEnumerable<string> EnumerateHidPaths()
-        {
-            var buffer = ReadHidInterfaceList();
-            if (buffer == null)
-            {
-                yield break;
-            }
-
-            // The buffer is a multi-sz block: null-separated paths ending in an empty string.
-            var current = new StringBuilder();
-            foreach (var c in buffer)
-            {
-                if (c != '\0')
-                {
-                    current.Append(c);
-                    continue;
-                }
-
-                if (current.Length == 0)
-                {
-                    yield break;
-                }
-
-                yield return current.ToString();
-                current.Clear();
-            }
-        }
-
-        /// <summary>
-        /// Fetches the present HID interface paths as a multi-sz block, retrying when a device
-        /// arrives between sizing the buffer and filling it (CR_BUFFER_SMALL).
-        /// </summary>
-        private static char[] ReadHidInterfaceList()
-        {
-            const int CR_SUCCESS = 0;
-            const int CR_BUFFER_SMALL = 0x1A;
-
-            var hidGuid = NativeMethods.GuidDevInterfaceHid;
-            for (var attempt = 0; attempt < 3; attempt++)
-            {
-                if (NativeMethods.CM_Get_Device_Interface_List_SizeW(
-                        out var length,
-                        ref hidGuid,
-                        null,
-                        NativeMethods.CM_GET_DEVICE_INTERFACE_LIST_PRESENT) != CR_SUCCESS || length < 2)
-                {
-                    return null;
-                }
-
-                var buffer = new char[length];
-                var result = NativeMethods.CM_Get_Device_Interface_ListW(
-                    ref hidGuid,
-                    null,
-                    buffer,
-                    length,
-                    NativeMethods.CM_GET_DEVICE_INTERFACE_LIST_PRESENT);
-                if (result == CR_SUCCESS)
-                {
-                    return buffer;
-                }
-
-                if (result != CR_BUFFER_SMALL)
-                {
-                    return null;
-                }
-            }
-
-            return null;
-        }
-
         private static void LogInventory(List<Pad> pads, List<string> unmatched, ILogger logger)
         {
             if (logger == null)
@@ -799,10 +730,7 @@ namespace PlayniteAchievements.Services.UI
             public const uint FILE_SHARE_READ = 0x00000001;
             public const uint FILE_SHARE_WRITE = 0x00000002;
             public const uint OPEN_EXISTING = 3;
-            public const uint CM_GET_DEVICE_INTERFACE_LIST_PRESENT = 0x00000001;
             public const int HIDP_STATUS_SUCCESS = 0x00110000;
-
-            public static Guid GuidDevInterfaceHid = new Guid("4D1E55B2-F16F-11CF-88CB-001111000030");
 
             [StructLayout(LayoutKind.Sequential)]
             public struct HiddAttributes
@@ -826,21 +754,6 @@ namespace PlayniteAchievements.Services.UI
                 public ushort OutputReportByteLength;
                 public ushort FeatureReportByteLength;
             }
-
-            [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-            public static extern int CM_Get_Device_Interface_List_SizeW(
-                out uint pulLen,
-                ref Guid interfaceClassGuid,
-                string deviceID,
-                uint ulFlags);
-
-            [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-            public static extern int CM_Get_Device_Interface_ListW(
-                ref Guid interfaceClassGuid,
-                string deviceID,
-                char[] buffer,
-                uint bufferLen,
-                uint ulFlags);
 
             [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
             public static extern SafeFileHandle CreateFileW(
