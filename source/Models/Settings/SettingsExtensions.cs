@@ -113,6 +113,15 @@ namespace PlayniteAchievements.Models.Settings
             target.TestUnlockHotkey = source.TestUnlockHotkey;
             target.WorkshopHotkey = source.WorkshopHotkey;
             target.AchievementEditorHotkey = source.AchievementEditorHotkey;
+            target.EnableControllerHotkeys = source.EnableControllerHotkeys;
+            target.ViewAchievementsControllerHotkey = source.ViewAchievementsControllerHotkey;
+            target.ManageAchievementsControllerHotkey = source.ManageAchievementsControllerHotkey;
+            target.OverviewControllerHotkey = source.OverviewControllerHotkey;
+            target.OpenSettingsControllerHotkey = source.OpenSettingsControllerHotkey;
+            target.CategoryModeControllerHotkey = source.CategoryModeControllerHotkey;
+            target.TestUnlockControllerHotkey = source.TestUnlockControllerHotkey;
+            target.WorkshopControllerHotkey = source.WorkshopControllerHotkey;
+            target.AchievementEditorControllerHotkey = source.AchievementEditorControllerHotkey;
 
             target.HiddenManageSidebarStatGroups = source.HiddenManageSidebarStatGroups;
             target.EnableCaptureTestFolder = source.EnableCaptureTestFolder;
