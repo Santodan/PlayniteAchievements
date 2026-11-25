@@ -49,6 +49,25 @@
                             <CheckBox IsChecked="{Binding Persisted.EnableGlobalAchievementHotkeys}"/>
                         </controls:SettingRow>
 
+                        <!-- Column headers for the capture buttons below. The hidden CheckBox reserves
+                             the same width as each row's enable checkbox so the headers line up. -->
+                        <controls:SettingRow Margin="{StaticResource PlayAch.Thickness.Bottom.Sm}">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Visibility="Hidden"
+                                          VerticalAlignment="Center"
+                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <TextBlock Text="{DynamicResource LOCPlayAch_Hotkeys_KeyboardColumn}"
+                                           Style="{StaticResource MutedTextStyle}"
+                                           Width="150"
+                                           TextAlignment="Center"
+                                           Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <TextBlock Text="{DynamicResource LOCPlayAch_Hotkeys_ControllerColumn}"
+                                           Style="{StaticResource MutedTextStyle}"
+                                           Width="150"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </controls:SettingRow>
+
                         <controls:SettingRow Label="{DynamicResource LOCPlayAch_Menu_ViewAchievements}">
                             <StackPanel Orientation="Horizontal">
                                 <CheckBox IsChecked="{Binding Persisted.EnableViewAchievementsHotkey}"
