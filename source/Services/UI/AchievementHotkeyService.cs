@@ -237,7 +237,9 @@ namespace PlayniteAchievements.Services.UI
                 _controllerCategoryModeGesture = ResolveControllerGesture(persisted.EnableCategoryModeHotkey, persisted.CategoryModeControllerHotkey);
             }
 
-            var active = _controllerBindings.Count > 0 || !_controllerCategoryModeGesture.IsEmpty;
+            // In desktop mode B backs out of windows, so the poller runs whenever the switch is on.
+            var active = persisted?.EnableControllerHotkeys == true &&
+                         (_controllerBindings.Count > 0 || !_controllerCategoryModeGesture.IsEmpty || !IsFullscreenMode());
             _logger?.Debug(
                 $"Refreshing controller hotkeys. enabled={persisted?.EnableControllerHotkeys == true}, bindings={string.Join(", ", _controllerBindings.Select(binding => $"{binding.Key}='{binding.Value}'"))}, categoryMode='{_controllerCategoryModeGesture}'");
 
@@ -324,11 +326,30 @@ namespace PlayniteAchievements.Services.UI
                     _controllerCategoryModeGesture.Equals(chord))
                 {
                     _tryFlipCategoryMode?.Invoke();
+                    return;
+                }
+
+                // Fullscreen mode routes B through Playnite's own controller events.
+                if (ControllerWindowBack.IsBackChord(chord) && !IsFullscreenMode())
+                {
+                    ControllerWindowBack.TrySendBack();
                 }
             }
             catch (Exception ex)
             {
                 _logger?.Debug(ex, "Failed to process controller hotkey input.");
+            }
+        }
+
+        private bool IsFullscreenMode()
+        {
+            try
+            {
+                return _api?.ApplicationInfo?.Mode == ApplicationMode.Fullscreen;
+            }
+            catch
+            {
+                return false;
             }
         }
 
