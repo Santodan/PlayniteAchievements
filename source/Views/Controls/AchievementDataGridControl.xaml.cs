@@ -23,6 +23,7 @@ using PlayniteAchievements.ViewModels.Items;
 using PlayniteAchievements.ViewModels.ManageAchievements;
 using PlayniteAchievements.Views.Helpers;
 using PlayniteAchievements.Views.ThemeIntegration.Base;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.Controls
 {
@@ -4416,7 +4417,7 @@ namespace PlayniteAchievements.Views.Controls
 
         public bool OpenColumnVisibilityMenuForController()
         {
-            var header = Services.UI.FullscreenControllerNavigationService.GetFocusedDataGridColumnHeader(AchievementsDataGrid);
+            var header = FullscreenControllerNavigationService.GetFocusedDataGridColumnHeader(AchievementsDataGrid);
             if (header == null)
             {
                 return false;
@@ -4431,12 +4432,12 @@ namespace PlayniteAchievements.Views.Controls
 
         public bool IsColumnHeaderFocusedForController()
         {
-            return Services.UI.FullscreenControllerNavigationService.IsFocusWithinDataGridColumnHeader(AchievementsDataGrid);
+            return FullscreenControllerNavigationService.IsFocusWithinDataGridColumnHeader(AchievementsDataGrid);
         }
 
         public bool ActivateFocusedColumnHeaderForController()
         {
-            return Services.UI.FullscreenControllerNavigationService.ActivateFocusedDataGridColumnHeader(AchievementsDataGrid);
+            return FullscreenControllerNavigationService.ActivateFocusedDataGridColumnHeader(AchievementsDataGrid);
         }
 
         public bool OpenFocusedControlBarMenuForController()
@@ -4471,7 +4472,7 @@ namespace PlayniteAchievements.Views.Controls
             Views.Helpers.ContextMenuStyleHelper.ApplyAchievementContextMenuStyle(owner, menu);
             if (useControllerPlacement)
             {
-                return Services.UI.FullscreenControllerNavigationService.OpenContextMenu(owner, menu);
+                return FullscreenControllerNavigationService.OpenContextMenu(owner, menu);
             }
 
             menu.Placement = PlacementMode.Bottom;

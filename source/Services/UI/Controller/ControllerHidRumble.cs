@@ -5,9 +5,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 using Playnite.SDK;
-using PlayniteAchievements.Services.UI.Controller;
 
-namespace PlayniteAchievements.Services.UI
+namespace PlayniteAchievements.Services.UI.Controller
 {
     /// <summary>
     /// Rumbles controllers that expose no XInput device of their own: DualSense, DualShock 4, and

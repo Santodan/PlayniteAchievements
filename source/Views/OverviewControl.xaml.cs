@@ -24,6 +24,7 @@ using PlayniteAchievements.ViewModels;
 using PlayniteAchievements.ViewModels.Items;
 using PlayniteAchievements.Views.Helpers;
 using PlayniteAchievements.Views.Showcase;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views
 {

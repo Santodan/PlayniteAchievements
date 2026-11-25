@@ -25,6 +25,7 @@ using PlayniteAchievements.ViewModels.ManageAchievements;
 using PlayniteAchievements.Views.Dialogs;
 using PlayniteAchievements.Views.Helpers;
 using PlayniteAchievements.Views.Settings.Notifications;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.ManageAchievements
 {

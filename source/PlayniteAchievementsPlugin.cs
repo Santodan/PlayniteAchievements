@@ -47,6 +47,7 @@ using System.Windows.Threading;
 using LiveCharts;
 using LiveCharts.Configurations;
 using LiveCharts.Wpf;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements
 {
