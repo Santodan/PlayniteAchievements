@@ -269,6 +269,8 @@ namespace PlayniteAchievements.Models.Settings
         private bool _enableAchievementCompactLockedListControl = true;
         private bool _enableAchievementProgressBarControl = true;
         private bool _enableAchievementStatsControl = true;
+        private bool _statsControlShowRarity = true;
+        private bool _statsControlShowTags = true;
         private bool _enableAchievementButtonControl = true;
         private bool _enableAchievementViewItemControl = true;
         private bool _enableAchievementPieChartControl = true;
@@ -2992,6 +2994,24 @@ namespace PlayniteAchievements.Models.Settings
         }
 
         /// <summary>
+        /// When true, the modern stats control lists the rarity tier rows.
+        /// </summary>
+        public bool StatsControlShowRarity
+        {
+            get => _statsControlShowRarity;
+            set => SetValue(ref _statsControlShowRarity, value);
+        }
+
+        /// <summary>
+        /// When true, the modern stats control lists one row per achievement tag.
+        /// </summary>
+        public bool StatsControlShowTags
+        {
+            get => _statsControlShowTags;
+            set => SetValue(ref _statsControlShowTags, value);
+        }
+
+        /// <summary>
         /// When true, enables the modern button control.
         /// </summary>
         public bool EnableAchievementButtonControl
@@ -3770,6 +3790,8 @@ namespace PlayniteAchievements.Models.Settings
                 EnableAchievementCompactLockedListControl = this.EnableAchievementCompactLockedListControl,
                 EnableAchievementProgressBarControl = this.EnableAchievementProgressBarControl,
                 EnableAchievementStatsControl = this.EnableAchievementStatsControl,
+                StatsControlShowRarity = this.StatsControlShowRarity,
+                StatsControlShowTags = this.StatsControlShowTags,
                 EnableAchievementButtonControl = this.EnableAchievementButtonControl,
                 EnableAchievementViewItemControl = this.EnableAchievementViewItemControl,
                 EnableAchievementPieChartControl = this.EnableAchievementPieChartControl,
@@ -3911,6 +3933,8 @@ namespace PlayniteAchievements.Models.Settings
             EnableAchievementCompactLockedListControl = defaults.EnableAchievementCompactLockedListControl;
             EnableAchievementProgressBarControl = defaults.EnableAchievementProgressBarControl;
             EnableAchievementStatsControl = defaults.EnableAchievementStatsControl;
+            StatsControlShowRarity = defaults.StatsControlShowRarity;
+            StatsControlShowTags = defaults.StatsControlShowTags;
             EnableAchievementButtonControl = defaults.EnableAchievementButtonControl;
             EnableAchievementViewItemControl = defaults.EnableAchievementViewItemControl;
             EnableAchievementPieChartControl = defaults.EnableAchievementPieChartControl;
