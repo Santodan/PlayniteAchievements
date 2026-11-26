@@ -17,6 +17,15 @@ namespace PlayniteAchievements.Models.Tests
     public class PersistedSettingsDefaultsTests
     {
         [TestMethod]
+        public void StatsControl_ShowsRarityAndTagsByDefault()
+        {
+            var defaults = new PersistedSettings();
+
+            Assert.IsTrue(defaults.StatsControlShowRarity);
+            Assert.IsTrue(defaults.StatsControlShowTags);
+        }
+
+        [TestMethod]
         public void Constructor_DefaultsCaptureRaritiesToAll()
         {
             var settings = new PersistedSettings();
@@ -1475,6 +1484,8 @@ namespace PlayniteAchievements.Models.Tests
                 EnableAchievementCompactLockedListControl = !defaults.EnableAchievementCompactLockedListControl,
                 EnableAchievementProgressBarControl = !defaults.EnableAchievementProgressBarControl,
                 EnableAchievementStatsControl = !defaults.EnableAchievementStatsControl,
+                StatsControlShowRarity = !defaults.StatsControlShowRarity,
+                StatsControlShowTags = !defaults.StatsControlShowTags,
                 EnableAchievementButtonControl = !defaults.EnableAchievementButtonControl,
                 EnableAchievementViewItemControl = !defaults.EnableAchievementViewItemControl,
                 EnableAchievementPieChartControl = !defaults.EnableAchievementPieChartControl,
@@ -1524,6 +1535,8 @@ namespace PlayniteAchievements.Models.Tests
                 Assert.AreEqual(source.EnableAchievementCompactLockedListControl, copy.EnableAchievementCompactLockedListControl);
                 Assert.AreEqual(source.EnableAchievementProgressBarControl, copy.EnableAchievementProgressBarControl);
                 Assert.AreEqual(source.EnableAchievementStatsControl, copy.EnableAchievementStatsControl);
+                Assert.AreEqual(source.StatsControlShowRarity, copy.StatsControlShowRarity);
+                Assert.AreEqual(source.StatsControlShowTags, copy.StatsControlShowTags);
                 Assert.AreEqual(source.EnableAchievementButtonControl, copy.EnableAchievementButtonControl);
                 Assert.AreEqual(source.EnableAchievementViewItemControl, copy.EnableAchievementViewItemControl);
                 Assert.AreEqual(source.EnableAchievementPieChartControl, copy.EnableAchievementPieChartControl);
