@@ -281,6 +281,8 @@ namespace PlayniteAchievements.Models.Settings
             target.EnableAchievementCompactLockedListControl = source.EnableAchievementCompactLockedListControl;
             target.EnableAchievementProgressBarControl = source.EnableAchievementProgressBarControl;
             target.EnableAchievementStatsControl = source.EnableAchievementStatsControl;
+            target.StatsControlShowRarity = source.StatsControlShowRarity;
+            target.StatsControlShowTags = source.StatsControlShowTags;
             target.EnableAchievementButtonControl = source.EnableAchievementButtonControl;
             target.EnableAchievementViewItemControl = source.EnableAchievementViewItemControl;
             target.EnableAchievementPieChartControl = source.EnableAchievementPieChartControl;
