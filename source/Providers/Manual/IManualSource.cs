@@ -53,6 +53,9 @@ namespace PlayniteAchievements.Providers.Manual
 
         /// <summary>The game an id names, with its name when the source can tell; null otherwise.</summary>
         Task<ManualGameSearchResult> DescribeGameAsync(string sourceGameId, string language, CancellationToken ct);
+
+        /// <summary>The web address of the game's page on the source; null when the id names none.</summary>
+        string GamePageUrl(string sourceGameId);
     }
 
     /// <summary>
