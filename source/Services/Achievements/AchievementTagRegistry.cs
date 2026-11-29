@@ -45,7 +45,12 @@ namespace PlayniteAchievements.Services.Achievements
         {
             var updated = (definitions ?? Enumerable.Empty<AchievementTagDefinition>())
                 .Where(definition => !string.IsNullOrWhiteSpace(definition?.Key))
-                .Select(definition => definition.Clone())
+                .Select(definition =>
+                {
+                    var copy = definition.Clone();
+                    copy.Icon = AchievementTagHelper.EffectiveIcon(copy.Icon);
+                    return copy;
+                })
                 .ToList();
             var changed = !SameDefinitions(_global, updated);
             _global = updated;
@@ -123,13 +128,42 @@ namespace PlayniteAchievements.Services.Achievements
             {
                 try
                 {
-                    return resolver(id) ?? Array.Empty<AchievementTagDefinition>();
+                    return WithIcons(resolver(id));
                 }
                 catch
                 {
                     return Array.Empty<AchievementTagDefinition>();
                 }
             });
+        }
+
+        // A game's stored list can predate default icons, so a blank icon reads as the default here;
+        // the next save of the game's custom data stores it through NormalizeDefinitions.
+        private static IReadOnlyList<AchievementTagDefinition> WithIcons(IReadOnlyList<AchievementTagDefinition> definitions)
+        {
+            if (definitions == null || definitions.Count == 0)
+            {
+                return Array.Empty<AchievementTagDefinition>();
+            }
+
+            if (definitions.All(definition => definition == null || AchievementTagHelper.NormalizeIcon(definition.Icon) != null))
+            {
+                return definitions;
+            }
+
+            return definitions
+                .Select(definition =>
+                {
+                    if (definition == null)
+                    {
+                        return null;
+                    }
+
+                    var copy = definition.Clone();
+                    copy.Icon = AchievementTagHelper.EffectiveIcon(copy.Icon);
+                    return copy;
+                })
+                .ToList();
         }
 
         /// <summary>
@@ -205,7 +239,7 @@ namespace PlayniteAchievements.Services.Achievements
                 return null;
             }
 
-            return ImplicitCache.GetOrAdd(trimmed, value => new AchievementTagDefinition { Key = value });
+            return ImplicitCache.GetOrAdd(trimmed, value => new AchievementTagDefinition { Key = value, Icon = AchievementTagHelper.DefaultIcon });
         }
 
         /// <summary>True when the global list or the game's own list defines <paramref name="key"/>.</summary>
