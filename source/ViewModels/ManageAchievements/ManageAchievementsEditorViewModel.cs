@@ -9004,13 +9004,22 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
             Tags.AchievementTagPresentation.Resolve(EffectiveTagsValue, _gameId, includeHidden: true);
 
         /// <summary>
-        /// The Tags cell button's label: empty when a tag has an icon, since the cell then draws the
-        /// tags over the button instead.
+        /// The Tags cell button's label: empty when the cell draws the tags as icons over the button.
         /// </summary>
         public string TagsButtonText => HasTagIcons ? string.Empty : TagsDisplayText;
 
-        /// <summary>True when one of the row's tags has an icon.</summary>
-        public bool HasTagIcons => TagChips.Any(chip => chip.Icon != null);
+        /// <summary>
+        /// True when the row's Tags cell draws icons: it has tags, and they are not all the default
+        /// icon without a color (the cell's chip panel draws colors).
+        /// </summary>
+        public bool HasTagIcons
+        {
+            get
+            {
+                var chips = TagChips;
+                return chips.Count > 0 && !Tags.AchievementTagPresentation.DrawsAsNames(chips, colors: true);
+            }
+        }
 
         public bool IsCapstone
         {
