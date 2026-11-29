@@ -19,7 +19,8 @@ namespace PlayniteAchievements.Models.Achievements
         public string Color { get; set; }
 
         /// <summary>
-        /// IcoFont codepoint in hex ("EDD7"), drawn from Playnite's icon font; null for no icon.
+        /// IcoFont codepoint in hex ("EDD7"), drawn from Playnite's icon font. Every tag has one: a
+        /// null or blank icon reads as AchievementTagHelper.DefaultIcon.
         /// </summary>
         public string Icon { get; set; }
 
