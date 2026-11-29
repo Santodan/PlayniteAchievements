@@ -43,6 +43,13 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
         /// </summary>
         public string TryParseId(string text) => TrueGamingLinks.PickedIdFromAddress(text);
 
+        /// <summary>The picked page on its own site; null for an id that names no site.</summary>
+        public string PageUrl(string id)
+        {
+            var picked = TrueGamingLinks.Picked(id);
+            return picked.Site == null || string.IsNullOrWhiteSpace(picked.Slug) ? null : picked.Site.ListUrl(picked.Slug);
+        }
+
         /// <summary>The page's title and platforms from its site's search for its name; the page itself when the search does not list it.</summary>
         public async Task<GameSearchResult> DescribeAsync(string id, CancellationToken ct)
         {

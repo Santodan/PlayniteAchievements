@@ -20,6 +20,12 @@ namespace PlayniteAchievements.Services.Achievements
 
         public const string UserKeyPrefix = "u-";
 
+        /// <summary>
+        /// The icon a tag carries until one is picked: the icon font's tag glyph. Every tag has an
+        /// icon; a blank one reads as this.
+        /// </summary>
+        public const string DefaultIcon = "F004";
+
         // The tags every install starts with, in display order: play mode, where it sits in a
         // playthrough, what kind of task it is, what the run asks of the player, whether it can
         // still be earned, and a catch-all.
@@ -73,11 +79,12 @@ namespace PlayniteAchievements.Services.Achievements
 
         /// <summary>The built-in tag list a fresh install starts with.</summary>
         public static List<AchievementTagDefinition> CreateDefaultDefinitions() =>
-            BuiltInKeys.Select(key => new AchievementTagDefinition { Key = key }).ToList();
+            BuiltInKeys.Select(key => new AchievementTagDefinition { Key = key, Icon = DefaultIcon }).ToList();
 
         /// <summary>
         /// A clean copy of a tag list: blank keys dropped, the first definition of a key kept, names
-        /// and colors trimmed (a malformed color becomes the default). With
+        /// and colors trimmed (a malformed color becomes the default, a blank or malformed icon
+        /// <see cref="DefaultIcon"/>). With
         /// <paramref name="ensureSystemTags"/>, missing system tags are appended, so they can never
         /// be deleted from the global list. Null stays null.
         /// </summary>
@@ -107,7 +114,7 @@ namespace PlayniteAchievements.Services.Achievements
                     Key = CanonicalByAlias.TryGetValue(key, out var canonical) ? canonical : key,
                     Name = name.Length == 0 ? null : name,
                     Color = NormalizeColor(definition.Color),
-                    Icon = NormalizeIcon(definition.Icon),
+                    Icon = EffectiveIcon(definition.Icon),
                     Hidden = definition.Hidden
                 });
             }
@@ -116,7 +123,7 @@ namespace PlayniteAchievements.Services.Achievements
             {
                 foreach (var key in BuiltInKeys.Where(IsSystemTag).Where(key => !seen.Contains(key)))
                 {
-                    result.Add(new AchievementTagDefinition { Key = key });
+                    result.Add(new AchievementTagDefinition { Key = key, Icon = DefaultIcon });
                 }
             }
 
@@ -140,6 +147,9 @@ namespace PlayniteAchievements.Services.Achievements
                 ? codepoint.ToString("X4")
                 : null;
         }
+
+        /// <summary>A tag's icon codepoint: <paramref name="icon"/> normalized, or <see cref="DefaultIcon"/> when it is blank or not an icon.</summary>
+        public static string EffectiveIcon(string icon) => NormalizeIcon(icon) ?? DefaultIcon;
 
         /// <summary>The character for an icon codepoint, or null for none.</summary>
         public static string IconGlyph(string icon)

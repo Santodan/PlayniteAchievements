@@ -102,7 +102,7 @@ namespace PlayniteAchievements.ViewModels
         /// <summary>
         /// A tag's badge key: its icon font codepoint in its color, as the Tag pie draws it
         /// ("TagIcon:<codepoint>|<color>", the prefix being ProviderIconConverter.TagIconPrefix,
-        /// with an empty color drawing in the text color); null for a tag without an icon.
+        /// with an empty color drawing in the text color); null for an unknown tag.
         /// </summary>
         public static string IconKey(string key, Guid? gameId) =>
             IconKey(AchievementTagRegistry.Resolve(key, gameId));
@@ -110,10 +110,10 @@ namespace PlayniteAchievements.ViewModels
         /// <summary>The badge key of <paramref name="definition"/> itself, for a tag not yet in the registry.</summary>
         public static string IconKey(AchievementTagDefinition definition)
         {
-            var icon = AchievementTagHelper.NormalizeIcon(definition?.Icon);
-            return icon == null
+            return definition == null
                 ? null
-                : "TagIcon:" + icon + "|" + (AchievementTagHelper.NormalizeColor(definition?.Color) ?? string.Empty);
+                : "TagIcon:" + AchievementTagHelper.EffectiveIcon(definition.Icon) + "|" +
+                  (AchievementTagHelper.NormalizeColor(definition.Color) ?? string.Empty);
         }
 
         /// <summary>The tags' names, which the picked games resolve when exactly one is picked.</summary>

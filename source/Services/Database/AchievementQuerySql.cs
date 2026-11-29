@@ -497,7 +497,7 @@ namespace PlayniteAchievements.Services.Database
 
             if (query.LatestProgressOnly && !query.Friends)
             {
-                conditions.Add(LatestProgressSql);
+                conditions.Add(LatestProgressSql(query));
             }
 
             if (!string.IsNullOrWhiteSpace(query.GameProviderKey))
@@ -649,15 +649,19 @@ namespace PlayniteAchievements.Services.Database
 
         // The provider game of each Playnite game the current user's cache read picks: the most
         // recently updated progress of it, as SqlNadoCacheStore.LoadCurrentUserGameData orders
-        // them. Not correlated, so SQLite builds the list once per statement.
-        private const string LatestProgressSql = @"(r.IsAuthored = 1 OR r.GameId IN (
+        // them. Not correlated, so SQLite builds the list once per statement; a query of some
+        // games ranks only theirs.
+        private static string LatestProgressSql(AchievementQuery query) => @"(r.IsAuthored = 1 OR r.GameId IN (
                 SELECT lp.GameId FROM (
                     SELECT up.GameId AS GameId, ROW_NUMBER() OVER (
                         PARTITION BY pg.PlayniteGameId ORDER BY up.LastUpdatedUtc DESC, up.Id DESC) AS Latest
                     FROM UserGameProgress up
                     INNER JOIN Users cu ON cu.Id = up.UserId AND cu.IsCurrentUser = 1
                     INNER JOIN Games pg ON pg.Id = up.GameId
-                    WHERE pg.PlayniteGameId IS NOT NULL AND TRIM(COALESCE(up.CacheKey, '')) <> '') lp
+                    WHERE pg.PlayniteGameId IS NOT NULL AND TRIM(COALESCE(up.CacheKey, '')) <> ''" +
+            (query.GameIds == null || query.GameIds.Count == 0
+                ? string.Empty
+                : " AND pg.PlayniteGameId IN (" + string.Join(", ", query.GameIds.Select(id => "'" + id.ToString("D") + "'")) + ")") + @") lp
                 WHERE lp.Latest = 1))";
 
         // A stored override that differs from what the metadata and platform layers resolve

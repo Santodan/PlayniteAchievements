@@ -49,6 +49,14 @@ namespace PlayniteAchievements.Models.Settings
         public const string DefaultTestUnlockHotkey = "Ctrl+Alt+T";
         public const string DefaultWorkshopHotkey = "Ctrl+Alt+W";
         public const string DefaultAchievementEditorHotkey = "Ctrl+Alt+E";
+        public const string DefaultViewAchievementsControllerHotkey = "XInput: View+Y";
+        public const string DefaultManageAchievementsControllerHotkey = "XInput: View+X";
+        public const string DefaultOverviewControllerHotkey = "XInput: View+B";
+        public const string DefaultOpenSettingsControllerHotkey = "";
+        public const string DefaultCategoryModeControllerHotkey = "";
+        public const string DefaultTestUnlockControllerHotkey = "XInput: View+LB";
+        public const string DefaultWorkshopControllerHotkey = "";
+        public const string DefaultAchievementEditorControllerHotkey = "";
 
         /// <summary>
         /// Column key of the Progress column in game-summaries grids (matches the XAML ColumnKey and
@@ -177,6 +185,15 @@ namespace PlayniteAchievements.Models.Settings
         private string _testUnlockHotkey = DefaultTestUnlockHotkey;
         private string _workshopHotkey = DefaultWorkshopHotkey;
         private string _achievementEditorHotkey = DefaultAchievementEditorHotkey;
+        private bool _enableControllerHotkeys = false;
+        private string _viewAchievementsControllerHotkey = DefaultViewAchievementsControllerHotkey;
+        private string _manageAchievementsControllerHotkey = DefaultManageAchievementsControllerHotkey;
+        private string _overviewControllerHotkey = DefaultOverviewControllerHotkey;
+        private string _openSettingsControllerHotkey = DefaultOpenSettingsControllerHotkey;
+        private string _categoryModeControllerHotkey = DefaultCategoryModeControllerHotkey;
+        private string _testUnlockControllerHotkey = DefaultTestUnlockControllerHotkey;
+        private string _workshopControllerHotkey = DefaultWorkshopControllerHotkey;
+        private string _achievementEditorControllerHotkey = DefaultAchievementEditorControllerHotkey;
         private bool _showHiddenIcon = false;
         private bool _showHiddenTitle = false;
         private bool _showHiddenDescription = false;
@@ -252,6 +269,8 @@ namespace PlayniteAchievements.Models.Settings
         private bool _enableAchievementCompactLockedListControl = true;
         private bool _enableAchievementProgressBarControl = true;
         private bool _enableAchievementStatsControl = true;
+        private bool _statsControlShowRarity = true;
+        private bool _statsControlShowTags = true;
         private bool _enableAchievementButtonControl = true;
         private bool _enableAchievementViewItemControl = true;
         private bool _enableAchievementPieChartControl = true;
@@ -1322,6 +1341,89 @@ namespace PlayniteAchievements.Models.Settings
         {
             get => _achievementEditorHotkey;
             set => SetValue(ref _achievementEditorHotkey, NormalizeHotkeyText(value));
+        }
+
+        /// <summary>
+        /// Enables controller button combinations for the achievement shortcuts. Independent of
+        /// <see cref="EnableAchievementHotkeys"/>; each action still honours its own Enable flag, and
+        /// <see cref="EnableGlobalAchievementHotkeys"/> decides whether combinations work while a game has focus.
+        /// </summary>
+        public bool EnableControllerHotkeys
+        {
+            get => _enableControllerHotkeys;
+            set => SetValue(ref _enableControllerHotkeys, value);
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="ViewAchievementsHotkey"/>.
+        /// </summary>
+        public string ViewAchievementsControllerHotkey
+        {
+            get => _viewAchievementsControllerHotkey;
+            set => SetValue(ref _viewAchievementsControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="ManageAchievementsHotkey"/>.
+        /// </summary>
+        public string ManageAchievementsControllerHotkey
+        {
+            get => _manageAchievementsControllerHotkey;
+            set => SetValue(ref _manageAchievementsControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="OverviewHotkey"/>.
+        /// </summary>
+        public string OverviewControllerHotkey
+        {
+            get => _overviewControllerHotkey;
+            set => SetValue(ref _overviewControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="OpenSettingsHotkey"/>.
+        /// </summary>
+        public string OpenSettingsControllerHotkey
+        {
+            get => _openSettingsControllerHotkey;
+            set => SetValue(ref _openSettingsControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="CategoryModeHotkey"/>.
+        /// </summary>
+        public string CategoryModeControllerHotkey
+        {
+            get => _categoryModeControllerHotkey;
+            set => SetValue(ref _categoryModeControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="TestUnlockHotkey"/>.
+        /// </summary>
+        public string TestUnlockControllerHotkey
+        {
+            get => _testUnlockControllerHotkey;
+            set => SetValue(ref _testUnlockControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="WorkshopHotkey"/>.
+        /// </summary>
+        public string WorkshopControllerHotkey
+        {
+            get => _workshopControllerHotkey;
+            set => SetValue(ref _workshopControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
+        }
+
+        /// <summary>
+        /// Controller combination for the same action as <see cref="AchievementEditorHotkey"/>.
+        /// </summary>
+        public string AchievementEditorControllerHotkey
+        {
+            get => _achievementEditorControllerHotkey;
+            set => SetValue(ref _achievementEditorControllerHotkey, ControllerHotkeyGesture.NormalizeText(value));
         }
 
         #endregion
@@ -2892,6 +2994,24 @@ namespace PlayniteAchievements.Models.Settings
         }
 
         /// <summary>
+        /// When true, the modern stats control lists the rarity tier rows.
+        /// </summary>
+        public bool StatsControlShowRarity
+        {
+            get => _statsControlShowRarity;
+            set => SetValue(ref _statsControlShowRarity, value);
+        }
+
+        /// <summary>
+        /// When true, the modern stats control lists one row per achievement tag.
+        /// </summary>
+        public bool StatsControlShowTags
+        {
+            get => _statsControlShowTags;
+            set => SetValue(ref _statsControlShowTags, value);
+        }
+
+        /// <summary>
         /// When true, enables the modern button control.
         /// </summary>
         public bool EnableAchievementButtonControl
@@ -3503,6 +3623,15 @@ namespace PlayniteAchievements.Models.Settings
                 TestUnlockHotkey = this.TestUnlockHotkey,
                 WorkshopHotkey = this.WorkshopHotkey,
                 AchievementEditorHotkey = this.AchievementEditorHotkey,
+                EnableControllerHotkeys = this.EnableControllerHotkeys,
+                ViewAchievementsControllerHotkey = this.ViewAchievementsControllerHotkey,
+                ManageAchievementsControllerHotkey = this.ManageAchievementsControllerHotkey,
+                OverviewControllerHotkey = this.OverviewControllerHotkey,
+                OpenSettingsControllerHotkey = this.OpenSettingsControllerHotkey,
+                CategoryModeControllerHotkey = this.CategoryModeControllerHotkey,
+                TestUnlockControllerHotkey = this.TestUnlockControllerHotkey,
+                WorkshopControllerHotkey = this.WorkshopControllerHotkey,
+                AchievementEditorControllerHotkey = this.AchievementEditorControllerHotkey,
                 EnableCaptureTestFolder = this.EnableCaptureTestFolder,
 
                 HiddenManageSidebarStatGroups = this.HiddenManageSidebarStatGroups,
@@ -3661,6 +3790,8 @@ namespace PlayniteAchievements.Models.Settings
                 EnableAchievementCompactLockedListControl = this.EnableAchievementCompactLockedListControl,
                 EnableAchievementProgressBarControl = this.EnableAchievementProgressBarControl,
                 EnableAchievementStatsControl = this.EnableAchievementStatsControl,
+                StatsControlShowRarity = this.StatsControlShowRarity,
+                StatsControlShowTags = this.StatsControlShowTags,
                 EnableAchievementButtonControl = this.EnableAchievementButtonControl,
                 EnableAchievementViewItemControl = this.EnableAchievementViewItemControl,
                 EnableAchievementPieChartControl = this.EnableAchievementPieChartControl,
@@ -3802,6 +3933,8 @@ namespace PlayniteAchievements.Models.Settings
             EnableAchievementCompactLockedListControl = defaults.EnableAchievementCompactLockedListControl;
             EnableAchievementProgressBarControl = defaults.EnableAchievementProgressBarControl;
             EnableAchievementStatsControl = defaults.EnableAchievementStatsControl;
+            StatsControlShowRarity = defaults.StatsControlShowRarity;
+            StatsControlShowTags = defaults.StatsControlShowTags;
             EnableAchievementButtonControl = defaults.EnableAchievementButtonControl;
             EnableAchievementViewItemControl = defaults.EnableAchievementViewItemControl;
             EnableAchievementPieChartControl = defaults.EnableAchievementPieChartControl;

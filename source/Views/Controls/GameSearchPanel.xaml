@@ -172,16 +172,38 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <DataGridTextColumn Header="{DynamicResource LOCPlayAch_Common_Name}"
-                                    Binding="{Binding Name, Mode=OneWay}"
-                                    Width="*">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource EllipsisWrappedDataGridTextStyle}">
-                            <Setter Property="Foreground" Value="{DynamicResource PlayAch.Brush.Text}"/>
-                            <Setter Property="ToolTip" Value="{Binding Name, Mode=OneWay}"/>
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                <!-- The name, over the address of the game's page on the source when it has one. -->
+                <DataGridTemplateColumn Header="{DynamicResource LOCPlayAch_Common_Name}"
+                                        Width="*"
+                                        IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid VerticalAlignment="Center">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0"
+                                           Text="{Binding Name, Mode=OneWay}"
+                                           Style="{StaticResource EllipsisWrappedDataGridTextStyle}"
+                                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                                           ToolTip="{Binding Name, Mode=OneWay}"/>
+                                <TextBlock Grid.Row="1"
+                                           HorizontalAlignment="Left"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding PageUri.AbsoluteUri, Mode=OneWay}"
+                                           Visibility="{Binding HasPageUri, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Hyperlink NavigateUri="{Binding PageUri, Mode=OneWay}"
+                                               Foreground="{DynamicResource PlayAch.Brush.ActionLink}"
+                                               Focusable="False"
+                                               RequestNavigate="PageLink_RequestNavigate">
+                                        <Run Text="{Binding PageUri.AbsoluteUri, Mode=OneWay}"/>
+                                    </Hyperlink>
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
 
                 <DataGridTextColumn x:Name="PlatformColumn"
                                     Header="{DynamicResource LOCPlayAch_Common_Platform}"

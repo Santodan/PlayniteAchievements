@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using PlayniteAchievements.Services.UI;
 using PlayniteAchievements.ViewModels.Items;
 using PlayniteAchievements.Views.Controls;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.Helpers
 {

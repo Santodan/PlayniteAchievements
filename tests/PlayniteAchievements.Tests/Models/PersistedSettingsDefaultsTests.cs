@@ -17,6 +17,15 @@ namespace PlayniteAchievements.Models.Tests
     public class PersistedSettingsDefaultsTests
     {
         [TestMethod]
+        public void StatsControl_ShowsRarityAndTagsByDefault()
+        {
+            var defaults = new PersistedSettings();
+
+            Assert.IsTrue(defaults.StatsControlShowRarity);
+            Assert.IsTrue(defaults.StatsControlShowTags);
+        }
+
+        [TestMethod]
         public void Constructor_DefaultsCaptureRaritiesToAll()
         {
             var settings = new PersistedSettings();
@@ -1148,6 +1157,47 @@ namespace PlayniteAchievements.Models.Tests
         }
 
         [TestMethod]
+        public void Constructor_DefaultsControllerHotkeysOffWithBindings()
+        {
+            var settings = new PersistedSettings();
+
+            Assert.IsFalse(settings.EnableControllerHotkeys);
+            Assert.AreEqual("XInput: View+Y", settings.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: View+X", settings.ManageAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: View+B", settings.OverviewControllerHotkey);
+            Assert.AreEqual("XInput: View+LB", settings.TestUnlockControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.OpenSettingsControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.CategoryModeControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.WorkshopControllerHotkey);
+            Assert.AreEqual(string.Empty, settings.AchievementEditorControllerHotkey);
+        }
+
+        [TestMethod]
+        public void ControllerHotkeys_SurviveCloneAndCopy()
+        {
+            var settings = new PersistedSettings
+            {
+                EnableControllerHotkeys = true,
+                ViewAchievementsControllerHotkey = "DInput: 10+4",
+                WorkshopControllerHotkey = "XInput: Xbox+A"
+            };
+
+            var clone = settings.Clone();
+            Assert.IsTrue(clone.EnableControllerHotkeys);
+            Assert.AreEqual("DInput: 4+10", clone.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Xbox+A", clone.WorkshopControllerHotkey);
+
+            var target = new PersistedSettings();
+            target.CopyFrom(settings);
+            Assert.IsTrue(target.EnableControllerHotkeys);
+            Assert.AreEqual("DInput: 4+10", target.ViewAchievementsControllerHotkey);
+            Assert.AreEqual("XInput: Xbox+A", target.WorkshopControllerHotkey);
+
+            settings.ViewAchievementsControllerHotkey = "XInput: Nope";
+            Assert.AreEqual(string.Empty, settings.ViewAchievementsControllerHotkey);
+        }
+
+        [TestMethod]
         public void GridLayoutSettings_NormalizeInvalidValues()
         {
             var settings = new PersistedSettings();
@@ -1434,6 +1484,8 @@ namespace PlayniteAchievements.Models.Tests
                 EnableAchievementCompactLockedListControl = !defaults.EnableAchievementCompactLockedListControl,
                 EnableAchievementProgressBarControl = !defaults.EnableAchievementProgressBarControl,
                 EnableAchievementStatsControl = !defaults.EnableAchievementStatsControl,
+                StatsControlShowRarity = !defaults.StatsControlShowRarity,
+                StatsControlShowTags = !defaults.StatsControlShowTags,
                 EnableAchievementButtonControl = !defaults.EnableAchievementButtonControl,
                 EnableAchievementViewItemControl = !defaults.EnableAchievementViewItemControl,
                 EnableAchievementPieChartControl = !defaults.EnableAchievementPieChartControl,
@@ -1483,6 +1535,8 @@ namespace PlayniteAchievements.Models.Tests
                 Assert.AreEqual(source.EnableAchievementCompactLockedListControl, copy.EnableAchievementCompactLockedListControl);
                 Assert.AreEqual(source.EnableAchievementProgressBarControl, copy.EnableAchievementProgressBarControl);
                 Assert.AreEqual(source.EnableAchievementStatsControl, copy.EnableAchievementStatsControl);
+                Assert.AreEqual(source.StatsControlShowRarity, copy.StatsControlShowRarity);
+                Assert.AreEqual(source.StatsControlShowTags, copy.StatsControlShowTags);
                 Assert.AreEqual(source.EnableAchievementButtonControl, copy.EnableAchievementButtonControl);
                 Assert.AreEqual(source.EnableAchievementViewItemControl, copy.EnableAchievementViewItemControl);
                 Assert.AreEqual(source.EnableAchievementPieChartControl, copy.EnableAchievementPieChartControl);

@@ -47,6 +47,7 @@ using System.Windows.Threading;
 using LiveCharts;
 using LiveCharts.Configurations;
 using LiveCharts.Wpf;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements
 {
@@ -1059,6 +1060,7 @@ namespace PlayniteAchievements
                     _gameCustomDataStore.AttachNotificationImageStore(_notificationImageStore);
 
                     _refreshService = new RefreshRuntime(api, settings, _logger, this, providers, _diskImageService, _managedCustomIconService, _providerRegistry, ProviderRefreshOrder, onRefreshCompleted: payload => HandleRefreshAuthNotifications(payload));
+                    _refreshService.UserNotice = message => _notifications?.ShowRefreshNotice(message);
                     _refreshService.MetadataOverlay = new Services.Metadata.MetadataOverlay(
                         () => _providerRegistry.GetMetadataProviders(),
                         () => Settings?.Persisted,
@@ -3103,6 +3105,9 @@ namespace PlayniteAchievements
         {
             if (payload == null)
                 return;
+
+            // This refresh ran, so an earlier could-not-run notice no longer describes it.
+            _notifications?.ClearRefreshNotice();
 
             if (payload.FailedProviderKeys?.Count > 0)
             {

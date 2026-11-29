@@ -149,6 +149,13 @@ namespace PlayniteAchievements.Providers.Manual
 
         public string TryParseGameId(string text) =>
             SteamAppIds.TryParse(text)?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>The app's store page.</summary>
+        public string GamePageUrl(string sourceGameId) =>
+            SteamAppIds.TryParse(sourceGameId) is int appId
+                ? $"https://store.steampowered.com/app/{appId.ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+                : null;
+
         /// <summary>The app's store name and header art; null when the store does not answer for it.</summary>
         public async Task<ManualGameSearchResult> DescribeGameAsync(string sourceGameId, string language, CancellationToken ct)
         {

@@ -5,9 +5,13 @@ using PlayniteAchievements.Views.Helpers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Navigation;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.Controls
 {
@@ -185,6 +189,12 @@ namespace PlayniteAchievements.Views.Controls
         /// </summary>
         private void ResultsDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
+            // A double-click on the page link opens the page; it does not choose the row.
+            if (VisualTreeHelpers.FindVisualParent<Hyperlink>(e.OriginalSource as DependencyObject) != null)
+            {
+                return;
+            }
+
             var row = VisualTreeHelpers.FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject);
             if (!(row?.Item is GameSearchResultItem item) || _viewModel == null)
             {
@@ -218,6 +228,20 @@ namespace PlayniteAchievements.Views.Controls
             {
                 dataGrid.SelectedItem = row.Item;
                 row.Focus();
+            }
+        }
+
+        /// <summary>Opens a result's page on its source in the default browser.</summary>
+        private void PageLink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+        {
+            e.Handled = true;
+            try
+            {
+                Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch (Exception)
+            {
+                // No browser answered; the address stays readable in the row.
             }
         }
 

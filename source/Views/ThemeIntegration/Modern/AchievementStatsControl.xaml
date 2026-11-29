@@ -29,124 +29,127 @@
     </base:ThemeControlBase.Style>
 
     <StackPanel>
-        <!-- UltraRare Row -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <StackPanel Visibility="{Binding Persisted.StatsControlShowRarity, Converter={StaticResource BoolToVis}}">
+            <!-- UltraRare Row -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Image Grid.Column="0"
-                   Source="{DynamicResource BadgeRarityUltraRare}"
-                   Width="18" Height="18"
-                   Effect="{StaticResource BadgeShadow}"
-                   Style="{StaticResource RarityIcon}"
-                   VerticalAlignment="Center"
-                   Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-            <TextBlock Grid.Column="1"
-                       Text="{DynamicResource LOCPlayAch_Rarity_UltraRare}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center">
-                <Run Text="{Binding UltraRare.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding UltraRare.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
-            </TextBlock>
-        </Grid>
+                <Image Grid.Column="0"
+                       Source="{DynamicResource BadgeRarityUltraRare}"
+                       Width="18" Height="18"
+                       Effect="{StaticResource BadgeShadow}"
+                       Style="{StaticResource RarityIcon}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                <TextBlock Grid.Column="1"
+                           Text="{DynamicResource LOCPlayAch_Rarity_UltraRare}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center">
+                    <Run Text="{Binding UltraRare.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                    <Run Text="/"/>
+                    <Run Text="{Binding UltraRare.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                </TextBlock>
+            </Grid>
 
-        <!-- Rare Row -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!-- Rare Row -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Image Grid.Column="0"
-                   Source="{DynamicResource BadgeRarityRare}"
-                   Width="18" Height="18"
-                   Effect="{StaticResource BadgeShadow}"
-                   Style="{StaticResource RarityIcon}"
-                   VerticalAlignment="Center"
-                   Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-            <TextBlock Grid.Column="1"
-                       Text="{DynamicResource LOCPlayAch_Rarity_Rare}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center">
-                <Run Text="{Binding Rare.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding Rare.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
-            </TextBlock>
-        </Grid>
+                <Image Grid.Column="0"
+                       Source="{DynamicResource BadgeRarityRare}"
+                       Width="18" Height="18"
+                       Effect="{StaticResource BadgeShadow}"
+                       Style="{StaticResource RarityIcon}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                <TextBlock Grid.Column="1"
+                           Text="{DynamicResource LOCPlayAch_Rarity_Rare}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center">
+                    <Run Text="{Binding Rare.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                    <Run Text="/"/>
+                    <Run Text="{Binding Rare.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                </TextBlock>
+            </Grid>
 
-        <!-- Uncommon Row -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!-- Uncommon Row -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Image Grid.Column="0"
-                   Source="{DynamicResource BadgeRarityUncommon}"
-                   Width="18" Height="18"
-                   Effect="{StaticResource BadgeShadow}"
-                   Style="{StaticResource RarityIcon}"
-                   VerticalAlignment="Center"
-                   Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-            <TextBlock Grid.Column="1"
-                       Text="{DynamicResource LOCPlayAch_Rarity_Uncommon}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center">
-                <Run Text="{Binding Uncommon.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding Uncommon.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
-            </TextBlock>
-        </Grid>
+                <Image Grid.Column="0"
+                       Source="{DynamicResource BadgeRarityUncommon}"
+                       Width="18" Height="18"
+                       Effect="{StaticResource BadgeShadow}"
+                       Style="{StaticResource RarityIcon}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                <TextBlock Grid.Column="1"
+                           Text="{DynamicResource LOCPlayAch_Rarity_Uncommon}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center">
+                    <Run Text="{Binding Uncommon.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                    <Run Text="/"/>
+                    <Run Text="{Binding Uncommon.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                </TextBlock>
+            </Grid>
 
-        <!-- Common Row -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!-- Common Row -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <Image Grid.Column="0"
-                   Source="{DynamicResource BadgeRarityCommon}"
-                   Width="18" Height="18"
-                   Effect="{StaticResource BadgeShadow}"
-                   Style="{StaticResource RarityIcon}"
-                   VerticalAlignment="Center"
-                   Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-            <TextBlock Grid.Column="1"
-                       Text="{DynamicResource LOCPlayAch_Rarity_Common}"
-                       FontWeight="SemiBold"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2"
-                       Foreground="{DynamicResource PlayAch.Brush.Text}"
-                       VerticalAlignment="Center">
-                <Run Text="{Binding Common.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
-                <Run Text="/"/>
-                <Run Text="{Binding Common.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
-            </TextBlock>
-        </Grid>
+                <Image Grid.Column="0"
+                       Source="{DynamicResource BadgeRarityCommon}"
+                       Width="18" Height="18"
+                       Effect="{StaticResource BadgeShadow}"
+                       Style="{StaticResource RarityIcon}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                <TextBlock Grid.Column="1"
+                           Text="{DynamicResource LOCPlayAch_Rarity_Common}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Foreground="{DynamicResource PlayAch.Brush.Text}"
+                           VerticalAlignment="Center">
+                    <Run Text="{Binding Common.Unlocked, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                    <Run Text="/"/>
+                    <Run Text="{Binding Common.Total, Mode=OneWay, StringFormat={}{0:N0}}"/>
+                </TextBlock>
+            </Grid>
+        </StackPanel>
 
         <!-- One row per tag the game's achievements carry -->
         <ItemsControl ItemsSource="{Binding TagStats}"
+                      Visibility="{Binding Persisted.StatsControlShowTags, Converter={StaticResource BoolToVis}}"
                       Focusable="False">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>

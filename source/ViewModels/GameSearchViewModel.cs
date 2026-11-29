@@ -442,6 +442,10 @@ namespace PlayniteAchievements.ViewModels
         {
             _owner = owner;
             Result = result;
+            PageUri = Uri.TryCreate(owner.Source?.PageUrl(result.Id), UriKind.Absolute, out var uri) &&
+                      (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                ? uri
+                : null;
             // The row's checkbox reads IsChecked one way and toggles through this command, so a
             // DataGrid cell edit can never revert it.
             ToggleCommand = new RelayCommand(_ => IsChecked = !IsChecked);
@@ -454,6 +458,11 @@ namespace PlayniteAchievements.ViewModels
         public string Name => Result.Name;
 
         public string IconUrl => Result.IconUrl;
+
+        /// <summary>The game's page on the source, shown as a link under its name; null when the source has none for it.</summary>
+        public Uri PageUri { get; }
+
+        public bool HasPageUri => PageUri != null;
 
         public string Platforms => Result.Platforms;
 

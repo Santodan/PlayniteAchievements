@@ -140,6 +140,62 @@ namespace PlayniteAchievements.Services
             }
         }
 
+        private const string RefreshNoticeId = "PlayAch-RefreshNotice";
+
+        /// <summary>
+        /// Reports a requested refresh that could not run: no authenticated platform, or no
+        /// enabled and authenticated platform for the requested games. One entry is kept; a
+        /// repeat replaces it. Clicking it opens the plugin settings.
+        /// </summary>
+        public void ShowRefreshNotice(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+
+            try
+            {
+                var pluginName = ResourceProvider.GetString("LOCPlayAch_Title_PluginName");
+                _api.Notifications.Remove(RefreshNoticeId);
+                _api.Notifications.Add(new NotificationMessage(
+                    RefreshNoticeId,
+                    $"{pluginName}\n{message}",
+                    NotificationType.Error,
+                    OpenPluginSettings));
+            }
+            catch (Exception ex)
+            {
+                _logger?.Debug(ex, "Failed to show refresh notice notification.");
+            }
+        }
+
+        public void ClearRefreshNotice()
+        {
+            try
+            {
+                _api.Notifications.Remove(RefreshNoticeId);
+            }
+            catch (Exception ex)
+            {
+                _logger?.Debug(ex, "Failed to clear refresh notice notification.");
+            }
+        }
+
+        private void OpenPluginSettings()
+        {
+            try
+            {
+                var plugin = PlayniteAchievementsPlugin.Instance;
+                if (plugin == null)
+                    return;
+
+                _api.MainView.OpenPluginSettings(plugin.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger?.Debug(ex, "Failed to open plugin settings from notification click.");
+            }
+        }
+
         private static string GetLocalizedProviderName(string providerKey)
         {
             var resourceKey = $"LOCPlayAch_Provider_{providerKey}";

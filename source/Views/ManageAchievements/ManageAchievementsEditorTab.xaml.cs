@@ -24,6 +24,7 @@ using System.Windows.Data;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.ManageAchievements
 {

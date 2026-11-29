@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PlayniteAchievements.Services.UI;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Services.Recording
 {

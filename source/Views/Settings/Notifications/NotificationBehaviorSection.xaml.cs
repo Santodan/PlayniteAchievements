@@ -7,6 +7,7 @@ using Playnite.SDK;
 using PlayniteAchievements.Models;
 using PlayniteAchievements.Models.Settings;
 using PlayniteAchievements.Services.UI;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.Settings.Notifications
 {

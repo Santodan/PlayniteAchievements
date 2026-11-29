@@ -96,30 +96,13 @@
                                         Margin="4,0"
                                         VerticalAlignment="Center">
                                     <Grid>
-                                        <local:GlyphIcon Glyph="&#xF004;"
-                                                         FontFamily="{DynamicResource PlayAch.FontFamily.Icon}"
-                                                         Size="16"
-                                                         Foreground="{DynamicResource PlayAch.Brush.Text}"
-                                                         HorizontalAlignment="Center"
-                                                         VerticalAlignment="Center"
-                                                         Opacity="{StaticResource PlayAch.Opacity.Hint}">
-                                            <local:GlyphIcon.Style>
-                                                <Style TargetType="local:GlyphIcon">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding HasGlyph}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </local:GlyphIcon.Style>
-                                        </local:GlyphIcon>
                                         <local:GlyphIcon Glyph="{Binding Glyph}"
                                                          FontFamily="{DynamicResource PlayAch.FontFamily.Icon}"
                                                          Size="16"
                                                          Foreground="{DynamicResource PlayAch.Brush.Text}"
                                                          HorizontalAlignment="Center"
                                                          VerticalAlignment="Center"
-                                                         Visibility="{Binding HasGlyph, Converter={StaticResource TagEditorBoolToVisibility}}"/>
+                                                        />
                                     </Grid>
                                 </Button>
                             </DataTemplate>

@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PlayniteAchievements.Models.Achievements;
 using PlayniteAchievements.Models.Settings;
 using PlayniteAchievements.Services.Achievements;
+using PlayniteAchievements.ViewModels.Tags;
 
 namespace PlayniteAchievements.Tests.Services
 {
@@ -78,6 +79,53 @@ namespace PlayniteAchievements.Tests.Services
             Assert.AreEqual("Boss", normalized[0].Name);
             Assert.AreEqual("#FF0000", normalized[0].Color);
             Assert.IsNull(normalized[1].Color, "a malformed color falls back to the default");
+        }
+
+        [TestMethod]
+        public void NormalizeDefinitions_FillsBlankIconsWithTheDefault()
+        {
+            var normalized = AchievementTagHelper.NormalizeDefinitions(
+                new[]
+                {
+                    new AchievementTagDefinition { Key = "u-1", Icon = "edd7" },
+                    new AchievementTagDefinition { Key = "u-2" },
+                    new AchievementTagDefinition { Key = "u-3", Icon = "not an icon" }
+                },
+                ensureSystemTags: true);
+
+            Assert.AreEqual("EDD7", normalized[0].Icon, "a picked icon is kept");
+            Assert.AreEqual(AchievementTagHelper.DefaultIcon, normalized[1].Icon);
+            Assert.AreEqual(AchievementTagHelper.DefaultIcon, normalized[2].Icon, "a malformed icon falls back to the default");
+            Assert.IsTrue(normalized.Skip(3).All(definition => definition.Icon == AchievementTagHelper.DefaultIcon), "appended system tags");
+            Assert.IsTrue(AchievementTagHelper.CreateDefaultDefinitions().All(definition => definition.Icon == AchievementTagHelper.DefaultIcon));
+        }
+
+        [TestMethod]
+        public void Registry_ResolvesEveryTagWithAnIcon()
+        {
+            var gameId = Guid.NewGuid();
+            AchievementTagRegistry.SetGlobal(new[] { new AchievementTagDefinition { Key = "u-global" } });
+            AchievementTagRegistry.SetGameResolver(id => new[] { new AchievementTagDefinition { Key = "u-game" } });
+
+            Assert.AreEqual(AchievementTagHelper.DefaultIcon, AchievementTagRegistry.Resolve("u-global").Icon);
+            Assert.AreEqual(AchievementTagHelper.DefaultIcon, AchievementTagRegistry.Resolve("u-game", gameId).Icon, "a stored game list without icons");
+            Assert.AreEqual(AchievementTagHelper.DefaultIcon, AchievementTagRegistry.Resolve("FetchedKey", gameId).Icon, "a fetched tag");
+        }
+
+        [TestMethod]
+        public void DrawsAsNames_OnlyWhenEveryTagIsTheUncoloredDefault()
+        {
+            AchievementTagChip Chip(string icon, string color) =>
+                new AchievementTagChip("Tag", icon, AchievementTagPresentation.ToBrush(color));
+            var plain = Chip(AchievementTagHelper.DefaultIcon, null);
+            var colored = Chip(AchievementTagHelper.DefaultIcon, "#FF0000");
+            var custom = Chip("EDD7", null);
+
+            Assert.IsTrue(AchievementTagPresentation.DrawsAsNames(new[] { plain, plain }, colors: true));
+            Assert.IsFalse(AchievementTagPresentation.DrawsAsNames(new[] { plain, colored }, colors: true), "a colored default tells the cell apart");
+            Assert.IsTrue(AchievementTagPresentation.DrawsAsNames(new[] { plain, colored }, colors: false), "colors not drawn");
+            Assert.IsFalse(AchievementTagPresentation.DrawsAsNames(new[] { plain, custom }, colors: true), "a picked icon");
+            Assert.IsFalse(AchievementTagPresentation.DrawsAsNames(Array.Empty<AchievementTagChip>(), colors: true));
         }
 
         [TestMethod]

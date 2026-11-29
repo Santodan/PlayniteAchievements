@@ -162,7 +162,7 @@ namespace PlayniteAchievements.ViewModels.Tags
             Key = definition.Key;
             _name = definition.Name;
             _color = AchievementTagHelper.NormalizeColor(definition.Color);
-            _icon = AchievementTagHelper.NormalizeIcon(definition.Icon);
+            _icon = AchievementTagHelper.EffectiveIcon(definition.Icon);
             _hidden = definition.Hidden;
             ToggleHiddenCommand = new RelayCommand(_ => IsHidden = !IsHidden);
             PickColorCommand = new RelayCommand(_ => PickColor());
@@ -298,7 +298,8 @@ namespace PlayniteAchievements.ViewModels.Tags
             get => _icon;
             set
             {
-                var normalized = AchievementTagHelper.NormalizeIcon(value);
+                // Every tag has an icon: clearing it restores the default.
+                var normalized = AchievementTagHelper.EffectiveIcon(value);
                 if (string.Equals(_icon, normalized, StringComparison.Ordinal))
                 {
                     return;
@@ -307,15 +308,12 @@ namespace PlayniteAchievements.ViewModels.Tags
                 _icon = normalized;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(Glyph));
-                OnPropertyChanged(nameof(HasGlyph));
                 Materialize();
                 _owner.Commit();
             }
         }
 
         public string Glyph => AchievementTagHelper.IconGlyph(_icon);
-
-        public bool HasGlyph => _icon != null;
 
         /// <summary>
         /// Left out of every view but the Manage Achievements editor; the achievements keep the tag.
@@ -393,15 +391,13 @@ namespace PlayniteAchievements.ViewModels.Tags
         public AchievementTagPreviewRow(AchievementTagDefinition definition)
         {
             Name = AchievementTagRegistry.GetName(definition);
-            Glyph = AchievementTagHelper.IconGlyph(definition?.Icon);
+            Glyph = AchievementTagHelper.IconGlyph(AchievementTagHelper.EffectiveIcon(definition?.Icon));
             Color = AchievementTagHelper.NormalizeColor(definition?.Color);
         }
 
         public string Name { get; }
 
         public string Glyph { get; }
-
-        public bool HasGlyph => Glyph != null;
 
         public string Color { get; }
 

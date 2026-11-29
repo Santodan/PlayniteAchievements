@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Playnite.SDK;
 
-namespace PlayniteAchievements.Services.UI
+namespace PlayniteAchievements.Services.UI.Controller
 {
     /// <summary>
     /// Pulses every connected controller at a caller-supplied strength and duration.

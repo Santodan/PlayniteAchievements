@@ -1,4 +1,5 @@
 using PlayniteAchievements.Services.GameSearch;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -15,9 +16,18 @@ namespace PlayniteAchievements.Providers.Manual
         private readonly IManualSource _source;
         private readonly string _language;
 
-        public ManualSourceGameSearch(IManualSource source, string language, bool allowsMultiple = false, string displayName = null)
+        private readonly Func<string, string> _pageUrl;
+
+        /// <param name="pageUrl">The page an id names, for a link kept on another site than the catalog searched; the catalog's own page when null.</param>
+        public ManualSourceGameSearch(
+            IManualSource source,
+            string language,
+            bool allowsMultiple = false,
+            string displayName = null,
+            Func<string, string> pageUrl = null)
         {
             _source = source;
+            _pageUrl = pageUrl;
             _language = string.IsNullOrWhiteSpace(language) ? "english" : language;
             AllowsMultiple = allowsMultiple;
             DisplayName = displayName ?? source?.SourceName;
@@ -46,6 +56,9 @@ namespace PlayniteAchievements.Providers.Manual
                 : null;
             return described == null ? new GameSearchResult(id, id) : ToResult(described);
         }
+
+        public string PageUrl(string id) =>
+            _pageUrl != null ? _pageUrl(id) : (_source as IManualSourceGameLookup)?.GamePageUrl(id);
 
         internal static GameSearchResult ToResult(ManualGameSearchResult result) =>
             new GameSearchResult(result.SourceGameId, result.Name, result.IconUrl, result.Platforms, result.Region);

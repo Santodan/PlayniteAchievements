@@ -15,9 +15,11 @@ using PlayniteAchievements.Views.Helpers;
 namespace PlayniteAchievements.Views.Controls
 {
     /// <summary>
-    /// An achievement's tags, drawn as the grid's <see cref="AchievementTagDisplay"/> asks: names,
-    /// square icons (a tag without one keeps its name) and tag colors. Commas separate only
-    /// neighboring names; icons are spaced apart. An icon's tooltip is its tag's name.
+    /// An achievement's tags, drawn as the grid's <see cref="AchievementTagDisplay"/> asks: names or
+    /// square icons, and tag colors. A cell draws all icons or all names: names when icons are off,
+    /// or when every tag is still the default icon drawn without a color
+    /// (<see cref="AchievementTagPresentation.DrawsAsNames"/>). Names are comma-separated; icons are
+    /// spaced apart. An icon's tooltip is its tag's name.
     /// Icons are as large as this cell's own tags let them be within its width and
     /// <see cref="MaxContentHeight"/>, up to <see cref="MaxIconScale"/> times the font size and
     /// never below it, so cells with few tags share the one ceiling size and only a crowded cell
@@ -103,20 +105,22 @@ namespace PlayniteAchievements.Views.Controls
             }
 
             var colors = (Display & AchievementTagDisplay.Colors) != 0;
+            var names = (Display & AchievementTagDisplay.Icons) == 0 || AchievementTagPresentation.DrawsAsNames(chips, colors);
             for (var i = 0; i < chips.Count; i++)
             {
                 var chip = chips[i];
                 var brush = colors ? chip.Brush : null;
-                var mask = IconMask(chip, Display);
+                var mask = names ? null : IconMask(chip);
                 if (mask != null)
                 {
                     InternalChildren.Add(CreateIcon(chip, mask, brush));
                     continue;
                 }
 
+                // Among icons, a glyph that fails to build shows its bare name.
                 var text = new TextBlock
                 {
-                    Text = TextOf(chips, i, Display),
+                    Text = names && i + 1 < chips.Count ? chip.Name + "," : chip.Name,
                     TextTrimming = TextTrimming.CharacterEllipsis
                 };
                 if (brush != null)
@@ -128,17 +132,9 @@ namespace PlayniteAchievements.Views.Controls
             }
         }
 
-        /// <summary>
-        /// The text a name chip shows: its name, with a comma when the next chip is a name too.
-        /// </summary>
-        private static string TextOf(IReadOnlyList<AchievementTagChip> chips, int index, AchievementTagDisplay display) =>
-            index + 1 < chips.Count && IconMask(chips[index + 1], display) == null
-                ? chips[index].Name + ","
-                : chips[index].Name;
-
-        private static Brush IconMask(AchievementTagChip chip, AchievementTagDisplay display)
+        private static Brush IconMask(AchievementTagChip chip)
         {
-            if ((display & AchievementTagDisplay.Icons) == 0 || chip?.Icon == null)
+            if (chip?.Icon == null)
             {
                 return null;
             }
