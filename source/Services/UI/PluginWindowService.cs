@@ -516,7 +516,7 @@ namespace PlayniteAchievements.Services.UI
                 if (validateAuthentication)
                 {
                     authContext = await _refreshService
-                        .GetRefreshAuthContextOrShowDialogAsync(request, progress.CancelToken)
+                        .GetRefreshAuthContextOrNotifyAsync(request, progress.CancelToken)
                         .ConfigureAwait(false);
                     if (authContext == null || !authContext.CanProceed)
                     {
