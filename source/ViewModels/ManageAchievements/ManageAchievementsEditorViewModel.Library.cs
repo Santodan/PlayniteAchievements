@@ -454,7 +454,7 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
 
         private AchievementQuery LibraryScopeQuery()
         {
-            var query = AchievementQuery.CurrentUser.WithLatestProgressOnly();
+            var query = AchievementQuery.CurrentUser;
             var games = ListedGameIds;
             return games != null ? query.ForGames(games) : query;
         }
@@ -1099,7 +1099,7 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
                 try
                 {
                     var names = _librarySources.Reads.Reads
-                        .Rows(AchievementQuery.CurrentUser.WithLatestProgressOnly().ForGames(new[] { gameId }).OrderBy(AchievementSort.Display))
+                        .Rows(AchievementQuery.CurrentUser.ForGames(new[] { gameId }).OrderBy(AchievementSort.Display))
                         .Select(record => record.ApiName);
                     stems = AchievementIconCachePathBuilder.BuildFileStems(names.Concat(new[] { apiName }));
                 }
