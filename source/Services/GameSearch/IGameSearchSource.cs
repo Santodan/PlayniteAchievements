@@ -57,6 +57,9 @@ namespace PlayniteAchievements.Services.GameSearch
 
         /// <summary>The game an id names, with its title when the source can tell; the id as its name otherwise.</summary>
         Task<GameSearchResult> DescribeAsync(string id, CancellationToken ct);
+
+        /// <summary>The web address of the page an id names on the source, shown under the game's name; null when it has none.</summary>
+        string PageUrl(string id);
     }
 
     /// <summary>A search the source could not answer, shown as a failure rather than as no games found.</summary>
