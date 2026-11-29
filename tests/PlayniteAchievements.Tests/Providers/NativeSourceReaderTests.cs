@@ -39,6 +39,34 @@ namespace PlayniteAchievements.Tests.Providers
         [TestMethod] public void SmsUsesRecordedUnixDate() { var r = State("sms", "achievements.txt", "2 1792512020\n", "2"); Assert.IsTrue(r.Achievements[0].Unlocked); Assert.AreEqual(DateTimeKind.Utc, r.Achievements[0].Time.Value.Kind); }
         [TestMethod] public void SmsTornLineFails() => Assert.ThrowsException<InvalidDataException>(() => State("sms", "achievements.txt", "2 1792512020\n3 x", "2", "3"));
         [TestMethod] public void Ps3RecompUsesJsonRatherThanRpcs3Binary() { var r = State("ps3recomp", "NPWR00001.json", "{\"trophies\":[{\"id\":2,\"timestamp\":1792512020}]}", "1", "2"); Assert.IsFalse(r.Achievements[0].Unlocked); Assert.IsTrue(r.Achievements[1].Unlocked); }
+        [TestMethod] public void Ps3RecompReadsMicrosecondTickWithoutTimestamp()
+        {
+            var r = State("ps3recomp", "NPWR02376_00.json", "{\"trophies\":[{\"id\":11,\"tick\":63931414818518958}]}", "11");
+            Assert.IsTrue(r.Achievements[0].Unlocked);
+            Assert.AreEqual(new DateTime(63931414818518958L * 10, DateTimeKind.Utc), r.Achievements[0].Time);
+            Assert.AreEqual(2026, r.Achievements[0].Time.Value.Year);
+        }
+        [TestMethod] public void Ps3RecompFindsUserTrophiesAndDetectsTheRanPort()
+        {
+            var save = Write("Vajra/user/trophies/NPWR02376_00.json", "{\"trophies\":[]}");
+            Assert.AreEqual("ps3recomp", NativeSourceReader.Detect(Path.Combine(_root, "Vajra")));
+            CollectionAssert.AreEqual(new[] { save }, NativeSourceReader.Ps3Saves(Path.Combine(_root, "Vajra")).ToArray());
+        }
+        [TestMethod] public void Ps3RecompUsesTheLaunchContractsGamedataRoot()
+        {
+            Write("Port/installer/launch.txt", "# PS3Recomp\ncwd=bin\nenv=PS3_GAMEDATA_ROOT=data\n");
+            var save = Write("Port/bin/data/trophies/NPWR00001.json", "{\"trophies\":[]}");
+            Write("Port/gamedata/trophies/NPWR00002.json", "{\"trophies\":[]}");
+            var saves = NativeSourceReader.Ps3Saves(Path.Combine(_root, "Port")).ToList();
+            Assert.AreEqual(save, saves[0]);
+            Assert.AreEqual("ps3recomp", NativeSourceReader.Detect(Path.Combine(_root, "Port")));
+        }
+        [TestMethod] public void Ps3RecompSearchesNestedTrophiesFolders()
+        {
+            var save = Write("Deep/runtime/user/trophies/NPWR00003_00.json", "{\"trophies\":[]}");
+            Write("Deep/runtime/other/NPWR00004.json", "{}");
+            CollectionAssert.AreEqual(new[] { save }, NativeSourceReader.Ps3Saves(Path.Combine(_root, "Deep")).ToArray());
+        }
         [TestMethod] public void KytyConvertsMicrosecondRtcTick()
         {
             var time = new DateTime(2026, 10, 20, 0, 0, 0, DateTimeKind.Utc);

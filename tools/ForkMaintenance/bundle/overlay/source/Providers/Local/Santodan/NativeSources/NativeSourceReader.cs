@@ -108,10 +108,13 @@ namespace PlayniteAchievements.Providers.Local
                     // One issn_pc launcher plays both games; First Light only when only its trophies exist.
                     return pair[0] == "issn" && !IssnSaves(root, "issn").Any(File.Exists) && IssnSaves(root, "issnfl").Any(File.Exists) ? "issnfl" : pair[0];
             }
-            if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c"))) return "ps3recomp";
+            if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
+                File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy")) &&
                 new[] { "run.py", "trophies.log", "trophies.tsv", "unlocked.txt" }.Any(n => File.Exists(Path.Combine(root, n)))) return "ps4recomp";
+            // A PS3 port that has already run: its NPWRnnnnn.json sits in gamedata/ or user/trophies.
+            if (!Directory.Exists(Path.Combine(root, "sce_sys")) && HasPs3Saves(root)) return "ps3recomp";
             if (Files(Path.Combine(root, "achievements"), "*.toml", 1).Any() || File.Exists(Path.Combine(root, "SaveData", "Achievements.json"))) return "x360recomp";
             if (executables.Any(e => NativeX360PortTable.All.Any(p => p.Exes.Any(x => string.Equals(Path.GetFileNameWithoutExtension(x), e, StringComparison.OrdinalIgnoreCase))))) return "x360recomp";
             return null;
@@ -192,7 +195,7 @@ namespace PlayniteAchievements.Providers.Local
                     var sms = Directory.Exists(Path.Combine(root, "SMS-Launcher-Portable")) ? Path.Combine(root, "SMS-Launcher-Portable") : Path.Combine(Roaming, "sms-launcher");
                     saves = new[] { Path.Combine(sms, r.Source == "sms" ? "achievements.txt" : "achievements-eclipse.txt") }; break;
                 case "ps3recomp":
-                    saves = Files(Path.Combine(root, "gamedata", "trophies"), "NPWR*.json", 0);
+                    saves = Ps3Saves(root);
                     schemas = Files(root, "TROPHY.TRP", 5); break;
                 // Ports from Achievement Watcher Next's recompPortTable.js (paths from each port's source).
                 case "xlln":
@@ -254,6 +257,7 @@ namespace PlayniteAchievements.Providers.Local
                 if (r.Source == "kytyps5" && (!string.IsNullOrWhiteSpace(c.UserId) || !string.IsNullOrWhiteSpace(locations.UserId)))
                     saves = saves.Where(f => NativeLocationFiles.KytyFile(f, r.Schema, NativeKytySettings.User(!string.IsNullOrWhiteSpace(c.UserId) ? c.UserId : locations.UserId)));
             }
+            if (r.Source == "ps3recomp") saves = Ps3MatchingSet(saves, r.Schema);
             // Overrides are authoritative. A missing explicit file must not silently select another profile.
             var profile = string.IsNullOrWhiteSpace(c.Profile) ? context?.Locations.Profile : c.Profile;
             r.Save = string.IsNullOrWhiteSpace(c.SavePath) ? Unique(saves, "unlock/profile", profile) : c.SavePath;
@@ -307,6 +311,69 @@ namespace PlayniteAchievements.Providers.Local
                 case "sanctuary": case "issn": case "issnfl": case "deadnation": return "https://m.exophase.com/psn/awards/m/";
                 default: return null;
             }
+        }
+
+        /// <summary>
+        /// PS3 Recomp unlock files: the folder installer/launch.txt declares (its cwd= and
+        /// PS3_GAMEDATA_ROOT, as AWN reads it), gamedata/trophies, user/trophies (Asura's Wrath -
+        /// Vajra), then any "trophies" folder up to three levels down.
+        /// </summary>
+        internal static IEnumerable<string> Ps3Saves(string root)
+        {
+            var folders = new List<string>();
+            var declared = Ps3LaunchTrophiesFolder(root);
+            if (declared != null) folders.Add(declared);
+            folders.Add(Path.Combine(root, "gamedata", "trophies"));
+            folders.Add(Path.Combine(root, "user", "trophies"));
+            var found = folders.Distinct(StringComparer.OrdinalIgnoreCase).SelectMany(f => Files(f, "NPWR*.json", 0)).ToList();
+            if (found.Count > 0) return found;
+            return Files(root, "NPWR*.json", 3)
+                .Where(f => string.Equals(Path.GetFileName(Path.GetDirectoryName(f)), "trophies", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        internal static bool HasPs3Saves(string root) =>
+            new[] { Path.Combine(root, "gamedata", "trophies"), Path.Combine(root, "user", "trophies") }.Any(f => Files(f, "NPWR*.json", 0).Any());
+
+        // installer/launch.txt as data: cwd= and env=PS3_GAMEDATA_ROOT=; nothing is run.
+        private static string Ps3LaunchTrophiesFolder(string root)
+        {
+            var launch = Path.Combine(root, "installer", "launch.txt");
+            if (!File.Exists(launch)) return null;
+            string cwd = root, gamedata = null;
+            foreach (var raw in Text(launch).Split('\n'))
+            {
+                var line = raw.Trim();
+                var at = line.IndexOf('=');
+                if (line.Length == 0 || line.StartsWith("#") || at <= 0) continue;
+                var key = line.Substring(0, at).Trim();
+                var value = line.Substring(at + 1).Trim();
+                if (key == "cwd" && value.Length > 0) cwd = Path.IsPathRooted(value) ? value : Path.Combine(root, value);
+                else if (key == "env" && value.StartsWith("PS3_GAMEDATA_ROOT=", StringComparison.Ordinal)) gamedata = value.Substring("PS3_GAMEDATA_ROOT=".Length).Trim();
+            }
+            var data = string.IsNullOrWhiteSpace(gamedata) ? Path.Combine(cwd, "gamedata") : Path.IsPathRooted(gamedata) ? gamedata : Path.Combine(cwd, gamedata);
+            return Path.Combine(data, "trophies");
+        }
+
+        // Several trophy sets in one port: keep the one named by the selected TROPHY.TRP's NPWR id.
+        private static IEnumerable<string> Ps3MatchingSet(IEnumerable<string> saves, string schema)
+        {
+            var list = saves.Where(File.Exists).ToList();
+            var npwr = Regex.Match(schema ?? "", @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
+            if (list.Count < 2 || npwr.Length == 0) return list;
+            var matching = list.Where(f => Path.GetFileName(f).StartsWith(npwr, StringComparison.OrdinalIgnoreCase)).ToList();
+            return matching.Count > 0 ? matching : list;
+        }
+
+        /// <summary>
+        /// A PS3 Recomp "tick": microseconds since 0001-01-01 UTC (.NET ticks / 10), written by ports
+        /// that do not store a Unix "timestamp".
+        /// </summary>
+        internal static DateTime? Ps3Tick(string value)
+        {
+            if (!long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var micro) || micro <= 0 || micro > DateTime.MaxValue.Ticks / 10) return null;
+            var date = new DateTime(micro * 10, DateTimeKind.Utc);
+            return date.Year >= 2000 && date.Year <= 2100 ? date : (DateTime?)null;
         }
 
         internal static IEnumerable<string> IssnSaves(string root, string source) =>
@@ -470,7 +537,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "ps3recomp":
                     var trophies = JObject.Parse(text)["trophies"] as JArray;
                     if (trophies == null) throw new InvalidDataException("Missing trophies array.");
-                    foreach (var t in trophies) set((string)t["id"], true, Unix((string)t["timestamp"]), null);
+                    foreach (var t in trophies) set((string)t["id"], true, Unix((string)t["timestamp"]) ?? Ps3Tick((string)t["tick"]), null);
                     break;
                 case "kytyps5":
                     var state = JObject.Parse(text);

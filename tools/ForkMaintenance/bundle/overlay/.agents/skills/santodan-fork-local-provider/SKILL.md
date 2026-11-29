@@ -40,6 +40,11 @@ read the whole file.
   `NativeXllnReader.cs` (Games for Windows - LIVE / XLiveLessNess, SPA definitions),
   `NativeSourcesSettingsView.cs`, `NativePortDefinitions.json`, icons and licenses).
   The user doc is `NATIVE_SOURCES_GUIDE.md`. Keep the license/attribution files.
+- PS3 Recomp saves (`NativeSourceReader.Ps3Saves`): the `installer/launch.txt` folder (`cwd=`,
+  `env=PS3_GAMEDATA_ROOT=`), `gamedata/trophies`, `user/trophies`, then any `trophies` folder up to
+  three levels down; `Ps3MatchingSet` keeps the TROPHY.TRP's NPWR set when several exist. Unlock
+  time is `timestamp` (Unix) or `tick` (microseconds since 0001, `Ps3Tick`). `Detect` also accepts
+  `installer/launch.txt` and an existing NPWR json (after the PS4 check, never with `sce_sys`) (#93).
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 

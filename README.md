@@ -117,6 +117,8 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+- Fixed PS3 Recomp unlock files not being found outside gamedata/trophies and tick unlock dates being ignored #93
+
 ## 2026-11-26 - v4.3.3.1
 
 - v4.3.3 merge

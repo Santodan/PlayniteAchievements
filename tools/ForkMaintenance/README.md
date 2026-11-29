@@ -1,5 +1,23 @@
 # Fork maintenance bundle
 
+## PS3 Recomp save discovery and tick unlock times - 2026-11-29
+
+Preserve the PS3 Recomp changes for #93 in `NativeSourceReader`. `Ps3Saves` reads the
+trophies folder `installer/launch.txt` declares (`cwd=`, `env=PS3_GAMEDATA_ROOT=`, as AWN's
+`ps3Recomp.js`), then `gamedata/trophies`, `user/trophies` (Asura's Wrath - Vajra), then
+any `trophies` folder up to three levels down. `Ps3MatchingSet` keeps the set named by the
+selected TROPHY.TRP's NPWR id when several exist. `Ps3Tick` reads `tick` (microseconds
+since 0001-01-01 UTC) when no Unix `timestamp` is present. `Detect` also accepts
+`installer/launch.txt`, and an existing NPWR json only after the PS4 check and without
+`sce_sys`. Four regression tests cover tick, `user/trophies`, launch.txt and nested folders.
+
+Refreshed against the unchanged v4.3.3 baseline (`94b75cf11bace4e1253133a5f451e808f499dfd9`).
+Release rebuild passed and all 88 native source tests passed. Clean three-way preflight and
+actual replay on a fresh v4.3.3 clone passed (274 overlays, three localization recipes); all
+438 captured non-protected paths matched the working tree (newline normalized) and the bundle
+skills match `.agents/skills`. Live check pending: a real PS3 Recomp port
+(Asura's Wrath - Vajra) without a save override.
+
 ## Local Steam Community language and schema token - 2026-11-25
 
 Preserve two Local schema fixes for #96. Steam now redirects

@@ -46,3 +46,5 @@ nectar, nectar2, fh2azimuth, sanctuary, issn, issnfl, deadnation.
 - x360 port details that need the game data: region choice from `default.xex` when one exe plays
   several titles, launcher `--user_data_root` arguments, and Linux-only paths.
 - Linux/Wine prefix hosts (`util/winHosts.js`): the fork is Windows-only.
+
+PS3 Recomp (`ps3Recomp.js`): the `installer/launch.txt` `cwd=` / `env=PS3_GAMEDATA_ROOT=` trophies folder and launch.txt detection are ported (`NativeSourceReader.Ps3Saves`). Fork additions beyond AWN (#93): `user/trophies`, a nested `trophies` folder search, the NPWR-matched set when several exist, and the `tick` unlock time (microseconds since 0001).
