@@ -46,6 +46,16 @@ namespace PlayniteAchievements.Services.UI.Controller
         }
 
         /// <summary>
+        /// The present HID interface paths as one string, which changes when a HID device
+        /// arrives or is removed; null when the list cannot be read.
+        /// </summary>
+        public static string ReadSignature()
+        {
+            var buffer = ReadHidInterfaceList();
+            return buffer == null ? null : new string(buffer);
+        }
+
+        /// <summary>
         /// Reads the vendor and product id from a path such as
         /// <c>\\?\hid#vid_045e&amp;pid_02ff&amp;ig_00#...</c>.
         /// </summary>
