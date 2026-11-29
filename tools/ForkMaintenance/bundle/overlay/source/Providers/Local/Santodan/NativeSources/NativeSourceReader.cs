@@ -100,7 +100,7 @@ namespace PlayniteAchievements.Providers.Local
             foreach (var entry in new[] { "dusklight:dusklight", "ghostship:Ghostship", "dkrr:DKR-R", "smb1r:SMB1R", "smb1r:SuperMarioBrosRemastered", "sms:SMS-Launcher", "sms:SMS Launcher",
                 "smas:SuperMarioAllStars", "rr64:RoadRash64Recompiled", "gdiffuser:G-Diffuser", "gdiffuser:G-Diffuser-JP",
                 "nectar2:pikmin2_pc", "nectar2:pikmin2_pc-usa", "nectar2:nectar2", "nectar2:nectar2-pal", "nectar:nectar", "nectar:nectar-pal",
-                "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation" })
+                "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation", "projectdream:ProjectDream" })
             {
                 var pair = entry.Split(':');
                 if (executables.Any(e => string.Equals(e, pair[1], StringComparison.OrdinalIgnoreCase) ||
@@ -216,6 +216,9 @@ namespace PlayniteAchievements.Providers.Local
                 case "sanctuary": saves = new[] { Path.Combine(root, "user", "trophies.txt") }; break;
                 case "issn": case "issnfl": saves = IssnSaves(root, r.Source); break;
                 case "deadnation": saves = new[] { DeadNationSave(root) }; break;
+                case "projectdream":
+                    saves = new[] { Path.Combine(root, "PCSaveData", "achievements.txt") };
+                    schemas = new[] { Path.Combine(root, "achievements-schema.json") }; break;
                 case "kytyps5":
                     schemas = Files(Path.Combine(root, "sce_sys", "trophy2"), "*.ucp", 0);
                     saves = Files(Path.Combine(root, "_Trophies"), "trophies_*.json", 2); break;
@@ -286,6 +289,10 @@ namespace PlayniteAchievements.Providers.Local
                 }
             }
             var data = PortDefinitions.Value[r.Source];
+            // Listing only the unlocked ids would show the game as complete; ask for the full list instead.
+            if (data == null && r.Source == "projectdream")
+                throw new InvalidDataException("Project Dream has no bundled achievement list. Place achievements-schema.json in the install folder, or select a JSON definitions file in Local Overrides " +
+                    "({\"achievements\":[{\"name\":\"Deflated_Ego\",\"displayName\":\"...\",\"description\":\"...\",\"icon\":\"...\"}]}).");
             if (data == null) return new List<NativeAchievement>();
             r.Schema = "Bundled port definitions (" + r.Source + ")";
             var rows = JsonSchema(data, r.Root);
@@ -611,6 +618,18 @@ namespace PlayniteAchievements.Providers.Local
                         var m = Regex.Match(raw, @"^(\d{1,3})(?:\s+(\d{1,12}))?$");
                         if (!m.Success) throw new InvalidDataException("Not a trophy number line.");
                         set(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture), true, Unix(m.Groups[2].Value), null);
+                    }
+                    break;
+                case "projectdream":
+                    // One unlocked id per line, no dates. An id may carry a group prefix (arcadeFTUX.Day_Dreamer2).
+                    var dreamIds = r.Achievements.Select(a => a.Id).ToList();
+                    foreach (var raw in text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0))
+                    {
+                        if (!Regex.IsMatch(raw, @"^[A-Za-z0-9_.\-]{1,128}$")) throw new InvalidDataException("Not an achievement id line; retry after the game finishes saving.");
+                        var shortId = raw.Substring(raw.LastIndexOf('.') + 1);
+                        var match = dreamIds.FirstOrDefault(id => id.Equals(raw, StringComparison.OrdinalIgnoreCase)) ??
+                            dreamIds.FirstOrDefault(id => id.Equals(shortId, StringComparison.OrdinalIgnoreCase) || id.Substring(id.LastIndexOf('.') + 1).Equals(shortId, StringComparison.OrdinalIgnoreCase));
+                        if (match != null) set(match, true, null, null);
                     }
                     break;
                 case "issn": case "issnfl":

@@ -57,6 +57,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "issn": return new[] { "trophies-CUSA00004.txt", "trophies-CUSA00223.txt" };
                 case "issnfl": return new[] { "trophies-CUSA00575.txt", "trophies-CUSA00897.txt", "trophies-CUSA01064.txt" };
                 case "deadnation": return new[] { "trophies.dat" };
+                case "projectdream": return new[] { "achievements.txt" };
                 case "xlln": return new[] { "achievements.dat" };
                 default: return new string[0];
             }

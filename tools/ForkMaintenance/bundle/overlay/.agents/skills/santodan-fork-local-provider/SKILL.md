@@ -45,6 +45,11 @@ read the whole file.
   three levels down; `Ps3MatchingSet` keeps the TROPHY.TRP's NPWR set when several exist. Unlock
   time is `timestamp` (Unix) or `tick` (microseconds since 0001, `Ps3Tick`). `Detect` also accepts
   `installer/launch.txt` and an existing NPWR json (after the PS4 check, never with `sce_sys`) (#93).
+- Project Dream (`projectdream`, Sonic Dream Team): detected from `ProjectDream.exe`; save
+  `<install>/PCSaveData/achievements.txt`, one unlocked id per line, no dates; ids match exactly or by
+  the part after the last dot. No bundled list: definitions come from `<install>/achievements-schema.json`
+  or a per-game JSON definition file, otherwise `LoadSchema` throws on purpose (unlocked-only rows
+  would show the game as complete) (#93).
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 

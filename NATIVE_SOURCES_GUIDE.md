@@ -65,6 +65,7 @@ A successful change of native source, save/profile, definition file or collectio
 | Diablo III (SanctuaryPort) | `<install>/user/trophies.txt` | Bundled definitions; PlayStation pictures from Exophase. |
 | inFAMOUS Second Son / First Light (issn_pc) | `<install>/user/trophies-<CUSA id>.txt` | Separate bundled definitions. First Light is detected only when only its trophy files exist; otherwise choose it explicitly. |
 | Dead Nation (PS4 Recompiled) | `<install>/save/trophies.dat`, or the `save=` folder of `paths.ini` (16 bytes of flags) | Bundled definitions; PlayStation pictures from Exophase. |
+| Sonic Dream Team (Project Dream) | Detected from `ProjectDream.exe`; `<install>/PCSaveData/achievements.txt`, one unlocked id per line with no dates. An id may carry a group prefix (`arcadeFTUX.Day_Dreamer2` matches `Day_Dreamer2`). | No bundled list yet. Place `achievements-schema.json` in the install folder, or select a JSON definitions file in Local Overrides: `{"achievements":[{"name":"Deflated_Ego","displayName":"...","description":"...","icon":"..."}]}`. Without one the game is not read, so it never shows as complete from its unlocked ids alone. |
 
 ## Scope and validation
 

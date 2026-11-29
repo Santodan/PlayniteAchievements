@@ -12,7 +12,7 @@ namespace PlayniteAchievements.Providers.Local
         private static readonly object Gate = new object();
         private static readonly Dictionary<string, KeyValuePair<DateTime, string>> Cache = new Dictionary<string, KeyValuePair<DateTime, string>>();
         internal static bool IsSingleGameSource(string source) => new[] { "markerpatch", "madnesspatch", "ladxhd", "dusklight", "ghostship", "dkrr", "smb1r", "sms", "smseclipse",
-            "smas", "rr64", "gdiffuser", "nectar", "nectar2", "fh2azimuth", "sanctuary", "issn", "issnfl", "deadnation", "xlln" }.Contains(source);
+            "smas", "rr64", "gdiffuser", "nectar", "nectar2", "fh2azimuth", "sanctuary", "issn", "issnfl", "deadnation", "xlln", "projectdream" }.Contains(source);
         // Sources that share one detected install (Eclipse uses SMS Launcher, First Light the issn_pc launcher).
         internal static string Family(string source) => source == "smseclipse" ? "sms" : source == "issnfl" ? "issn" : source;
         internal static string FindInstall(string current, string name, string gameId, string source, IEnumerable<string> folders)

@@ -67,6 +67,34 @@ namespace PlayniteAchievements.Tests.Providers
             Write("Deep/runtime/other/NPWR00004.json", "{}");
             CollectionAssert.AreEqual(new[] { save }, NativeSourceReader.Ps3Saves(Path.Combine(_root, "Deep")).ToArray());
         }
+        [TestMethod] public void ProjectDreamReadsUnlockedIdLinesWithAndWithoutGroupPrefix()
+        {
+            var r = State("projectdream", "achievements.txt", "arcadeFTUX.Day_Dreamer2\r\nDeflated_Ego\nHigh_Flyer", "Day_Dreamer2", "Deflated_Ego", "High_Flyer", "Locked_One");
+            Assert.IsTrue(r.Achievements[0].Unlocked); Assert.IsTrue(r.Achievements[1].Unlocked); Assert.IsTrue(r.Achievements[2].Unlocked);
+            Assert.IsFalse(r.Achievements[3].Unlocked); Assert.IsNull(r.Achievements[1].Time);
+        }
+        [TestMethod] public void ProjectDreamMatchesPrefixedDefinitionIds()
+        {
+            var r = State("projectdream", "achievements.txt", "Day_Dreamer2\n", "arcadeFTUX.Day_Dreamer2");
+            Assert.IsTrue(r.Achievements[0].Unlocked);
+        }
+        [TestMethod] public void ProjectDreamTornLineFails() => Assert.ThrowsException<InvalidDataException>(() => State("projectdream", "achievements.txt", "Deflated_Ego\nHigh Fl", "Deflated_Ego"));
+        [TestMethod] public void ProjectDreamIsDetectedAndNeedsAFullDefinitionList()
+        {
+            var game = Path.Combine(_root, "Dream");
+            Write("Dream/ProjectDream.exe", "");
+            Write("Dream/PCSaveData/achievements.txt", "Deflated_Ego\n");
+            Assert.AreEqual("projectdream", NativeSourceReader.Detect(game));
+            var missing = NativeSourceReader.Read(game, new NativeSourceConfiguration { Source = "auto" }, null);
+            Assert.IsFalse(missing.Success);
+            StringAssert.Contains(missing.Message, "achievements-schema.json");
+            Write("Dream/achievements-schema.json", "{\"achievements\":[{\"name\":\"Deflated_Ego\",\"displayName\":\"Deflated Ego\"},{\"name\":\"High_Flyer\",\"displayName\":\"High Flyer\"}]}");
+            var r = NativeSourceReader.Read(game, new NativeSourceConfiguration { Source = "auto" }, null);
+            Assert.IsTrue(r.Success, r.Message);
+            Assert.AreEqual(2, r.Achievements.Count);
+            Assert.IsTrue(r.Achievements.Single(a => a.Id == "Deflated_Ego").Unlocked);
+            Assert.IsFalse(r.Achievements.Single(a => a.Id == "High_Flyer").Unlocked);
+        }
         [TestMethod] public void KytyConvertsMicrosecondRtcTick()
         {
             var time = new DateTime(2026, 10, 20, 0, 0, 0, DateTimeKind.Utc);

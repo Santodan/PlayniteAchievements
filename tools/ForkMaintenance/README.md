@@ -1,5 +1,25 @@
 # Fork maintenance bundle
 
+## Project Dream native source - 2026-11-29
+
+Preserve the `projectdream` native source (Sonic Dream Team, #93) in `NativeSourceReader`,
+`NativeSourceConfiguration`, `NativeLocationDiscovery` and `NativeLocationFiles`. It is
+detected from `ProjectDream.exe` and reads `<install>/PCSaveData/achievements.txt`, one
+unlocked id per line with no dates; ids match exactly or by the part after the last dot
+(`arcadeFTUX.Day_Dreamer2`). There is no bundled list: definitions come from
+`<install>/achievements-schema.json` or a per-game JSON definition file. Without one
+`LoadSchema` throws on purpose, because unlocked-only rows would show the game as complete
+and could fire completion notifications. Bundle a list in `NativePortDefinitions.json` once a
+full one is available. Four regression tests cover id lines, prefixed ids, a torn line, and
+detection with and without definitions.
+
+Refreshed against the unchanged v4.3.3 baseline (`94b75cf11bace4e1253133a5f451e808f499dfd9`).
+Release rebuild passed and all 92 native source tests passed. Clean three-way preflight and
+actual replay on a fresh v4.3.3 clone passed (274 overlays, three localization recipes); all
+438 captured non-protected paths matched the working tree (newline normalized), the four
+`projectdream` source files and tests were present, and the bundle skills match
+`.agents/skills`. Live check pending: the real game.
+
 ## PS3 Recomp save discovery and tick unlock times - 2026-11-29
 
 Preserve the PS3 Recomp changes for #93 in `NativeSourceReader`. `Ps3Saves` reads the
