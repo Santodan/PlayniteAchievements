@@ -363,19 +363,22 @@
                                     <Grid HorizontalAlignment="Center"
                                           VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="164" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <!-- Wide box so arbitrary aspect ratios (Steam banner art,
-                                             portrait covers, square icons) stay recognizable. It is
-                                             the slot's input: drop an image on it, or click it and
-                                             paste (or use Paste) a file, URL or image. -->
+                                        <!-- Fixed-width column so Paste and Browse line up across rows;
+                                             the slot inside takes the art's own aspect ratio. -->
+                                        <Grid Grid.Column="0"
+                                              HorizontalAlignment="Left">
+                                        <!-- Fixed height, width from the art, so banners, covers and
+                                             icons show at their true aspect. It is the slot's input:
+                                             drop an image on it, or click it and paste (or use Paste)
+                                             a file, URL or image. -->
                                         <Border x:Name="CategoryArtSlot"
-                                                Grid.Column="0"
-                                                Width="88"
-                                                Height="50"
+                                                Width="Auto"
+                                                MinWidth="50"
                                                 Background="Transparent"
                                                 ToolTipService.InitialShowDelay="300"
                                                 helpers:FilePickTarget.IsEnabled="True"
@@ -401,20 +404,22 @@
                                                 </Style>
                                             </Border.Style>
                                             <Image Stretch="Uniform"
+                                                   Height="48"
+                                                   MaxWidth="160"
                                                    helpers:AsyncImage.Uri="{Binding ArtPreviewPath}"
                                                    helpers:AsyncImage.DecodePixel="-1"
                                                    helpers:AsyncImage.CapAtOwnSize="{DynamicResource PlayAch.Image.CapAtOwnSize}"
                                                    helpers:RoundedClip.Radius="{DynamicResource PlayAch.Radius.Art}" />
                                         </Border>
 
-                                        <Button Grid.Column="0"
-                                                Style="{StaticResource PlayAch.ThumbnailClearButton.Style}"
+                                        <Button Style="{StaticResource PlayAch.ThumbnailClearButton.Style}"
                                                 Visibility="{Binding HasArtOverride, Converter={StaticResource BoolToVis}}"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Top"
                                                 Margin="0,2,2,0"
                                                 Focusable="True"
                                                 Click="ClearCategoryImageButton_Click" />
+                                        </Grid>
 
                                         <Button Grid.Column="2"
                                                 Content="..."
