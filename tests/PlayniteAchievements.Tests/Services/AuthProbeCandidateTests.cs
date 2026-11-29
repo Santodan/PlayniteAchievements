@@ -311,21 +311,42 @@ namespace PlayniteAchievements.Services.Tests
         }
 
         [TestMethod]
-        public void AuthPreflight_NoProvidersForLinkedGame_ProceedsWithoutDialog()
+        public void AuthPreflight_NoProvidersForLinkedGame_ProceedsWithoutNotice()
         {
             WithLinkedGame((gameId, games) =>
             {
                 var runtime = CreateRuntime(games);
+                var notices = new List<string>();
+                runtime.UserNotice = notices.Add;
 
                 var context = runtime
-                    .GetRefreshAuthContextOrShowDialogAsync(SingleGameRequest(gameId))
+                    .GetRefreshAuthContextOrNotifyAsync(SingleGameRequest(gameId))
                     .GetAwaiter()
                     .GetResult();
 
                 Assert.IsFalse(context.HasAuthenticatedProviders);
                 Assert.IsTrue(context.CoveredByLinkedFiles);
                 Assert.IsTrue(context.CanProceed);
+                Assert.AreEqual(0, notices.Count);
             });
+        }
+
+        [TestMethod]
+        public async Task AuthPreflight_NoAuthenticatedProviders_RaisesOneUserNotice()
+        {
+            var gameId = Guid.NewGuid();
+            var steam = new FakeProvider("Steam", _ => true, isAuthenticated: false);
+            var runtime = CreateRuntime(
+                new[] { new Game { Id = gameId, Name = "Steam Game" } },
+                steam);
+            var notices = new List<string>();
+            runtime.UserNotice = notices.Add;
+
+            var context = await runtime.GetRefreshAuthContextOrNotifyAsync(
+                new RefreshRequest { GameIds = new List<Guid> { gameId } });
+
+            Assert.IsFalse(context.HasAuthenticatedProviders);
+            Assert.AreEqual(1, notices.Count);
         }
 
         private static RefreshRequest SingleGameRequest(Guid gameId)
