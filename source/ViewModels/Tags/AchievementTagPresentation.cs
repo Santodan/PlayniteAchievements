@@ -20,7 +20,7 @@ namespace PlayniteAchievements.ViewModels.Tags
 
         public string Name { get; }
 
-        /// <summary>The icon font codepoint ("EF12"), or null when the tag has no icon.</summary>
+        /// <summary>The icon font codepoint ("EF12"); <see cref="AchievementTagHelper.DefaultIcon"/> until one is picked.</summary>
         public string Icon { get; }
 
         /// <summary>The tag's color, or null when it has none.</summary>
@@ -69,9 +69,34 @@ namespace PlayniteAchievements.ViewModels.Tags
             return definitions
                 .Select(definition => new AchievementTagChip(
                     AchievementTagRegistry.GetName(definition),
-                    AchievementTagHelper.NormalizeIcon(definition.Icon),
+                    AchievementTagHelper.EffectiveIcon(definition.Icon),
                     ToBrush(definition.Color)))
                 .ToList();
+        }
+
+        /// <summary>
+        /// True when a cell of <paramref name="chips"/> shows names rather than icons: every tag is
+        /// still the default icon and draws without a color, so its icons could not be told apart.
+        /// <paramref name="colors"/> is whether the cell draws tag colors at all.
+        /// </summary>
+        public static bool DrawsAsNames(IReadOnlyList<AchievementTagChip> chips, bool colors)
+        {
+            if (chips == null || chips.Count == 0)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < chips.Count; i++)
+            {
+                var chip = chips[i];
+                if (!string.Equals(chip?.Icon, AchievementTagHelper.DefaultIcon, StringComparison.Ordinal) ||
+                    (colors && chip.Brush != null))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
