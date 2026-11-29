@@ -1,6 +1,18 @@
 AddonId: PlayniteAchievements
 Packages:
 
+  - Version: 4.3.4
+    RequiredApiVersion: 6.14.0
+    ReleaseDate: 2026-11-29
+    PackageUrl: https://github.com/justin-delano/PlayniteAchievements/releases/download/v4.3.4/PlayniteAchievements_4_3_4.pext
+    Changelog:
+    - "[New] Controller button combinations for hotkeys."
+    - "[Adjusted] Search results link to each game's page."
+    - "[Fixed] Steam showing as signed out while still signed in."
+    - "[Fixed] TrueGaming tags missing for most games after a library refresh."
+    - "[Fixed] Achievement totals counting a game twice when it was played on more than one account."
+    - "As always, many additional improvements and fixes behind the scenes."
+
   - Version: 4.3.3
     RequiredApiVersion: 6.14.0
     ReleaseDate: 2026-11-24
