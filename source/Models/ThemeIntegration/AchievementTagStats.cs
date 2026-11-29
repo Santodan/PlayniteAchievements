@@ -17,7 +17,10 @@ namespace PlayniteAchievements.Models.ThemeIntegration
 
         public bool HasColor => !string.IsNullOrEmpty(Color);
 
-        /// <summary>The tag's icon as a glyph of the plugin's icon font; null for a tag without one.</summary>
+        /// <summary>
+        /// The tag's icon as a glyph of the plugin's icon font. Every tag has one: a tag without its
+        /// own icon carries the default tag glyph.
+        /// </summary>
         public string Icon { get; set; }
 
         public bool HasIcon => !string.IsNullOrEmpty(Icon);
