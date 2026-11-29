@@ -670,12 +670,6 @@ namespace PlayniteAchievements.Views.Controls
             ApplyTailToggleSlack(row);
         }
 
-        private protected override void PrepareColumnVisibilityMenuPlacement(ContextMenu menu)
-        {
-            menu.HorizontalOffset = 0;
-            menu.VerticalOffset = 0;
-        }
-
         /// <summary>
         /// When set, the only columns the grid shows, by column key; every other column stays
         /// collapsed whatever the saved layout says, and is left out of the column menu. Set it

@@ -217,11 +217,6 @@ namespace PlayniteAchievements.Views.Controls
             ApplyFixedRowHeight(row);
         }
 
-        /// <summary>Adjusts the column visibility menu before it opens below its header.</summary>
-        private protected virtual void PrepareColumnVisibilityMenuPlacement(ContextMenu menu)
-        {
-        }
-
         private static void OnShowColumnHeadersChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SummaryGridControlBase control)
@@ -432,9 +427,7 @@ namespace PlayniteAchievements.Views.Controls
                 return FullscreenControllerNavigationService.OpenContextMenu(owner, menu);
             }
 
-            menu.Placement = PlacementMode.Bottom;
-            menu.PlacementTarget = owner;
-            PrepareColumnVisibilityMenuPlacement(menu);
+            _columnPersistence.PlaceColumnVisibilityMenu(menu, owner);
             menu.IsOpen = true;
             return true;
         }

@@ -4475,10 +4475,7 @@ namespace PlayniteAchievements.Views.Controls
                 return FullscreenControllerNavigationService.OpenContextMenu(owner, menu);
             }
 
-            menu.Placement = PlacementMode.Bottom;
-            menu.PlacementTarget = owner;
-            menu.HorizontalOffset = 0;
-            menu.VerticalOffset = 0;
+            _columnPersistence.PlaceColumnVisibilityMenu(menu, owner);
             menu.IsOpen = true;
             return true;
         }
