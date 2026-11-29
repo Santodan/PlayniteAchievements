@@ -34,6 +34,10 @@ namespace PlayniteAchievements.Services.UI.Controller
     ///
     /// Probing an empty slot is slow in both APIs, so disconnected slots are re-probed every
     /// <see cref="DisconnectedProbeInterval"/> while connected slots are read every poll.
+    /// A winmm probe of an empty slot rebuilds DirectInput's HID device list in dinput.dll, and
+    /// repeating that rebuild has crashed Playnite with heap corruption inside it. Empty winmm
+    /// slots are therefore probed only for <see cref="WinmmProbeWindow"/> after the reader starts
+    /// or the set of HID interfaces changes, which is when a pad can appear.
     /// Not thread-safe: owned by the poller thread.
     /// </summary>
     internal sealed class ControllerStateReader
@@ -49,6 +53,7 @@ namespace PlayniteAchievements.Services.UI.Controller
         private const int MaxWinmmDevices = 16;
 
         private static readonly TimeSpan DisconnectedProbeInterval = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan WinmmProbeWindow = TimeSpan.FromSeconds(10);
 
         private readonly ILogger _logger;
         private readonly DateTime[] _xinputNextProbeUtc = new DateTime[XInputSlotCount];
@@ -61,6 +66,10 @@ namespace PlayniteAchievements.Services.UI.Controller
         private bool _xinputResolved;
         private bool _winmmUnavailable;
         private int _winmmDeviceCount = -1;
+        private bool _hidSignatureRead;
+        private string _hidSignature;
+        private DateTime _nextHidCheckUtc;
+        private DateTime _winmmProbeUntilUtc;
 
         public ControllerStateReader(ILogger logger)
         {
@@ -181,9 +190,11 @@ namespace PlayniteAchievements.Services.UI.Controller
                     _winmmDeviceCount = (int)Math.Min(joyGetNumDevs(), (uint)MaxWinmmDevices);
                 }
 
+                UpdateWinmmProbeWindow(now);
+                var probeEmptySlots = now < _winmmProbeUntilUtc;
                 for (var id = 0; id < _winmmDeviceCount; id++)
                 {
-                    if (!_winmmConnected[id] && now < _winmmNextProbeUtc[id])
+                    if (!_winmmConnected[id] && (!probeEmptySlots || now < _winmmNextProbeUtc[id]))
                     {
                         continue;
                     }
@@ -223,6 +234,30 @@ namespace PlayniteAchievements.Services.UI.Controller
                 _winmmUnavailable = true;
                 _logger?.Debug(ex, "winmm joystick API is unavailable; controller shortcuts read XInput pads only.");
             }
+        }
+
+        /// <summary>
+        /// Opens the window for probing empty winmm slots on the first read and whenever the HID
+        /// interface list differs from the one last seen, checked every
+        /// <see cref="DisconnectedProbeInterval"/>.
+        /// </summary>
+        private void UpdateWinmmProbeWindow(DateTime now)
+        {
+            if (now < _nextHidCheckUtc)
+            {
+                return;
+            }
+
+            _nextHidCheckUtc = now + DisconnectedProbeInterval;
+            var signature = HidInterfacePaths.ReadSignature();
+            if (_hidSignatureRead && string.Equals(signature, _hidSignature, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _hidSignatureRead = true;
+            _hidSignature = signature;
+            _winmmProbeUntilUtc = now + WinmmProbeWindow;
         }
 
         /// <summary>
