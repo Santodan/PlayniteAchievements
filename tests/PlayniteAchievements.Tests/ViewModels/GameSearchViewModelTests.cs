@@ -170,6 +170,21 @@ namespace PlayniteAchievements.Tests.ViewModels
             CollectionAssert.AreEqual(new[] { "1" }, viewModel.GetSelection().Select(result => result.Id).ToArray());
         }
 
+        [TestMethod]
+        public async Task Results_CarryTheSourcesWebPage()
+        {
+            var source = new FakeSource(results: new[] { R("1", "Mass Effect"), R("2", "Mass Effect 2"), R("3", "Mass Effect 3") })
+            {
+                Page = id => id == "1" ? "https://example.com/game/1" : id == "2" ? "file:///C:/game" : null
+            };
+            var viewModel = new GameSearchViewModel(source, "Mass Effect");
+            await viewModel.SearchAsync();
+
+            Assert.AreEqual("https://example.com/game/1", viewModel.Results.Single(item => item.Result.Id == "1").PageUri.AbsoluteUri);
+            Assert.IsFalse(viewModel.Results.Single(item => item.Result.Id == "2").HasPageUri);
+            Assert.IsFalse(viewModel.Results.Single(item => item.Result.Id == "3").HasPageUri);
+        }
+
         private static GameSearchResult R(string id, string name) => new GameSearchResult(id, name);
 
         private sealed class FakeSource : IGameSearchSource
@@ -212,6 +227,10 @@ namespace PlayniteAchievements.Tests.ViewModels
 
             public string TryParseId(string text) => _parse(text);
             public Task<GameSearchResult> DescribeAsync(string id, CancellationToken ct) => Task.FromResult(_describe(id));
+
+            public Func<string, string> Page { get; set; } = _ => null;
+
+            public string PageUrl(string id) => Page(id);
         }
     }
 }
