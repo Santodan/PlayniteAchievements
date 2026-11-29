@@ -137,8 +137,11 @@ namespace PlayniteAchievements.Services.Database
     /// </summary>
     internal sealed class AchievementQuery
     {
-        /// <summary>Every row of the current user, authored achievements included.</summary>
-        public static readonly AchievementQuery CurrentUser = new AchievementQuery();
+        /// <summary>
+        /// Every row of the current user, authored achievements included; of a Playnite game on
+        /// several accounts, the most recently updated one's (<see cref="LatestProgressOnly"/>).
+        /// </summary>
+        public static readonly AchievementQuery CurrentUser = new AchievementQuery { LatestProgressOnly = true };
 
         /// <summary>Every row of every active friend, for games the friend's ownership list holds.</summary>
         public static readonly AchievementQuery AllFriends = new AchievementQuery { Friends = true };
@@ -254,6 +257,7 @@ namespace PlayniteAchievements.Services.Database
         /// <summary>
         /// For a Playnite game the current user has on several accounts, only the rows of the
         /// most recently updated one, as the per-game cache read picks it; authored rows always.
+        /// <see cref="CurrentUser"/> starts with it set; friend queries ignore it.
         /// </summary>
         public bool LatestProgressOnly { get; private set; }
 

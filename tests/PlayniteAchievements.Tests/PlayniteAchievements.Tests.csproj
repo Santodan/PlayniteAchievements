@@ -290,6 +290,7 @@
     <Compile Include="..\..\source\Services\Database\SqlNadoSchemaManager.cs" Link="Source\Services\Database\SqlNadoSchemaManager.cs" />
     <Compile Include="..\..\source\Services\Database\Rows\CacheMetadataRow.cs" Link="Source\Services\Database\Rows\CacheMetadataRow.cs" />
     <Compile Include="..\..\source\Services\Achievements\AchievementTagRegistry.cs" Link="Source\Services\Achievements\AchievementTagRegistry.cs" />
+    <Compile Include="..\..\source\ViewModels\Tags\AchievementTagPresentation.cs" Link="Source\ViewModels\Tags\AchievementTagPresentation.cs" />
     <Compile Include="..\..\source\Services\Achievements\AchievementClassificationFilter.cs" Link="Source\Services\Achievements\AchievementClassificationFilter.cs" />
     <Compile Include="..\..\source\Services\Achievements\LegacyCategoryTypes.cs" Link="Source\Services\Achievements\LegacyCategoryTypes.cs" />
     <Compile Include="..\..\source\Models\Achievements\AchievementTagDefinition.cs" Link="Source\Models\Achievements\AchievementTagDefinition.cs" />
@@ -613,6 +614,8 @@
     <Compile Include="..\..\source\Models\SelectedGameBindingContext.cs" Link="Source\Models\SelectedGameBindingContext.cs" />
     <Compile Include="..\..\source\Models\Friends\FriendModels.cs" Link="Source\Models\Friends\FriendModels.cs" />
     <Compile Include="..\..\source\Models\Settings\AchievementHotkeyGesture.cs" Link="Source\Models\Settings\AchievementHotkeyGesture.cs" />
+    <Compile Include="..\..\source\Models\Settings\ControllerHotkeyGesture.cs" Link="Source\Models\Settings\ControllerHotkeyGesture.cs" />
+    <Compile Include="..\..\source\Services\UI\Controller\ControllerChords.cs" Link="Source\Services\UI\Controller\ControllerChords.cs" />
     <Compile Include="..\..\source\Models\Settings\FriendSettingsEntry.cs" Link="Source\Models\Settings\FriendSettingsEntry.cs" />
     <Compile Include="..\..\source\Models\Settings\ManageSidebarStatGroups.cs" Link="Source\Models\Settings\ManageSidebarStatGroups.cs" />
     <Compile Include="..\..\source\Models\Settings\PersistedSettings.cs" Link="Source\Models\Settings\PersistedSettings.cs" />
@@ -919,7 +922,7 @@
     <Compile Include="..\..\source\Services\Recording\HapticEndpointClassifier.cs" Link="Source\Services\Recording\HapticEndpointClassifier.cs" />
     <Compile Include="..\..\source\Services\Recording\ChimeCompositeDecision.cs" Link="Source\Services\Recording\ChimeCompositeDecision.cs" />
     <Compile Include="..\..\source\Services\Recording\SurroundDownmix.cs" Link="Source\Services\Recording\SurroundDownmix.cs" />
-    <Compile Include="..\..\source\Services\UI\ControllerPadIds.cs" Link="Source\Services\UI\ControllerPadIds.cs" />
+    <Compile Include="..\..\source\Services\UI\Controller\ControllerPadIds.cs" Link="Source\Services\UI\Controller\ControllerPadIds.cs" />
     <Compile Include="..\..\source\Services\UI\GameWindowRanking.cs" Link="Source\Services\UI\GameWindowRanking.cs" />
     <Compile Include="..\..\source\Services\UI\AchievementHotkeyTargetResolver.cs" Link="Source\Services\UI\AchievementHotkeyTargetResolver.cs" />
     <Compile Include="..\..\source\Services\UI\AchievementToastTemplateResolver.cs" Link="Source\Services\UI\AchievementToastTemplateResolver.cs" />

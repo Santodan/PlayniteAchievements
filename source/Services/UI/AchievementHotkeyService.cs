@@ -14,6 +14,7 @@ using System.Windows.Threading;
 using Playnite.SDK;
 using PlayniteAchievements.Models;
 using PlayniteAchievements.Models.Settings;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Services.UI
 {
@@ -61,6 +62,10 @@ namespace PlayniteAchievements.Services.UI
         private AchievementHotkeyGesture _testUnlockGesture = AchievementHotkeyGesture.Empty;
         private AchievementHotkeyGesture _workshopGesture = AchievementHotkeyGesture.Empty;
         private AchievementHotkeyGesture _achievementEditorGesture = AchievementHotkeyGesture.Empty;
+        private readonly List<KeyValuePair<AchievementHotkeyAction, ControllerHotkeyGesture>> _controllerBindings =
+            new List<KeyValuePair<AchievementHotkeyAction, ControllerHotkeyGesture>>();
+        private ControllerHotkeyGesture _controllerCategoryModeGesture = ControllerHotkeyGesture.Empty;
+        private IDisposable _controllerLease;
         private AchievementHotkeyAction? _lastHandledAction;
         private DateTime _lastHandledAtUtc;
         private string _lastGlobalRegistrationFailureSignature;
@@ -93,6 +98,7 @@ namespace PlayniteAchievements.Services.UI
             _fireTestUnlock = fireTestUnlock;
             _toggleWorkshopWindow = toggleWorkshopWindow;
             _toggleAchievementEditorWindow = toggleAchievementEditorWindow;
+            ControllerInputPoller.Shared.Logger = logger;
         }
 
         private Dispatcher UiDispatcher =>
@@ -147,6 +153,7 @@ namespace PlayniteAchievements.Services.UI
                     }
 
                     UnregisterGlobalHotkeys(disposeSink: true);
+                    ReleaseControllerLease();
                     _started = false;
                 }), DispatcherPriority.Normal);
             }
@@ -177,6 +184,8 @@ namespace PlayniteAchievements.Services.UI
             _workshopGesture = ResolveGesture(persisted?.EnableWorkshopHotkey, persisted?.WorkshopHotkey);
             _achievementEditorGesture = ResolveGesture(persisted?.EnableAchievementEditorHotkey, persisted?.AchievementEditorHotkey);
 
+            RefreshControllerConfiguration(persisted);
+
             var enableGlobalHotkeys = persisted?.EnableAchievementHotkeys == true &&
                                       persisted.EnableGlobalAchievementHotkeys;
 
@@ -193,6 +202,169 @@ namespace PlayniteAchievements.Services.UI
             {
                 _lastGlobalRegistrationFailureSignature = null;
             }
+        }
+
+        private void RefreshControllerConfiguration(PersistedSettings persisted)
+        {
+            _controllerBindings.Clear();
+            _controllerCategoryModeGesture = ControllerHotkeyGesture.Empty;
+
+            if (persisted?.EnableControllerHotkeys == true)
+            {
+                AddControllerBinding(AchievementHotkeyAction.ViewAchievements, persisted.EnableViewAchievementsHotkey, persisted.ViewAchievementsControllerHotkey);
+                AddControllerBinding(AchievementHotkeyAction.ManageAchievements, persisted.EnableManageAchievementsHotkey, persisted.ManageAchievementsControllerHotkey);
+                AddControllerBinding(AchievementHotkeyAction.Overview, persisted.EnableOverviewHotkey, persisted.OverviewControllerHotkey);
+                if (_openSettings != null)
+                {
+                    AddControllerBinding(AchievementHotkeyAction.OpenSettings, persisted.EnableOpenSettingsHotkey, persisted.OpenSettingsControllerHotkey);
+                }
+
+                if (_fireTestUnlock != null)
+                {
+                    AddControllerBinding(AchievementHotkeyAction.FireTestUnlock, persisted.EnableTestUnlockHotkey, persisted.TestUnlockControllerHotkey);
+                }
+
+                if (_toggleWorkshopWindow != null)
+                {
+                    AddControllerBinding(AchievementHotkeyAction.Workshop, persisted.EnableWorkshopHotkey, persisted.WorkshopControllerHotkey);
+                }
+
+                if (_toggleAchievementEditorWindow != null)
+                {
+                    AddControllerBinding(AchievementHotkeyAction.AchievementEditor, persisted.EnableAchievementEditorHotkey, persisted.AchievementEditorControllerHotkey);
+                }
+
+                _controllerCategoryModeGesture = ResolveControllerGesture(persisted.EnableCategoryModeHotkey, persisted.CategoryModeControllerHotkey);
+            }
+
+            // In desktop mode B backs out of windows, so the poller runs whenever the switch is on.
+            var active = persisted?.EnableControllerHotkeys == true &&
+                         (_controllerBindings.Count > 0 || !_controllerCategoryModeGesture.IsEmpty || !IsFullscreenMode());
+            _logger?.Debug(
+                $"Refreshing controller hotkeys. enabled={persisted?.EnableControllerHotkeys == true}, bindings={string.Join(", ", _controllerBindings.Select(binding => $"{binding.Key}='{binding.Value}'"))}, categoryMode='{_controllerCategoryModeGesture}'");
+
+            if (active && _controllerLease == null)
+            {
+                _controllerLease = ControllerInputPoller.Shared.Subscribe(OnControllerStateChanged);
+            }
+            else if (!active)
+            {
+                ReleaseControllerLease();
+            }
+        }
+
+        private void AddControllerBinding(AchievementHotkeyAction action, bool enabled, string text)
+        {
+            var gesture = ResolveControllerGesture(enabled, text);
+            if (!gesture.IsEmpty)
+            {
+                _controllerBindings.Add(new KeyValuePair<AchievementHotkeyAction, ControllerHotkeyGesture>(action, gesture));
+            }
+        }
+
+        private static ControllerHotkeyGesture ResolveControllerGesture(bool enabled, string text)
+        {
+            return enabled && ControllerHotkeyGesture.TryParse(text, out var gesture) && gesture != null
+                ? gesture
+                : ControllerHotkeyGesture.Empty;
+        }
+
+        private void ReleaseControllerLease()
+        {
+            _controllerLease?.Dispose();
+            _controllerLease = null;
+        }
+
+        /// <summary>
+        /// Runs on the poller thread. Only a button press can complete a chord; the match itself
+        /// happens on the UI thread, which owns the bindings.
+        /// </summary>
+        private void OnControllerStateChanged(ControllerStateChange change)
+        {
+            if (_disposed || !ControllerChord.TryGetPressedChord(change, out var chord))
+            {
+                return;
+            }
+
+            UiDispatcher.BeginInvoke(new Action(() => HandleControllerChord(chord)), DispatcherPriority.Normal);
+        }
+
+        private void HandleControllerChord(ControllerHotkeyGesture chord)
+        {
+            try
+            {
+                var persisted = _settings?.Persisted;
+                if (_disposed || persisted?.EnableControllerHotkeys != true)
+                {
+                    return;
+                }
+
+                var playniteFocused = IsPlayniteForeground();
+                foreach (var binding in _controllerBindings)
+                {
+                    if (!binding.Value.Equals(chord))
+                    {
+                        continue;
+                    }
+
+                    // Same reach as the keyboard: the global toggle lets a combination work while a
+                    // game has focus, except for the windows that are in-app only on the keyboard too.
+                    var inAppOnly = binding.Key == AchievementHotkeyAction.Workshop ||
+                                    binding.Key == AchievementHotkeyAction.AchievementEditor;
+                    if (!playniteFocused && (inAppOnly || !persisted.EnableGlobalAchievementHotkeys))
+                    {
+                        return;
+                    }
+
+                    _logger?.Debug($"Controller hotkey '{chord}' matched action={binding.Key}.");
+                    HandleAction(binding.Key);
+                    return;
+                }
+
+                if (playniteFocused &&
+                    !_controllerCategoryModeGesture.IsEmpty &&
+                    _controllerCategoryModeGesture.Equals(chord))
+                {
+                    _tryFlipCategoryMode?.Invoke();
+                    return;
+                }
+
+                // Fullscreen mode routes B through Playnite's own controller events.
+                if (ControllerWindowBack.IsBackChord(chord) && !IsFullscreenMode())
+                {
+                    ControllerWindowBack.TrySendBack();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger?.Debug(ex, "Failed to process controller hotkey input.");
+            }
+        }
+
+        private bool IsFullscreenMode()
+        {
+            try
+            {
+                return _api?.ApplicationInfo?.Mode == ApplicationMode.Fullscreen;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static readonly uint CurrentProcessId = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+
+        private static bool IsPlayniteForeground()
+        {
+            var foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            GetWindowThreadProcessId(foreground, out var processId);
+            return processId == CurrentProcessId;
         }
 
         private static AchievementHotkeyGesture ResolveGesture(bool? enabled, string text)
@@ -360,7 +532,9 @@ namespace PlayniteAchievements.Services.UI
 
         private void HandleAction(AchievementHotkeyAction action)
         {
-            if (_disposed || _settings?.Persisted?.EnableAchievementHotkeys != true)
+            var persisted = _settings?.Persisted;
+            if (_disposed ||
+                (persisted?.EnableAchievementHotkeys != true && persisted?.EnableControllerHotkeys != true))
             {
                 return;
             }
@@ -676,6 +850,12 @@ namespace PlayniteAchievements.Services.UI
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
         private enum AchievementHotkeyAction
         {

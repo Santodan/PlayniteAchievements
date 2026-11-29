@@ -351,10 +351,13 @@ namespace PlayniteAchievements.Providers.Steam
                 ct.ThrowIfCancellationRequested();
                 return await _offscreenViews.WithNavigableViewAsync(async view =>
                 {
-                    // The fetch is final when it gives a complete session or a signed-out one; a
-                    // failed fetch or a session without a token is confirmed by loading the page.
+                    // The fetch is final when it gives a complete session, or a signed-out one with
+                    // no session cookies. Session cookies with a signed-out answer mean an expired
+                    // access token: loading the page sends it through Steam's renewal, so that case,
+                    // a failed fetch and a session without a token are confirmed by loading the page.
                     var fetched = await TryResolveWebAuthSessionByFetchAsync(view, ct).ConfigureAwait(false);
-                    if (fetched != null && (fetched.IsComplete || !fetched.HasSteamId))
+                    if (fetched != null &&
+                        (fetched.IsComplete || (!fetched.HasSteamId && !fetched.HasSteamSessionCookies)))
                     {
                         return fetched;
                     }

@@ -102,6 +102,10 @@ namespace PlayniteAchievements.Providers.Manual
         }
 
         public string TryParseGameId(string text) => ExophaseApiClient.TryParseGameSlug(text);
+
+        /// <summary>The game's award page.</summary>
+        public string GamePageUrl(string sourceGameId) => ExophaseApiClient.BuildUrlFromSlug(sourceGameId);
+
         /// <summary>Not looked up: reading a game page costs a browser load, so the slug stands for the game.</summary>
         public Task<ManualGameSearchResult> DescribeGameAsync(string sourceGameId, string language, CancellationToken ct) =>
             Task.FromResult<ManualGameSearchResult>(null);

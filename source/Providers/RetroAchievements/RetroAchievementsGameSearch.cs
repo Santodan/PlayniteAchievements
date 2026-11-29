@@ -51,6 +51,12 @@ namespace PlayniteAchievements.Providers.RetroAchievements
         }
 
         public string TryParseId(string text) => ParseGameId(text)?.ToString(CultureInfo.InvariantCulture);
+
+        public string PageUrl(string id) =>
+            ParseGameId(id) is int gameId
+                ? $"https://retroachievements.org/game/{gameId.ToString(CultureInfo.InvariantCulture)}"
+                : null;
+
         /// <summary>The game from the console's list when it is there, else from RetroAchievements; the id alone when neither answers.</summary>
         public async Task<GameSearchResult> DescribeAsync(string id, CancellationToken ct)
         {

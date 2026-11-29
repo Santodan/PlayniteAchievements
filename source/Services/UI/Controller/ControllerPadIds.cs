@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace PlayniteAchievements.Services.UI
+namespace PlayniteAchievements.Services.UI.Controller
 {
     /// <summary>
     /// Controller families this plugin recognises by USB vendor/product id.

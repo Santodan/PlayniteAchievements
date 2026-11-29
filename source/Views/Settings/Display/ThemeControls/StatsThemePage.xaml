@@ -48,7 +48,20 @@
                         <StackPanel>
                             <modern:AchievementStatsControl Width="200"
                                 Style="{StaticResource PreviewThemeControlStyle}"
-                                ThemeDataOverride="{Binding PreviewThemeData, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                ThemeDataOverride="{Binding PreviewThemeData, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Margin="{StaticResource PlayAch.Thickness.Bottom.Md}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource LOCPlayAch_Showcase_Variant}"
+                                           VerticalAlignment="Center"
+                                           Margin="{StaticResource PlayAch.Thickness.Right.Md}"/>
+                                <CheckBox Content="{DynamicResource LOCPlayAch_Column_Rarity}"
+                                          IsChecked="{Binding Persisted.StatsControlShowRarity}"
+                                          VerticalAlignment="Center"
+                                          Margin="{StaticResource PlayAch.Thickness.Right.Md}"/>
+                                <CheckBox Content="{DynamicResource LOCPlayAch_Common_Tags}"
+                                          IsChecked="{Binding Persisted.StatsControlShowTags}"
+                                          VerticalAlignment="Center"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

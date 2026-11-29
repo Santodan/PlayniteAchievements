@@ -241,7 +241,7 @@ namespace PlayniteAchievements.Services.Tests
             public RefreshRequest LastRequest { get; private set; }
             public IReadOnlyList<IDataProvider> LastAuthenticatedProviders { get; private set; }
 
-            internal override Task<RefreshAuthContext> GetRefreshAuthContextOrShowDialogAsync(
+            internal override Task<RefreshAuthContext> GetRefreshAuthContextOrNotifyAsync(
                 RefreshRequest request,
                 CancellationToken externalToken = default)
             {

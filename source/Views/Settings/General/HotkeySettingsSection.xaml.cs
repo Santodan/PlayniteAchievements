@@ -3,9 +3,11 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Playnite.SDK;
 using PlayniteAchievements.Models;
 using PlayniteAchievements.Models.Settings;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.Settings.General
 {
@@ -150,6 +152,12 @@ namespace PlayniteAchievements.Views.Settings.General
         private readonly PlayniteAchievementsSettings _settings;
         private readonly PersistedSettingsSubscription _persistedSubscription;
         private HotkeyCaptureTarget? _capturingHotkey;
+        private static readonly TimeSpan ControllerCaptureTimeout = TimeSpan.FromSeconds(10);
+
+        private HotkeyCaptureTarget? _capturingController;
+        private ControllerChordCapture _controllerCapture;
+        private IDisposable _controllerCaptureLease;
+        private DispatcherTimer _controllerCaptureTimer;
 
         public HotkeySettingsSection()
         {
@@ -167,10 +175,24 @@ namespace PlayniteAchievements.Views.Settings.General
                 UpdateHotkeyButtonTexts);
 
             UpdateHotkeyButtonTexts();
+            Unloaded += (_, __) => EndControllerCapture();
         }
 
         private void OnPersistedPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(PersistedSettings.ViewAchievementsControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.ManageAchievementsControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.OverviewControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.OpenSettingsControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.CategoryModeControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.TestUnlockControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.WorkshopControllerHotkey) ||
+                e.PropertyName == nameof(PersistedSettings.AchievementEditorControllerHotkey))
+            {
+                UpdateHotkeyButtonTexts();
+                return;
+            }
+
             if (e.PropertyName == nameof(PersistedSettings.ViewAchievementsHotkey) ||
                 e.PropertyName == nameof(PersistedSettings.ManageAchievementsHotkey) ||
                 e.PropertyName == nameof(PersistedSettings.OverviewHotkey) ||
@@ -209,6 +231,8 @@ namespace PlayniteAchievements.Views.Settings.General
             }
 
             SetPersistedHotkey(target, GetDefaultHotkey(target));
+            SetPersistedControllerHotkey(target, GetDefaultControllerHotkey(target));
+            EndControllerCapture();
             EndHotkeyCapture();
         }
 
@@ -258,6 +282,8 @@ namespace PlayniteAchievements.Views.Settings.General
 
         private void StartHotkeyCapture(HotkeyCaptureTarget target, Button button)
         {
+            EndControllerCapture();
+
             // Refresh every button from persisted state first, then mark only the captured one.
             _capturingHotkey = null;
             UpdateHotkeyButtonTexts();
@@ -398,6 +424,10 @@ namespace PlayniteAchievements.Views.Settings.General
             foreach (var target in AllTargets)
             {
                 SetHotkeyButtonText(target, FormatHotkeyButtonText(GetPersistedHotkey(target)));
+                if (target != _capturingController)
+                {
+                    SetControllerButtonText(target, FormatControllerButtonText(GetPersistedControllerHotkey(target)));
+                }
             }
         }
 
@@ -428,8 +458,236 @@ namespace PlayniteAchievements.Views.Settings.General
             return e.Key;
         }
 
+        private void ControllerCapture_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is Button { CommandParameter: string targetName } button) ||
+                !Enum.TryParse(targetName, out HotkeyCaptureTarget target))
+            {
+                return;
+            }
+
+            if (_capturingController == target)
+            {
+                EndControllerCapture();
+                return;
+            }
+
+            StartControllerCapture(target, button);
+        }
+
+        private void ControllerCapture_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!_capturingController.HasValue ||
+                !ReferenceEquals(sender, GetControllerCaptureButton(_capturingController.Value)))
+            {
+                return;
+            }
+
+            var key = GetEffectiveHotkeyCaptureKey(e);
+            if (key == Key.Escape)
+            {
+                e.Handled = true;
+                EndControllerCapture();
+            }
+            else if (key == Key.Back || key == Key.Delete)
+            {
+                e.Handled = true;
+                var target = _capturingController.Value;
+                EndControllerCapture();
+                SetPersistedControllerHotkey(target, string.Empty);
+            }
+        }
+
+        private void StartControllerCapture(HotkeyCaptureTarget target, Button button)
+        {
+            EndHotkeyCapture();
+            EndControllerCapture();
+
+            _capturingController = target;
+            _controllerCapture = new ControllerChordCapture();
+            var prompt = L("LOCPlayAch_Hotkeys_ControllerCapturePrompt");
+            HotkeyCaptureStatusText = prompt;
+            SetControllerButtonText(target, prompt);
+
+            _controllerCaptureTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher)
+            {
+                Interval = ControllerCaptureTimeout
+            };
+            _controllerCaptureTimer.Tick += (_, __) => EndControllerCapture();
+            _controllerCaptureTimer.Start();
+
+            _controllerCaptureLease = ControllerInputPoller.Shared.Subscribe(change =>
+                Dispatcher.BeginInvoke(new Action(() => OnControllerCaptureChange(change))));
+
+            button?.Focus();
+            Keyboard.Focus(button);
+        }
+
+        private void OnControllerCaptureChange(ControllerStateChange change)
+        {
+            if (!_capturingController.HasValue || _controllerCapture == null)
+            {
+                return;
+            }
+
+            var target = _capturingController.Value;
+            var captured = _controllerCapture.Observe(change);
+            if (captured == null)
+            {
+                if (!_controllerCapture.Pending.IsEmpty)
+                {
+                    SetControllerButtonText(target, FormatControllerGesture(_controllerCapture.Pending));
+                }
+
+                return;
+            }
+
+            if (IsDuplicateControllerHotkey(target, captured))
+            {
+                HotkeyCaptureStatusText = L("LOCPlayAch_Hotkeys_DuplicateShortcut");
+                SetControllerButtonText(target, L("LOCPlayAch_Hotkeys_ControllerCapturePrompt"));
+                _controllerCaptureTimer?.Stop();
+                _controllerCaptureTimer?.Start();
+                return;
+            }
+
+            EndControllerCapture();
+            SetPersistedControllerHotkey(target, captured.ToString());
+            if (captured.ButtonCount == 1)
+            {
+                HotkeyCaptureStatusText = L("LOCPlayAch_Hotkeys_SingleButtonNote");
+            }
+        }
+
+        private void EndControllerCapture()
+        {
+            _controllerCaptureLease?.Dispose();
+            _controllerCaptureLease = null;
+            _controllerCaptureTimer?.Stop();
+            _controllerCaptureTimer = null;
+            _controllerCapture = null;
+
+            if (!_capturingController.HasValue)
+            {
+                return;
+            }
+
+            _capturingController = null;
+            HotkeyCaptureStatusText = string.Empty;
+            UpdateHotkeyButtonTexts();
+        }
+
+        private bool IsDuplicateControllerHotkey(HotkeyCaptureTarget target, ControllerHotkeyGesture gesture)
+        {
+            foreach (var other in AllTargets)
+            {
+                if (other != target &&
+                    ControllerHotkeyGesture.TryParse(GetPersistedControllerHotkey(other), out var otherGesture) &&
+                    otherGesture != null &&
+                    !otherGesture.IsEmpty &&
+                    gesture.Equals(otherGesture))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private string FormatControllerButtonText(string hotkey)
+        {
+            return ControllerHotkeyGesture.TryParse(hotkey, out var gesture) && gesture != null && !gesture.IsEmpty
+                ? FormatControllerGesture(gesture)
+                : L("LOCPlayAch_Common_None");
+        }
+
+        private static string FormatControllerGesture(ControllerHotkeyGesture gesture)
+        {
+            return gesture.ToDisplayString(L("LOCPlayAch_Hotkeys_ControllerButtonFormat"));
+        }
+
+        private string GetPersistedControllerHotkey(HotkeyCaptureTarget target)
+        {
+            var persisted = _settings?.Persisted;
+            switch (target)
+            {
+                case HotkeyCaptureTarget.ViewAchievements: return persisted?.ViewAchievementsControllerHotkey;
+                case HotkeyCaptureTarget.ManageAchievements: return persisted?.ManageAchievementsControllerHotkey;
+                case HotkeyCaptureTarget.Overview: return persisted?.OverviewControllerHotkey;
+                case HotkeyCaptureTarget.OpenSettings: return persisted?.OpenSettingsControllerHotkey;
+                case HotkeyCaptureTarget.CategoryMode: return persisted?.CategoryModeControllerHotkey;
+                case HotkeyCaptureTarget.TestUnlock: return persisted?.TestUnlockControllerHotkey;
+                case HotkeyCaptureTarget.Workshop: return persisted?.WorkshopControllerHotkey;
+                case HotkeyCaptureTarget.AchievementEditor: return persisted?.AchievementEditorControllerHotkey;
+                default: return null;
+            }
+        }
+
+        private void SetPersistedControllerHotkey(HotkeyCaptureTarget target, string hotkey)
+        {
+            var persisted = _settings?.Persisted;
+            if (persisted == null)
+            {
+                return;
+            }
+
+            switch (target)
+            {
+                case HotkeyCaptureTarget.ViewAchievements: persisted.ViewAchievementsControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.ManageAchievements: persisted.ManageAchievementsControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.Overview: persisted.OverviewControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.OpenSettings: persisted.OpenSettingsControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.CategoryMode: persisted.CategoryModeControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.TestUnlock: persisted.TestUnlockControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.Workshop: persisted.WorkshopControllerHotkey = hotkey; break;
+                case HotkeyCaptureTarget.AchievementEditor: persisted.AchievementEditorControllerHotkey = hotkey; break;
+            }
+        }
+
+        private static string GetDefaultControllerHotkey(HotkeyCaptureTarget target)
+        {
+            switch (target)
+            {
+                case HotkeyCaptureTarget.ViewAchievements: return PersistedSettings.DefaultViewAchievementsControllerHotkey;
+                case HotkeyCaptureTarget.ManageAchievements: return PersistedSettings.DefaultManageAchievementsControllerHotkey;
+                case HotkeyCaptureTarget.Overview: return PersistedSettings.DefaultOverviewControllerHotkey;
+                case HotkeyCaptureTarget.OpenSettings: return PersistedSettings.DefaultOpenSettingsControllerHotkey;
+                case HotkeyCaptureTarget.CategoryMode: return PersistedSettings.DefaultCategoryModeControllerHotkey;
+                case HotkeyCaptureTarget.TestUnlock: return PersistedSettings.DefaultTestUnlockControllerHotkey;
+                case HotkeyCaptureTarget.Workshop: return PersistedSettings.DefaultWorkshopControllerHotkey;
+                case HotkeyCaptureTarget.AchievementEditor: return PersistedSettings.DefaultAchievementEditorControllerHotkey;
+                default: return string.Empty;
+            }
+        }
+
+        private Button GetControllerCaptureButton(HotkeyCaptureTarget target)
+        {
+            switch (target)
+            {
+                case HotkeyCaptureTarget.ViewAchievements: return ViewAchievementsControllerCaptureButton;
+                case HotkeyCaptureTarget.ManageAchievements: return ManageAchievementsControllerCaptureButton;
+                case HotkeyCaptureTarget.Overview: return OverviewControllerCaptureButton;
+                case HotkeyCaptureTarget.OpenSettings: return OpenSettingsControllerCaptureButton;
+                case HotkeyCaptureTarget.CategoryMode: return CategoryModeControllerCaptureButton;
+                case HotkeyCaptureTarget.TestUnlock: return TestUnlockControllerCaptureButton;
+                case HotkeyCaptureTarget.Workshop: return WorkshopControllerCaptureButton;
+                case HotkeyCaptureTarget.AchievementEditor: return AchievementEditorControllerCaptureButton;
+                default: return null;
+            }
+        }
+
+        private void SetControllerButtonText(HotkeyCaptureTarget target, string text)
+        {
+            var button = GetControllerCaptureButton(target);
+            if (button != null)
+            {
+                button.Content = text;
+            }
+        }
+
         public void Dispose()
         {
+            EndControllerCapture();
             _persistedSubscription?.Dispose();
         }
 

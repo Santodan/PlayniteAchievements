@@ -1,8 +1,8 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-11-29T08:56:48.3694247Z",
-    "baselineRef":  "v4.3.3",
-    "baselineCommit":  "94b75cf11bace4e1253133a5f451e808f499dfd9",
+    "generatedUtc":  "2026-11-29T16:28:39.0769119Z",
+    "baselineRef":  "v4.3.4",
+    "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
                            "AddonDBManifest.yaml",
                            "README.md",
@@ -11,13 +11,13 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "6D525C798B8068AA65D1BC9092A4886B3E581F58FD33567452EF683AF8B71E20"
+                  "sha256":  "0353F001BB717F21DFD149AA100224FB464E94CE74C3CC69A3B2D53B56E39B00"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
-                                "sha256":  "A4A53D7BB2A4A3B940B1ED1AC808659BFAE28AFA3FE63EC3611C546DD746AAB0",
+                                "sha256":  "81820A3A1F7928F94D26F509EFDFEF40D8D6B2CB9E7E2E496139ADC25DDD4CBF",
                                 "fileCount":  3,
-                                "entryCount":  453
+                                "entryCount":  452
                             },
     "overlayFiles":  [
                          {
@@ -214,7 +214,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/AWN_SYNC.md",
-                             "sha256":  "ACEAF6249D4DBDA3679CBB53757ECD229DE7246321D0388A661515E465183E05"
+                             "sha256":  "FCCDDA44E1AFFA6CC87D992FACEEB64759371B5380CA326CF4EB3EC818C3FEF1"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalOfflineSchemaCache.cs",

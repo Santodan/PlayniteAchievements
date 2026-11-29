@@ -14,7 +14,7 @@ using PlayniteAchievements.ViewModels;
 using PlayniteAchievements.ViewModels.Items;
 using PlayniteAchievements.Views.Helpers;
 
-namespace PlayniteAchievements.Services.UI
+namespace PlayniteAchievements.Services.UI.Controller
 {
     internal sealed class FullscreenControllerNavigationService : IDisposable
     {

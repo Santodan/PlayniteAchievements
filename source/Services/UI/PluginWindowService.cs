@@ -31,6 +31,7 @@ using PlayniteAchievements.Views;
 using PlayniteAchievements.Views.Dialogs;
 using PlayniteAchievements.Views.Helpers;
 using PlayniteAchievements.Views.ManageAchievements;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Services.UI
 {
@@ -518,7 +519,7 @@ namespace PlayniteAchievements.Services.UI
                 if (validateAuthentication)
                 {
                     authContext = await _refreshService
-                        .GetRefreshAuthContextOrShowDialogAsync(request, progress.CancelToken)
+                        .GetRefreshAuthContextOrNotifyAsync(request, progress.CancelToken)
                         .ConfigureAwait(false);
                     if (authContext == null || !authContext.CanProceed)
                     {

@@ -91,6 +91,13 @@ namespace PlayniteAchievements.Services.Refresh
         /// </summary>
         internal Func<LinkedFiles.LinkedFilePassScope, CancellationToken, Task<IReadOnlyList<Guid>>> LinkedFilePass { get; set; }
 
+        /// <summary>
+        /// Receives the text of a refresh that could not run: no authenticated platform, or no
+        /// enabled and authenticated platform for the requested games. The plugin publishes it
+        /// as a Playnite notification. Null drops the notice.
+        /// </summary>
+        internal Action<string> UserNotice { get; set; }
+
         private int _savedGamesInCurrentRun;
 
         // A refresh that saves many games or scrapes many friend rows fetches many provider web
@@ -114,7 +121,7 @@ namespace PlayniteAchievements.Services.Refresh
         /// </summary>
         public PlayniteAchievements.Providers.ProviderRegistry ProviderRegistry => _providerRegistry;
 
-        internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextOrShowDialogAsync(
+        internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextOrNotifyAsync(
             RefreshRequest request,
             CancellationToken ct = default)
         {
@@ -133,22 +140,18 @@ namespace PlayniteAchievements.Services.Refresh
 
             if (HasSteamTransientAuthFailure(authContext))
             {
-                _logger.Warn("Refresh skipped because Steam web authentication could not be verified; suppressing generic authentication modal.");
+                _logger.Warn("Refresh skipped because Steam web authentication could not be verified; suppressing generic authentication notice.");
                 return authContext;
             }
 
             _logger.Info("Refresh attempted but no platforms are authenticated.");
-            PostToUi(() => _api.Dialogs.ShowMessage(
-                ResourceProvider.GetString("LOCPlayAch_Error_NoAuthenticatedProviders"),
-                ResourceProvider.GetString("LOCPlayAch_Title_PluginName"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning));
+            RaiseUserNotice(ResourceProvider.GetString("LOCPlayAch_Error_NoAuthenticatedProviders"));
             return authContext;
         }
 
-        internal virtual async Task<IReadOnlyList<IDataProvider>> GetAuthenticatedProvidersOrShowDialogAsync(CancellationToken ct = default)
+        internal virtual async Task<IReadOnlyList<IDataProvider>> GetAuthenticatedProvidersOrNotifyAsync(CancellationToken ct = default)
         {
-            var authContext = await GetRefreshAuthContextOrShowDialogAsync(null, ct).ConfigureAwait(false);
+            var authContext = await GetRefreshAuthContextOrNotifyAsync(null, ct).ConfigureAwait(false);
             return authContext?.AuthenticatedProviders ?? Array.Empty<IDataProvider>();
         }
 
@@ -2078,18 +2081,21 @@ namespace PlayniteAchievements.Services.Refresh
                 Math.Max(0, GamesRefreshed));
         }
 
-        private void ShowCustomRefreshMessage(string message)
+        private void RaiseUserNotice(string message)
         {
             if (string.IsNullOrWhiteSpace(message))
             {
                 return;
             }
 
-            _api?.Dialogs?.ShowMessage(
-                message,
-                ResourceProvider.GetString("LOCPlayAch_Title_PluginName"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            try
+            {
+                UserNotice?.Invoke(message);
+            }
+            catch (Exception ex)
+            {
+                _logger?.Debug(ex, "Refresh user notice callback failed.");
+            }
         }
 
         private static bool HasSteamTransientAuthFailure(RefreshAuthContext authContext)
@@ -2169,17 +2175,17 @@ namespace PlayniteAchievements.Services.Refresh
                     if (request?.SurfaceUserNotices != true)
                     {
                         // Only refreshes of a selected game opt in to the no-capable-provider
-                        // modal. Polling, background, import, and bulk refreshes leave the flag
+                        // notice. Polling, background, import, and bulk refreshes leave the flag
                         // false and fail silently rather than interrupting the user.
-                        _logger.Info("Refresh selection produced no targets; suppressing no-target modal for non-targeted refresh.");
+                        _logger.Info("Refresh selection produced no targets; suppressing no-target notice for non-targeted refresh.");
                     }
                     else if (HasSteamTransientAuthFailure(effectiveAuthContext))
                     {
-                        _logger.Warn("Refresh selection produced no targets because Steam web authentication could not be verified; suppressing generic no-target modal.");
+                        _logger.Warn("Refresh selection produced no targets because Steam web authentication could not be verified; suppressing generic no-target notice.");
                     }
                     else
                     {
-                        ShowCustomRefreshMessage(resolved.UserMessage);
+                        RaiseUserNotice(resolved.UserMessage);
                     }
                 }
 

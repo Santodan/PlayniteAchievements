@@ -569,7 +569,7 @@ namespace PlayniteAchievements.Services.Refresh
         }
 
         /// <summary>
-        /// Picks the empty-target dialog text: when candidates matched the request but every one
+        /// Picks the empty-target notice text: when candidates matched the request but every one
         /// was dropped because no enabled and authenticated provider services it, names those
         /// games; otherwise falls back to the generic no-matching-games message.
         /// </summary>

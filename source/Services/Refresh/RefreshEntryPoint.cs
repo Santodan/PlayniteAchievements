@@ -281,7 +281,7 @@ namespace PlayniteAchievements.Services.Refresh
                 if (authContext == null)
                 {
                     authContext = await _refreshService
-                        .GetRefreshAuthContextOrShowDialogAsync(request, policy.ExternalCancellationToken)
+                        .GetRefreshAuthContextOrNotifyAsync(request, policy.ExternalCancellationToken)
                         .ConfigureAwait(false);
                 }
 

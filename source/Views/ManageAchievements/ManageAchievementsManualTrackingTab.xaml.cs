@@ -11,6 +11,7 @@ using PlayniteAchievements.Services.UI;
 using PlayniteAchievements.ViewModels.Items;
 using PlayniteAchievements.Views.Helpers;
 using PlayniteAchievements.ViewModels;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views.ManageAchievements
 {

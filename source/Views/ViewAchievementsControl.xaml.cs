@@ -20,6 +20,7 @@ using PlayniteAchievements.ViewModels;
 using PlayniteAchievements.Views.Controls;
 using PlayniteAchievements.Views.Helpers;
 using Playnite.SDK;
+using PlayniteAchievements.Services.UI.Controller;
 
 namespace PlayniteAchievements.Views
 {

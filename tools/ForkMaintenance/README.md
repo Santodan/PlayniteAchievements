@@ -1,5 +1,38 @@
 # Fork maintenance bundle
 
+## v4.3.4 integration - 2026-11-29
+
+Integrated upstream v4.3.4 (`3aa335410848f621e50088e4c92acd2befd2d0e6`) with the
+in-place Update; v4.3.4 is the pending merge parent. The fork extension and helper
+versions are `4.3.4.1`. Upstream added controller hotkeys (a controller capture column in
+Hotkey settings), page links in game search results, default tag icons with the names/icons
+cell rule, refresh could-not-run notices as Playnite notifications, and grid/category fixes.
+
+Conflicts resolved:
+- Localization: upstream removed the unused `LOCPlayAch_Settings_ProviderAuth` from
+  `de_DE.xaml`; the fork recipe entry (`{0}-Authentifizierung`) was dropped to follow upstream.
+- Helper version files (`Helper/Properties/AssemblyInfo.cs`, `Helper/app.manifest`) set to `4.3.4.1`.
+- `Views/Settings/General/HotkeySettingsSection.xaml`: kept upstream's new controller buttons
+  and `IsEnabled` bindings; the keyboard capture buttons keep the fork's `MinWidth="150"`
+  without the fixed `Width="150"` (all seven rows).
+
+Tooling notes: the localization conflict throws during validation, before the patch, leaving the
+upstream tree with MERGE_HEAD; after fixing the recipe, `Apply-ForkBundle.ps1 -AllowDirty`
+continued from there. The three-way dry-run reported clean, but the real apply then left the
+hotkey and helper conflicts and stopped before overlays and localization;
+`-ResumeAfterConflict` copied them after resolution.
+
+AWN `main` was still at `f9903eb` (3.12.8), the last compared commit; nothing new to port.
+
+Validation: Release rebuild passed (0 errors); 6423 of 6426 tests passed, one skipped, and the
+same two upstream failures (`DayCounts_...`, `BundledToastTemplate_...`). Exported against
+v4.3.4 (274 overlays, three localization recipes); clean three-way preflight and actual
+replay on a clean v4.3.4 worktree passed, and every non-protected path matched the working
+tree (newline normalized). Bundle skills match `.agents/skills` and `~/.claude/skills`.
+Among protected files only `source/extension.yaml` changed (plus the user's README changelog
+line). Live Playnite checks remain for every Santodan-Fork sub-tab, Hotkey settings with the
+controller column and long key combos, and Steam authentication.
+
 ## Project Dream native source - 2026-11-29
 
 Preserve the `projectdream` native source (Sonic Dream Team, #93) in `NativeSourceReader`,

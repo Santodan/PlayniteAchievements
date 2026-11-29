@@ -36,13 +36,36 @@
                         <CheckBox IsChecked="{Binding Persisted.EnableAchievementHotkeys}"/>
                     </controls:SettingRow>
 
-                    <!-- Every hotkey row only applies while the master toggle is on, so the whole
-                         group carries the IsEnabled rather than each row. -->
-                    <StackPanel Margin="{StaticResource PlayAch.Thickness.SettingRow.Indent}"
-                                IsEnabled="{Binding Persisted.EnableAchievementHotkeys}">
+                    <controls:SettingRow Label="{DynamicResource LOCPlayAch_Hotkeys_EnableController}"
+                                         Hint="{DynamicResource LOCPlayAch_Hotkeys_ControllerHelp}">
+                        <CheckBox IsChecked="{Binding Persisted.EnableControllerHotkeys}"/>
+                    </controls:SettingRow>
+
+                    <!-- Each action row holds a keyboard and a controller capture button. Each button
+                         follows its own master toggle; the per-action checkbox covers both. -->
+                    <StackPanel Margin="{StaticResource PlayAch.Thickness.SettingRow.Indent}">
                         <controls:SettingRow Label="{DynamicResource LOCPlayAch_Hotkeys_EnableGlobal}"
                                              Hint="{DynamicResource LOCPlayAch_Hotkeys_GlobalHelp}">
                             <CheckBox IsChecked="{Binding Persisted.EnableGlobalAchievementHotkeys}"/>
+                        </controls:SettingRow>
+
+                        <!-- Column headers for the capture buttons below. The hidden CheckBox reserves
+                             the same width as each row's enable checkbox so the headers line up. -->
+                        <controls:SettingRow Margin="{StaticResource PlayAch.Thickness.Bottom.Sm}">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Visibility="Hidden"
+                                          VerticalAlignment="Center"
+                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <TextBlock Text="{DynamicResource LOCPlayAch_Hotkeys_KeyboardColumn}"
+                                           Style="{StaticResource MutedTextStyle}"
+                                           Width="150"
+                                           TextAlignment="Center"
+                                           Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <TextBlock Text="{DynamicResource LOCPlayAch_Hotkeys_ControllerColumn}"
+                                           Style="{StaticResource MutedTextStyle}"
+                                           Width="150"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
                         </controls:SettingRow>
 
                         <controls:SettingRow Label="{DynamicResource LOCPlayAch_Menu_ViewAchievements}">
@@ -55,7 +78,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="ViewAchievements"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="ViewAchievementsControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="ViewAchievements"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -74,7 +104,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="ManageAchievements"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="ManageAchievementsControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="ManageAchievements"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -93,7 +130,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="Overview"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="OverviewControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="Overview"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -112,7 +156,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="OpenSettings"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="OpenSettingsControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="OpenSettings"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -131,7 +182,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="Workshop"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="WorkshopControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="Workshop"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -150,6 +208,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="AchievementEditor"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Width="150"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="AchievementEditorControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="AchievementEditor"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
                                         Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
@@ -170,7 +236,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="CategoryMode"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="CategoryModeControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="CategoryMode"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"
@@ -190,7 +263,14 @@
                                         Click="HotkeyCapture_Click"
                                         CommandParameter="TestUnlock"
                                         PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
-
+                                        IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
+                                        Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
+                                <Button x:Name="TestUnlockControllerCaptureButton"
+                                        Click="ControllerCapture_Click"
+                                        CommandParameter="TestUnlock"
+                                        PreviewKeyDown="ControllerCapture_PreviewKeyDown"
+                                        IsEnabled="{Binding Persisted.EnableControllerHotkeys}"
+                                        Width="150"
                                         Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
                                         Click="ResetHotkey_Click"

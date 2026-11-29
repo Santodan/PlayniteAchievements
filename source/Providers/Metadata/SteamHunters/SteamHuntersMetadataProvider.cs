@@ -55,13 +55,22 @@ namespace PlayniteAchievements.Providers.Metadata
         public IGameSearchSource CreateLinkSearch(Guid gameId, string servicingProviderKey) =>
             SteamSchema == null
                 ? null
-                : new ManualSourceGameSearch(SteamSchema, Language, allowsMultiple: true, displayName: ResourceProvider.GetString(DisplayNameKey));
+                : new ManualSourceGameSearch(
+                    SteamSchema,
+                    Language,
+                    allowsMultiple: true,
+                    displayName: ResourceProvider.GetString(DisplayNameKey),
+                    pageUrl: PageUrl);
 
         /// <summary>The app's achievement page; the link is the Steam app id.</summary>
         public IReadOnlyList<MetadataPageLink> PageLinks(Guid gameId, string linkId, string servicingProviderKey) =>
-            AppId(linkId) is int appId
-                ? new[] { new MetadataPageLink("SteamHunters", $"https://steamhunters.com/apps/{appId}/achievements") }
+            PageUrl(linkId) is string url
+                ? new[] { new MetadataPageLink("SteamHunters", url) }
                 : Array.Empty<MetadataPageLink>();
+
+        /// <summary>The SteamHunters achievement page of the app a link names; null when it names none.</summary>
+        internal static string PageUrl(string linkId) =>
+            AppId(linkId) is int appId ? $"https://steamhunters.com/apps/{appId}/achievements" : null;
 
         /// <summary>The Steam app id one list of a link names: the id, or a store or community app address.</summary>
         internal static int? AppId(string linkId) => SteamAppIds.TryParse(linkId);

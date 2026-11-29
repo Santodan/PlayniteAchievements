@@ -57,17 +57,8 @@ namespace PlayniteAchievements.SqlNado.Tests
                 // authored unlock, 2025-03-06); the resolved rows follow a1's unlock-time override.
                 expected[Alpha]["LastUnlockUtc"] = "2025-03-10T23:45:00.0000000Z";
 
-                // Every current-user account counts: Multi's Steam account adds m1 (unlocked, Common)
-                // and m2 (locked, Rare) beside the Exophase x1.
-                foreach (var pair in new Dictionary<string, string>
-                         {
-                             ["TotalAchievements"] = "3", ["UnlockedAchievements"] = "2", ["IsCompleted"] = "False",
-                             ["CommonCount"] = "1", ["TotalCommonPossible"] = "1", ["TotalRarePossible"] = "1",
-                             ["CollectionScore"] = "45", ["CollectionScoreTotal"] = "135", ["PrestigeScore"] = "42", ["PrestigeScoreTotal"] = "212"
-                         })
-                {
-                    expected[Multi][pair.Key] = pair.Value;
-                }
+                // Multi counts its most recently updated account only, the Exophase x1, as the
+                // hydrated path did: its Steam account's m1 and m2 stay out.
 
                 foreach (var game in games)
                 {
@@ -111,17 +102,18 @@ namespace PlayniteAchievements.SqlNado.Tests
                     .OrderBy(text => text)
                     .ToList();
 
-                // The hydrated path's counts plus Multi's Steam unlock (2025-01-05). a1 moved to its
-                // override's day, a2's cleared time has none, Retro's override is skipped for its
-                // manual link, and filtered and summary-filtered unlocks do not count.
+                // The hydrated path's counts: Multi's older Steam account (an unlock on 2025-01-05)
+                // stays out. a1 moved to its override's day, a2's cleared time has none, Retro's
+                // override is skipped for its manual link, and filtered and summary-filtered
+                // unlocks do not count.
                 CollectionAssert.AreEqual(
                     new[]
                     {
                         "1 2025-03-04", "1 2025-03-06", "1 2025-03-10", "3 2025-05-01", "3 2025-05-02",
-                        "4 2025-01-05", "4 2025-01-06", "5 2025-02-01", "6 2025-08-01"
+                        "4 2025-01-06", "5 2025-02-01", "6 2025-08-01"
                     }.Select(text => text + " 1").ToList(),
                     days);
-                Assert.AreEqual(9, summary.GlobalUnlockCountsByDate.Values.Sum());
+                Assert.AreEqual(8, summary.GlobalUnlockCountsByDate.Values.Sum());
             });
         }
 
@@ -204,9 +196,9 @@ namespace PlayniteAchievements.SqlNado.Tests
                     .ToDictionary(row => row.ApiName);
 
                 CollectionAssert.AreEquivalent(
-                    new[] { "a1", "a2", "a6", "a7", "custom:one", "r1", "r2", "m1", "x1", "custom:solo", "g1" },
+                    new[] { "a1", "a2", "a6", "a7", "custom:one", "r1", "r2", "x1", "custom:solo", "g1" },
                     rows.Keys.ToList(),
-                    "every unlocked row of the summary, both of Multi's accounts included");
+                    "every unlocked row of the summary, of Multi's most recently updated account only");
                 Assert.AreEqual(99, rows["a1"].Points);
                 Assert.AreEqual("remember", rows["a1"].AchievementNote);
                 Assert.AreEqual(new DateTime(2025, 3, 10, 23, 45, 0, DateTimeKind.Utc), rows["a1"].UnlockTimeUtc);
@@ -261,7 +253,24 @@ namespace PlayniteAchievements.SqlNado.Tests
                 Assert.IsFalse(summary.Games.Any(game => game.PlayniteGameId == Guid.Parse(Alpha)));
                 Assert.IsFalse(summary.Unlocks.Any(fact => fact.GameId == Guid.Parse(Alpha)));
                 Assert.IsFalse(summary.UnlockCountsByDateByGame.ContainsKey(Guid.Parse(Alpha)));
-                Assert.AreEqual(6, summary.GlobalUnlockCountsByDate.Values.Sum());
+                Assert.AreEqual(5, summary.GlobalUnlockCountsByDate.Values.Sum());
+            });
+        }
+
+        [TestMethod]
+        public void AGameOnSeveralAccounts_CountsItsMostRecentlyUpdatedOne()
+        {
+            WithFixture(db =>
+            {
+                var multi = Guid.Parse(Multi);
+                var game = Load(db).Games.Single(item => item.PlayniteGameId == multi);
+                var totals = AchievementReadService.Totals(db, AchievementQuery.CurrentUser.WithSummaryRules().ForGames(new[] { multi }), AchievementGroup.Game).Single();
+
+                // The Steam account holds m1 (unlocked) and m2; the Exophase one, updated later, x1 (unlocked).
+                Assert.AreEqual(1, game.TotalAchievements);
+                Assert.AreEqual(1, game.UnlockedAchievements);
+                Assert.AreEqual(1L, totals.Count);
+                Assert.AreEqual(1L, totals.UnlockedCount);
             });
         }
 

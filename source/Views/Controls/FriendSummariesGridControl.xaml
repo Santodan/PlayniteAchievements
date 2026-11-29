@@ -118,8 +118,12 @@
               helpers:DataGridAlignmentBehavior.IsEnabled="True"
               PreviewMouseRightButtonUp="DataGrid_PreviewMouseRightButtonUp">
         <DataGrid.CellStyle>
+            <!-- The game grids inset each cell through OverviewCellFrameStyle; these cells hold
+                 bare text, so the same inset goes on the cell to line it up with the header. -->
             <Style TargetType="DataGridCell"
-                   BasedOn="{StaticResource GameSummariesGridCellStyle}"/>
+                   BasedOn="{StaticResource GameSummariesGridCellStyle}">
+                <Setter Property="Padding" Value="10,6"/>
+            </Style>
         </DataGrid.CellStyle>
         <DataGrid.RowStyle>
             <Style TargetType="DataGridRow"

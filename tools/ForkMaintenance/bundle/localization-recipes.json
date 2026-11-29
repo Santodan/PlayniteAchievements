@@ -3,11 +3,6 @@
         "path":  "source/Localization/de_DE.xaml",
         "entries":  [
                         {
-                            "key":  "LOCPlayAch_Settings_ProviderAuth",
-                            "baseXml":  "\u003csys:String x:Key=\"LOCPlayAch_Settings_ProviderAuth\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eAuthentifizierung\u003c/sys:String\u003e",
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Settings_ProviderAuth\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003e{0}-Authentifizierung\u003c/sys:String\u003e"
-                        },
-                        {
                             "key":  "LOCPlayAch_Settings_ProviderConnection",
                             "baseXml":  "\u003csys:String x:Key=\"LOCPlayAch_Settings_ProviderConnection\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eVerbindung\u003c/sys:String\u003e",
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Settings_ProviderConnection\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003e{0}-Verbindung\u003c/sys:String\u003e"

@@ -91,31 +91,45 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
             {
                 _challenged.Clear();
             }
+
+            var deferred = Interlocked.Exchange(ref _deferredGames, 0);
+            if (deferred > 0)
+            {
+                _logger?.Info($"[TrueGamingMetadata] {deferred} game(s) kept their stored tags this refresh because a TrueGaming site did not answer; they are looked up again next refresh.");
+            }
         }
 
-        // Sites still answering with a challenge page after the wait; not loaded again this run.
-        private readonly HashSet<TrueGamingSite> _challenged = new HashSet<TrueGamingSite>();
+        // Sites answering with a challenge page or a rate limit; not loaded until their wait ends,
+        // then tried again with a page load, which lets the site's browser check run.
+        private static readonly TimeSpan ChallengeWait = TimeSpan.FromSeconds(60);
+        private readonly Dictionary<TrueGamingSite, DateTime> _challenged = new Dictionary<TrueGamingSite, DateTime>();
+
+        // Games this run whose tags were kept or whose lookup was put off because a site did not answer.
+        private int _deferredGames;
 
         private bool IsChallenged(TrueGamingSite site)
         {
             lock (_challenged)
             {
-                return _challenged.Contains(site);
+                return _challenged.TryGetValue(site, out var until) && until > DateTime.UtcNow;
             }
         }
 
         private void MarkChallenged(TrueGamingSite site)
         {
-            bool added;
+            DateTime until;
             lock (_challenged)
             {
-                added = _challenged.Add(site);
+                if (_challenged.TryGetValue(site, out var current) && current > DateTime.UtcNow)
+                {
+                    return;
+                }
+
+                until = DateTime.UtcNow + ChallengeWait;
+                _challenged[site] = until;
             }
 
-            if (added)
-            {
-                _logger?.Debug($"[TrueGamingMetadata] {site.Host} is answering with a challenge page; skipping it for the rest of this refresh.");
-            }
+            _logger?.Debug($"[TrueGamingMetadata] {site.Host} is answering with a challenge page or a rate limit; skipping it until {until.ToLocalTime():HH:mm:ss}.");
         }
 
         /// <summary>
@@ -147,6 +161,7 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
                 if (health.LeavesDoubt(choice))
                 {
                     _logger?.Debug($"[TrueGamingMetadata] '{request.Game?.Name}': {choice?.Matched ?? 0}/{targets.Count} matched, but some pages could not be read; looking again next refresh.");
+                    Interlocked.Increment(ref _deferredGames);
                     return MetadataSourceLink.Unavailable(choice?.Trace);
                 }
 
@@ -166,6 +181,7 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
                     if (!settled)
                     {
                         _logger?.Debug($"[TrueGamingMetadata] '{request.Game?.Name}': {id} matched, but some pages could not be read; looking again next refresh.");
+                        Interlocked.Increment(ref _deferredGames);
                         return MetadataSourceLink.Unavailable(choice.Trace);
                     }
 
@@ -185,6 +201,11 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
             if (found.Count == 0)
             {
                 _logger?.Debug($"[TrueGamingMetadata] '{request.Game?.Name}': no TrueGaming page{(unread.Count > 0 ? ", but some pages could not be read" : string.Empty)}.");
+                if (unread.Count > 0)
+                {
+                    Interlocked.Increment(ref _deferredGames);
+                }
+
                 return unread.Count > 0 ? MetadataSourceLink.Unavailable() : null;
             }
 
@@ -458,6 +479,7 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
             if (failed.Count > 0)
             {
                 set.UnavailableFields |= MetadataField.Tags;
+                Interlocked.Increment(ref _deferredGames);
                 _logger?.Debug(
                     $"[TrueGamingMetadata] '{request.Game?.Name}': {string.Join(", ", failed.Select(site => site.Host))} did not load; stored values kept.");
             }
@@ -804,6 +826,16 @@ namespace PlayniteAchievements.Providers.Metadata.TrueGaming
         {
             await AnchorAsync(view, site).ConfigureAwait(false);
             var fetched = await InPageFetch.FetchAsync(view, url, ct, PageTimeoutMs).ConfigureAwait(false);
+
+            // A rate limit or server error says nothing about whether the page exists: it is
+            // unread, and the site waits like a challenged one.
+            if (fetched != null && TransientErrorClassifier.IsTransientStatusCode(fetched.Status))
+            {
+                _logger?.Debug($"[TrueGamingMetadata] {url} answered {fetched.Status}.");
+                MarkChallenged(site);
+                return (null, true, false);
+            }
+
             if (fetched != null && fetched.Status != 403 && !IsChallenge(fetched.Body))
             {
                 return (fetched.Body, true, false);

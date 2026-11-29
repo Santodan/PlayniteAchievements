@@ -331,19 +331,19 @@ index a9455301a23acf2fdfd58d9e8ed173ecbb82b1c8..70c2a6b1321e18f9b322efa5a01ba1b6
          {
              for (var i = 0; i + 1 < args.Length; i++)
 diff --git a/source/Helper/Properties/AssemblyInfo.cs b/source/Helper/Properties/AssemblyInfo.cs
-index 63b09909ce2e15229443c6fe89165dace6726c58..818fd13cc21fa5a093f44756fbaf702204ba36ea 100644
+index 73dca5d721b5b36acda15e80972848f439ab5bf0..d3fac9633467199ef4b8899a30c51fcf1e112749 100644
 --- a/source/Helper/Properties/AssemblyInfo.cs
 +++ b/source/Helper/Properties/AssemblyInfo.cs
 @@ -9,6 +9,6 @@
  [assembly: AssemblyCopyright("Copyright (c) Justin Delano")]
  
  // Kept equal to Version in source/extension.yaml; bumped with it at release.
--[assembly: AssemblyVersion("4.3.3.0")]
--[assembly: AssemblyFileVersion("4.3.3.0")]
--[assembly: AssemblyInformationalVersion("4.3.3")]
-+[assembly: AssemblyVersion("4.3.3.1")]
-+[assembly: AssemblyFileVersion("4.3.3.1")]
-+[assembly: AssemblyInformationalVersion("4.3.3.1")]
+-[assembly: AssemblyVersion("4.3.4.0")]
+-[assembly: AssemblyFileVersion("4.3.4.0")]
+-[assembly: AssemblyInformationalVersion("4.3.4")]
++[assembly: AssemblyVersion("4.3.4.1")]
++[assembly: AssemblyFileVersion("4.3.4.1")]
++[assembly: AssemblyInformationalVersion("4.3.4.1")]
 diff --git a/source/Helper/SoundEngine.cs b/source/Helper/SoundEngine.cs
 index 223ace381cb094742499e18eb4a20000470486ea..8544edd7bea37caf098190dd678b9f5a27bb7cdd 100644
 --- a/source/Helper/SoundEngine.cs
@@ -403,14 +403,14 @@ index d4533ff3cf41a411b5d3790691732f756cf8b744..71cb5c943f3ab02044918d0c19223e3a
                  emit(SoundHostProtocol.EncodeReady(Process.GetCurrentProcess().Id));
                  string line;
 diff --git a/source/Helper/app.manifest b/source/Helper/app.manifest
-index 3144d8fc5f26e0987dfd79014fc09e5310d33a32..1aa8eba91432ac97d30d1dcbbc4f9d1f7ed28fd7 100644
+index ca53ee11a8ffcfedbba63b3eecdcca398d323d18..3d888fb3b1b0e82f830b3dee1c1537aee4dda432 100644
 --- a/source/Helper/app.manifest
 +++ b/source/Helper/app.manifest
 @@ -1,6 +1,6 @@
  <?xml version="1.0" encoding="utf-8"?>
  <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
--  <assemblyIdentity version="4.3.3.0" name="PlayniteAchievements.Helper" />
-+  <assemblyIdentity version="4.3.3.1" name="PlayniteAchievements.Helper" />
+-  <assemblyIdentity version="4.3.4.0" name="PlayniteAchievements.Helper" />
++  <assemblyIdentity version="4.3.4.1" name="PlayniteAchievements.Helper" />
    <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
      <security>
        <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
@@ -749,7 +749,7 @@ index 9b45ef9b5ce323104326f7dfced02d28129c8985..1becc54367d2b0d65f7a7320f4f3e504
                  ShadPS4MatchIdOverride = ShadPS4MatchIdOverride,
                  ForceUseExophase = ForceUseExophase,
 diff --git a/source/Models/Settings/PersistedSettings.cs b/source/Models/Settings/PersistedSettings.cs
-index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5d5266a10 100644
+index 7a3a5653e4e22a8f0d41f88c441a497b076b943e..ca821412fb978cbb78684764f3eb8fea7c49fdb6 100644
 --- a/source/Models/Settings/PersistedSettings.cs
 +++ b/source/Models/Settings/PersistedSettings.cs
 @@ -27,6 +27,13 @@ namespace PlayniteAchievements.Models.Settings
@@ -766,7 +766,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
          public const double DefaultAchievementDataGridMaxHeight = 600d;
          public const double MinimumGridRowHeight = 32d;
          public const int DefaultStartPageGridMaxRows = 25;
-@@ -106,6 +113,7 @@ public PersistedSettings()
+@@ -114,6 +121,7 @@ public PersistedSettings()
          private double _captureDelaySeconds = 0;
          private bool _captureAtUnlockAndAfterDelay = false;
          private int _maxConcurrentToasts = 3;
@@ -774,7 +774,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
          private bool _enableControllerVibration = false;
          private int _controllerVibrationStrengthPercent = 50;
          private int _controllerVibrationDurationMs = 650;
-@@ -289,6 +297,8 @@ public PersistedSettings()
+@@ -308,6 +316,8 @@ public PersistedSettings()
          private bool _viewAchievementsTimelineVisible = false;
          private bool _firstTimeSetupCompleted = false;
          private bool _seenThemeMigration = false;
@@ -783,7 +783,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
          private Dictionary<string, ThemeMigrationCacheEntry> _themeMigrationVersionCache =
              new Dictionary<string, ThemeMigrationCacheEntry>(StringComparer.OrdinalIgnoreCase);
          private CompactListSortMode _compactListSortMode = CompactListSortMode.None;
-@@ -1469,6 +1479,12 @@ public bool CaptureAtUnlockAndAfterDelay
+@@ -1571,6 +1581,12 @@ public bool CaptureAtUnlockAndAfterDelay
              set => SetValue(ref _captureAtUnlockAndAfterDelay, value);
          }
  
@@ -796,7 +796,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
          public int MaxConcurrentToasts
          {
              get => _maxConcurrentToasts;
-@@ -3249,6 +3265,54 @@ public bool SeenThemeMigration
+@@ -3369,6 +3385,54 @@ public bool SeenThemeMigration
              set => SetValue(ref _seenThemeMigration, value);
          }
  
@@ -851,7 +851,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
          /// <summary>
          /// Cache mapping ThemePath -> last migrated theme.yaml Version.
          /// Used to detect themes that have been upgraded since migration and may need re-migration.
-@@ -3428,6 +3492,7 @@ public PersistedSettings Clone()
+@@ -3548,6 +3612,7 @@ public PersistedSettings Clone()
              {
                  // Provider Settings Dictionary (contains all provider-specific settings)
                  ProviderSettings = clonedProviderSettings,
@@ -859,7 +859,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
                  EnableFriendsFeatures = this.EnableFriendsFeatures,
                  AutoDiscoverFriendProviderKeys = this.AutoDiscoverFriendProviderKeys != null
                      ? new HashSet<string>(this.AutoDiscoverFriendProviderKeys, StringComparer.OrdinalIgnoreCase)
-@@ -3528,6 +3593,7 @@ public PersistedSettings Clone()
+@@ -3657,6 +3722,7 @@ public PersistedSettings Clone()
                  CaptureDelaySeconds = this.CaptureDelaySeconds,
                  CaptureAtUnlockAndAfterDelay = this.CaptureAtUnlockAndAfterDelay,
                  MaxConcurrentToasts = this.MaxConcurrentToasts,
@@ -867,7 +867,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
                  ToastPosition = this.ToastPosition,
                  EnableControllerVibration = this.EnableControllerVibration,
                  ControllerVibrationStrengthPercent = this.ControllerVibrationStrengthPercent,
-@@ -3585,6 +3651,66 @@ public PersistedSettings Clone()
+@@ -3714,6 +3780,66 @@ public PersistedSettings Clone()
                          StringComparer.OrdinalIgnoreCase)
                      : new Dictionary<string, ProviderNotificationOverride>(StringComparer.OrdinalIgnoreCase),
  
@@ -934,7 +934,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
                  // Display Preferences
                  ShowHiddenIcon = this.ShowHiddenIcon,
                  ShowHiddenTitle = this.ShowHiddenTitle,
-@@ -3708,6 +3834,12 @@ public PersistedSettings Clone()
+@@ -3839,6 +3965,12 @@ public PersistedSettings Clone()
                  // General Settings
                  FirstTimeSetupCompleted = this.FirstTimeSetupCompleted,
                  SeenThemeMigration = this.SeenThemeMigration,
@@ -948,7 +948,7 @@ index edab821fd030fb2d0c517bf1b12d1f337af12021..0e1bc397bbaa697d8e676b350016f1c5
                      ? this.ThemeMigrationVersionCache.ToDictionary(
                          kvp => kvp.Key,
 diff --git a/source/Models/Settings/SettingsExtensions.cs b/source/Models/Settings/SettingsExtensions.cs
-index 6c755435361ceed7a9cb2493408e54e52e15f54f..c0f350d3f7b91a1b8a976e857aa001d4d6ce7027 100644
+index cf1ba2e977acd87be85a767e56f66cb40aacd34f..75462be4a5b072ab992ecd49c4c328b9cfc5cdf4 100644
 --- a/source/Models/Settings/SettingsExtensions.cs
 +++ b/source/Models/Settings/SettingsExtensions.cs
 @@ -39,6 +39,7 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
@@ -959,7 +959,7 @@ index 6c755435361ceed7a9cb2493408e54e52e15f54f..c0f350d3f7b91a1b8a976e857aa001d4
              target.EnableFriendsFeatures = source.EnableFriendsFeatures;
              target.IncludeUnownedFriendGames = source.IncludeUnownedFriendGames;
              target.AutoDiscoverFriendProviderKeys = source.AutoDiscoverFriendProviderKeys != null
-@@ -138,6 +139,7 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
+@@ -147,6 +148,7 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
              target.CaptureDelaySeconds = source.CaptureDelaySeconds;
              target.CaptureAtUnlockAndAfterDelay = source.CaptureAtUnlockAndAfterDelay;
              target.MaxConcurrentToasts = source.MaxConcurrentToasts;
@@ -967,7 +967,7 @@ index 6c755435361ceed7a9cb2493408e54e52e15f54f..c0f350d3f7b91a1b8a976e857aa001d4
              target.ToastPosition = source.ToastPosition;
              target.EnableControllerVibration = source.EnableControllerVibration;
              target.ControllerVibrationStrengthPercent = source.ControllerVibrationStrengthPercent;
-@@ -317,6 +319,12 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
+@@ -328,6 +330,12 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
              // General Settings
              target.FirstTimeSetupCompleted = source.FirstTimeSetupCompleted;
              target.SeenThemeMigration = source.SeenThemeMigration;
@@ -980,7 +980,7 @@ index 6c755435361ceed7a9cb2493408e54e52e15f54f..c0f350d3f7b91a1b8a976e857aa001d4
              target.ThemeMigrationVersionCache = source.ThemeMigrationVersionCache != null
                  ? source.ThemeMigrationVersionCache.ToDictionary(
                      kvp => kvp.Key,
-@@ -336,6 +344,62 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
+@@ -347,6 +355,62 @@ public static void CopyFrom(this PersistedSettings target, PersistedSettings sou
  
              // Tagging Settings
              target.TaggingSettings = source.TaggingSettings?.Clone() ?? new TaggingSettings();
@@ -1447,7 +1447,7 @@ index 163b591de004051d84640d7bd7440f125a562593..2584b93eae5e101809d67af9e2e0fcbb
          {
              _resourceService.EnsureAchievementResourcesLoaded(_settingsViewModel.Settings);
 diff --git a/source/PlayniteAchievementsPlugin.cs b/source/PlayniteAchievementsPlugin.cs
-index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3ec9b627d2 100644
+index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c36b04c6f 100644
 --- a/source/PlayniteAchievementsPlugin.cs
 +++ b/source/PlayniteAchievementsPlugin.cs
 @@ -1,4 +1,5 @@
@@ -1465,7 +1465,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  using System.Threading.Tasks;
  using System.Threading;
  using System.Windows.Shell;
-@@ -63,7 +65,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -64,7 +66,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
  
          private static readonly string[] ProviderDisplayOrder =
          {
@@ -1474,7 +1474,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          };
  
          private static readonly string[] ProviderRefreshOrder =
-@@ -115,6 +117,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -116,6 +118,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
          private Services.Workshop.WorkshopStatsStore _workshopStatsStore;
          private Services.Workshop.WorkshopShareService _workshopShareService;
          private readonly NotificationPublisher _notifications;
@@ -1482,7 +1482,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          private readonly ProviderRegistry _providerRegistry;
          private readonly GameCustomDataStore _gameCustomDataStore;
          private readonly Services.CustomProviders.CustomProviderStore _customProviderStore;
-@@ -144,6 +147,9 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -145,6 +148,9 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
          private readonly Dictionary<Guid, int?> _startedProcessIds = new Dictionary<Guid, int?>();
          private readonly RefreshEntryPoint _refreshCoordinator;
          private bool _applicationStarted;
@@ -1492,7 +1492,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  
          // Top panel item
          private PlayniteAchievementsTopPanelItem _topPanelItem;
-@@ -535,6 +541,28 @@ public Services.Workshop.WorkshopGameMatcher CreateWorkshopGameMatcher() =>
+@@ -536,6 +542,28 @@ public Services.Workshop.WorkshopGameMatcher CreateWorkshopGameMatcher() =>
          public static event EventHandler SettingsSaved;
          public static event EventHandler<AchievementUnlockedEventArgs> AchievementUnlocked;
  
@@ -1521,7 +1521,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          /// <summary>
          /// Raises the SettingsSaved event to notify listeners that settings have changed. Every
          /// subscriber is a UI control, so when this is invoked from a background thread (e.g. a friend
-@@ -661,6 +689,74 @@ private IReadOnlyList<PortableGameKey> ResolvePortableGameKeys(Guid gameId)
+@@ -662,6 +690,74 @@ private IReadOnlyList<PortableGameKey> ResolvePortableGameKeys(Guid gameId)
              return keys;
          }
  
@@ -1596,7 +1596,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          private void TryWarmCustomDataCache()
          {
              if (_gameCustomDataStore == null)
-@@ -779,6 +875,18 @@ public void SaveTaggingSettings()
+@@ -780,6 +876,18 @@ public void SaveTaggingSettings()
          }
  
          public void PersistSettingsForUi()
@@ -1615,7 +1615,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          {
              try
              {
-@@ -789,8 +897,6 @@ public void PersistSettingsForUi()
+@@ -790,8 +898,6 @@ public void PersistSettingsForUi()
              {
                  _logger?.Warn(ex, "Failed to persist plugin settings.");
              }
@@ -1624,7 +1624,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
          }
  
          // Public bridge method for external helpers/themes that used to target SuccessStory via reflection.
-@@ -917,6 +1023,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -918,6 +1024,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
              MemoryDiagnostics.ConfigureTracing(pluginUserDataPath);
              Services.YearReview.YearReviewAvailability.Configure(pluginUserDataPath);
              _logger = PluginLogger.GetLogger(nameof(PlayniteAchievementsPlugin));
@@ -1632,7 +1632,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
              _themeControlRegistry = new ThemeControlRegistry();
              _resourceService = new AchievementResourceService(_logger);
              // Search over every long list the plugin shows; class handlers, so once per process.
-@@ -970,6 +1077,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -971,6 +1078,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                      _settingsViewModel?.Settings?.Persisted?.RoundRarityPercentages ?? false;
  
                  FormattingCulture.Initialize(() => _settingsViewModel?.Settings?.Persisted?.GlobalLanguage);
@@ -1640,7 +1640,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  
                  // NECESSARY TO MAKE SURE CHARTS WORK
                  var Circle = LiveCharts.Wpf.DefaultGeometries.Circle;
-@@ -997,8 +1105,24 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -998,8 +1106,24 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                  _metadataState = new Services.Metadata.MetadataStateStore(_logger);
  
                  // Create provider registry
@@ -1666,7 +1666,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
                  settings.Persisted?.MigrateLegacyProviderFriends();
                  _gameCustomDataStore = _settingsViewModel.GameCustomDataStore;
                  _gameCustomDataStore.AttachRuntimeSettings(settings);
-@@ -1029,6 +1153,14 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -1030,6 +1154,14 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                      Services.Achievements.AutoCapstoneTemplate.MetadataTextAccessor = _metadataLinkStore.GetCapstoneText;
                  }
  
@@ -1681,7 +1681,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
                  // Phase 3: Wire core services, refresh pipeline, and tagging.
                  using (PerfScope.StartStartup(_logger, "PluginCtor.RefreshServiceCreation", thresholdMs: 50))
                  {
-@@ -1153,6 +1285,12 @@ servicing is IEnglishTitleSource englishSource
+@@ -1155,6 +1287,12 @@ servicing is IEnglishTitleSource englishSource
                      _refreshService.LinkedFilePass = (scope, cancel) => _linkedFileSyncService.RunPassAsync(scope, cancel);
  
                      _notifications = new NotificationPublisher(api, settings, _logger);
@@ -1694,7 +1694,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
                      _refreshCoordinator = new RefreshEntryPoint(
                          _refreshService,
                          _logger,
-@@ -1256,6 +1394,7 @@ servicing is IEnglishTitleSource englishSource
+@@ -1258,6 +1396,7 @@ servicing is IEnglishTitleSource englishSource
                          // the field is assigned.
                          e => _unlockRecordings?.WouldRequestClip(e) ?? false,
                          (e, capHeight) => _unlockRecordings?.TryCaptureAnchorFrame(e, capHeight),
@@ -1702,7 +1702,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
                          _unlockSounds);
                      _unlockRecordings = new Services.Recording.UnlockRecordingService(
                          PlayniteApi,
-@@ -1292,7 +1431,7 @@ servicing is IEnglishTitleSource englishSource
+@@ -1294,7 +1433,7 @@ servicing is IEnglishTitleSource englishSource
                          _cacheManager,
                          _refreshService,
                          (request, policy) => _refreshCoordinator.ExecuteAsync(request, policy),
@@ -1711,7 +1711,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  
                      // A running game's unlocks are announced by the monitor once its write or
                      // refresh returns, so a capstone that write finished is held for the monitor
-@@ -1779,6 +1918,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+@@ -1781,6 +1920,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
              using (PerfScope.StartStartup(_logger, "OnApplicationStarted", thresholdMs: 50))
              {
                  _applicationStarted = true;
@@ -1720,7 +1720,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  
                  // Measures the symptom rather than a suspected cause: every other timing here is
                  // a scope around code someone already suspected, and a reported freeze was
-@@ -1793,6 +1934,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+@@ -1795,6 +1936,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
  
                  // Before anything writes an icon: a move the last session left unfinished ends now.
                  ResumeIconCacheMoveOnStartup();
@@ -1729,7 +1729,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
  
                  // Launch and preload the sound host off the UI thread so the first unlock plays with
                  // no device-open or decode cost; a settings save re-applies the same step.
-@@ -2463,9 +2606,42 @@ private void ReconfigureInGameMonitor()
+@@ -2465,9 +2608,42 @@ private void ReconfigureInGameMonitor()
              }
          }
  
@@ -1772,7 +1772,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
              _applicationStarted = false;
              // A control bar edit in the last second before exit is still waiting on its save.
              Services.Showcase.ShowcaseControlBarStateStore.Instance.Flush();
-@@ -2507,6 +2683,8 @@ public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
+@@ -2509,6 +2685,8 @@ public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
              DisposeStartPageViews();
  
              // Shutdown logging system
@@ -1781,7 +1781,7 @@ index 136634ca981d97c371495c46abc729f343067376..c7e718f52f823a8eb939d4879b984c3e
              try { PluginLogger.Shutdown(); } catch (Exception ex) { System.Diagnostics.Trace.TraceError($"Failed to shutdown logger: {ex}"); }
          }
  
-@@ -3208,6 +3386,11 @@ private void Games_ItemCollectionChanged(object sender, ItemCollectionChangedEve
+@@ -3213,6 +3391,11 @@ private void Games_ItemCollectionChanged(object sender, ItemCollectionChangedEve
                          continue;
                      }
  
@@ -1849,7 +1849,7 @@ index 5127a908d1b27ba5331f624fdb70a0185ddd69f8..7cd07b674201066776132df307f363f4
          private const string BaseKind = SteamCategoryLabels.BaseKind;
          private const string DlcKind = SteamCategoryLabels.DlcKind;
 diff --git a/source/Providers/Metadata/SteamHunters/SteamHuntersMetadataProvider.cs b/source/Providers/Metadata/SteamHunters/SteamHuntersMetadataProvider.cs
-index 172b586d5da5265d42a5281a4c40289cf7823e67..3b9a2767b06ccb07029bda23fe5e6503774804b9 100644
+index d69e57cb74ff787865c280dcaeabfef4f6f64dbc..749f1cf539e74536172ab08095cd719b044a864d 100644
 --- a/source/Providers/Metadata/SteamHunters/SteamHuntersMetadataProvider.cs
 +++ b/source/Providers/Metadata/SteamHunters/SteamHuntersMetadataProvider.cs
 @@ -21,7 +21,7 @@ namespace PlayniteAchievements.Providers.Metadata
@@ -1861,7 +1861,7 @@ index 172b586d5da5265d42a5281a4c40289cf7823e67..3b9a2767b06ccb07029bda23fe5e6503
      /// the provider's achievements, and SteamHunters groups those schema rows. A Steam game is
      /// linked by its own appId without storing the link, and SteamHunters groups its own
      /// achievements, so they join by ApiName.
-@@ -152,7 +152,7 @@ public async Task<MetadataSourceLink> ResolveLinkAsync(MetadataLinkRequest reque
+@@ -161,7 +161,7 @@ public async Task<MetadataSourceLink> ResolveLinkAsync(MetadataLinkRequest reque
              if (targets?.Count > 0)
              {
                  var health = new MetadataLookupHealth();
@@ -1870,7 +1870,7 @@ index 172b586d5da5265d42a5281a4c40289cf7823e67..3b9a2767b06ccb07029bda23fe5e6503
                  var names = request.SearchNames.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                  var choice = await search.ChooseAsync(names, targets, MetadataSubGame.From(targets), ct, request.CategoryNames, sharedNames: request.AlternateNames, englishTitles: request.EnglishTitles).ConfigureAwait(false);
                  if (health.LeavesDoubt(choice))
-@@ -199,36 +199,28 @@ private async Task<IReadOnlyList<MetadataPageCandidate>> StoreCandidatesAsync(st
+@@ -208,36 +208,28 @@ private async Task<IReadOnlyList<MetadataPageCandidate>> StoreCandidatesAsync(st
          }
  
          /// <summary>An app's schema rows, loaded once per run.</summary>
@@ -1914,7 +1914,7 @@ index 172b586d5da5265d42a5281a4c40289cf7823e67..3b9a2767b06ccb07029bda23fe5e6503
          public async Task<AchievementSourceSet> FetchAsync(MetadataLinkRequest request, string linkId, CancellationToken ct)
          {
              if (!(AppId(linkId) is int appId))
-@@ -247,7 +239,7 @@ public async Task<AchievementSourceSet> FetchAsync(MetadataLinkRequest request,
+@@ -256,7 +248,7 @@ public async Task<AchievementSourceSet> FetchAsync(MetadataLinkRequest request,
              }
  
              var appIdText = appId.ToString(CultureInfo.InvariantCulture);
@@ -1923,7 +1923,7 @@ index 172b586d5da5265d42a5281a4c40289cf7823e67..3b9a2767b06ccb07029bda23fe5e6503
              if (rows == null || rows.Count == 0)
              {
                  return null;
-@@ -266,9 +258,8 @@ public async Task<AchievementSourceSet> FetchAsync(MetadataLinkRequest request,
+@@ -275,9 +267,8 @@ public async Task<AchievementSourceSet> FetchAsync(MetadataLinkRequest request,
              {
                  GameArtUrl = SteamImageUrls.Header(appId),
                  ApiNamesMayBeShared = true,
@@ -3856,7 +3856,7 @@ index bb5e4f5791f9c48ccea129b2681d0217e1ed7407..6cfab6b0c2c1c1ea438cc98b3dd34334
              var hasLoggedOutSteamIdMarker =
                  html.IndexOf("g_steamID = \"0\"", StringComparison.OrdinalIgnoreCase) >= 0 ||
 diff --git a/source/Providers/Steam/SteamSessionManager.cs b/source/Providers/Steam/SteamSessionManager.cs
-index 454011d63720b01d629b26b0128cf737e4f8b01f..8fab99a59fcbf0e74b34339a2ead7ab81b698a9f 100644
+index f2888008c8dbdefbf342426b79d1defe393f8402..d5af6b2be49e3ad607c62cc83bce03336e3bd20c 100644
 --- a/source/Providers/Steam/SteamSessionManager.cs
 +++ b/source/Providers/Steam/SteamSessionManager.cs
 @@ -66,6 +66,11 @@ internal void SetClearInMemoryAuthState(Action clearInMemoryAuthState)
@@ -3885,7 +3885,7 @@ index 454011d63720b01d629b26b0128cf737e4f8b01f..8fab99a59fcbf0e74b34339a2ead7ab8
              using (PerfScope.Start(_logger, "Steam.ProbeAuthStateAsync", thresholdMs: 50))
              {
                  try
-@@ -796,11 +808,12 @@ private static void InvokeOnUi(IPlayniteAPI api, Action action)
+@@ -799,11 +811,12 @@ private static void InvokeOnUi(IPlayniteAPI api, Action action)
  
          public static bool HasSteamSessionCookies(IPlayniteAPI api, ILogger logger)
          {
@@ -3899,7 +3899,7 @@ index 454011d63720b01d629b26b0128cf737e4f8b01f..8fab99a59fcbf0e74b34339a2ead7ab8
                      {
                          return HasSteamSessionCookies(view.GetCookies());
                      }
-@@ -930,11 +943,12 @@ private static Uri GetAddUriForDomain(string cookieDomain)
+@@ -933,11 +946,12 @@ private static Uri GetAddUriForDomain(string cookieDomain)
  
          public static void ClearSteamCookiesFromCef(IPlayniteAPI api, ILogger logger)
          {
@@ -6889,7 +6889,7 @@ index 7b369bfa892da989d430520fb04a2f9ca1a93ca6..37ce96991a75fb5eca6cc4dbeac4692a
          {
              _innerLogger.Debug($"[{_loggerName}] {message}");
 diff --git a/source/Services/NotificationPublisher.cs b/source/Services/NotificationPublisher.cs
-index 039e45a5d992d54a3a2b30cd8ee6160f95c7b703..c827c6d60625cdee88a741b67b92c45e71de2944 100644
+index df57249696e1740f583f35a37d9221248df8ab5b..9db3e82bee07f2e0a51e591dddbcdafbe7ab0953 100644
 --- a/source/Services/NotificationPublisher.cs
 +++ b/source/Services/NotificationPublisher.cs
 @@ -1,23 +1,84 @@
@@ -7861,7 +7861,7 @@ index 039e45a5d992d54a3a2b30cd8ee6160f95c7b703..c827c6d60625cdee88a741b67b92c45e
          private static string AuthNotificationId(string providerKey) => $"PlayAch-AuthFailed-{providerKey}";
  
          public void ShowProviderAuthFailed(List<string> providerKeys)
-@@ -163,5 +1091,8042 @@ private void OpenPluginSettingsForProvider(string providerKey)
+@@ -219,5 +1147,8042 @@ private void OpenPluginSettingsForProvider(string providerKey)
                  _logger?.Debug(ex, "Failed to open plugin settings from notification click.");
              }
          }
@@ -16211,7 +16211,7 @@ index 3c984192684a36d21de17607719b9c0bed17b1e8..2efc30353bfd17cfac08db44b076f5b5
                  reason = $"payload reports no unlocks (cached unlocked={previousUnlocked})";
                  return true;
 diff --git a/source/Services/Refresh/RefreshRequestPlanner.cs b/source/Services/Refresh/RefreshRequestPlanner.cs
-index e4a2ddd7bc7947595483632a823e8a97b1bf0f2b..8ced096f0498546b656f75dcc26039ee0318c8b8 100644
+index 6c1283114498c289a432a3374e1691922d3d03b7..51205e07482b9e98328df7b5317157de2ff9b2ec 100644
 --- a/source/Services/Refresh/RefreshRequestPlanner.cs
 +++ b/source/Services/Refresh/RefreshRequestPlanner.cs
 @@ -463,7 +463,11 @@ private CurrentOptionResult ResolveCurrentOptions(
@@ -16228,7 +16228,7 @@ index e4a2ddd7bc7947595483632a823e8a97b1bf0f2b..8ced096f0498546b656f75dcc26039ee
                      targetGameIds.Add(game.Id);
                  }
 diff --git a/source/Services/Refresh/RefreshRuntime.cs b/source/Services/Refresh/RefreshRuntime.cs
-index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e79303347f44 100644
+index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce400029e6b65a 100644
 --- a/source/Services/Refresh/RefreshRuntime.cs
 +++ b/source/Services/Refresh/RefreshRuntime.cs
 @@ -1,3 +1,4 @@
@@ -16244,7 +16244,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
  using PlayniteAchievements.Services.ProgressReporting;
  using PlayniteAchievements.Services.Friends;
  using Playnite.SDK.Models;
-@@ -479,13 +481,19 @@ private bool TryBeginRun(
+@@ -482,13 +484,19 @@ private bool TryBeginRun(
                  return false;
              }
  
@@ -16266,7 +16266,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              _refreshStateManager.EndRun();
          }
  
-@@ -808,6 +816,9 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
+@@ -811,6 +819,9 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
          {
              var context = new RefreshAuthContext(Guid.NewGuid());
              var enabledProviders = GetEnabledProviders();
@@ -16276,7 +16276,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              if (enabledProviders.Count == 0)
              {
                  return context;
-@@ -825,8 +836,11 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
+@@ -828,8 +839,11 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
                      enabledProviders,
                      targetSelectionCache);
                  filterTimer.Stop();
@@ -16290,7 +16290,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              }
  
              await ProbeProvidersForAuthContextAsync(probeCandidates, context, ct).ConfigureAwait(false);
-@@ -843,8 +857,11 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
+@@ -846,8 +860,11 @@ internal virtual async Task<RefreshAuthContext> GetRefreshAuthContextAsync(
                  var remaining = enabledProviders
                      .Where(provider => !probedKeys.Contains(provider.ProviderKey))
                      .ToList();
@@ -16304,7 +16304,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
                  await ProbeProvidersForAuthContextAsync(remaining, context, ct).ConfigureAwait(false);
              }
  
-@@ -927,8 +944,11 @@ private async Task ProbeProviderForAuthContextAsync(
+@@ -930,8 +947,11 @@ private async Task ProbeProviderForAuthContextAsync(
              {
                  timer.Stop();
                  context.SetProbeResult(provider?.ProviderKey, result, timer.ElapsedMilliseconds, artifact);
@@ -16318,7 +16318,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
                  gate.Release();
              }
          }
-@@ -977,11 +997,14 @@ private CurrentRefreshPlanBuildResult BuildCurrentRefreshPlans(
+@@ -980,11 +1000,14 @@ private CurrentRefreshPlanBuildResult BuildCurrentRefreshPlans(
                  })
                  .ToList();
  
@@ -16338,7 +16338,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
  
              return result;
          }
-@@ -1064,8 +1087,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+@@ -1067,8 +1090,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
  
              var runProvidersInParallel = runProvidersInParallelOverride ?? (_settings?.Persisted?.EnableParallelProviderRefresh ?? true);
              var timer = Stopwatch.StartNew();
@@ -16352,7 +16352,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              IReadOnlyList<ProviderRefreshExecutor.ProviderExecutionResult> providerResults;
              using (var metadataRun = MetadataOverlay?.BeginRun(keepStored: preferCachedDefinitions))
              {
-@@ -1078,8 +1104,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+@@ -1081,8 +1107,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
  
              var payload = CreateCurrentRefreshPayload(providerResults);
              timer.Stop();
@@ -16366,7 +16366,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              return payload;
          }
  
-@@ -1631,7 +1660,16 @@ private async Task OnGameRefreshed(
+@@ -1634,7 +1663,16 @@ private async Task OnGameRefreshed(
              // achievement overwrites an unlocked one. A payload that is empty or reports no unlocks
              // for a game that already has some would erase them, so keep the cached data and let a
              // later refresh supply a complete result.
@@ -16384,7 +16384,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              {
                  var incomingTotal = data.Achievements?.Count ?? 0;
                  var incomingUnlockedCount = data.Achievements?.Count(a => a != null && a.Unlocked) ?? 0;
-@@ -1652,7 +1690,11 @@ private async Task OnGameRefreshed(
+@@ -1655,7 +1693,11 @@ private async Task OnGameRefreshed(
              // Restore unlocks the payload reports as locked before anything downstream reads it: the
              // payload is what lands in the memory cache and what the unlocked aggregate is counted
              // from, so correcting it here keeps the memory cache, the rows, and the count in step.
@@ -16397,7 +16397,7 @@ index 252b04b5f5b88f58ccd8419ac8ee7c70f2c742e9..e817de1f37439f3d2deaaac6f779e793
              if (preservedUnlocks > 0)
              {
                  _logger?.Debug(
-@@ -1727,7 +1769,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
+@@ -1730,7 +1772,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
                  // refresh pipeline (or a provider) is retaining per-game payloads.
                  Common.LeakWatch.Track("ProviderPayload", data);
  
@@ -17991,7 +17991,7 @@ index 64019ca45a5523be13d08a03288d1ab389eb64ad..8179bf4e20fb33c0a7b3deee0a353da5
      /// </summary>
      internal sealed class ActiveGameWindowTracker : IDisposable
 diff --git a/source/Services/UI/PluginWindowService.cs b/source/Services/UI/PluginWindowService.cs
-index 048ebf94c03a6df114870a1e686c138ef91c4111..a120b63a1943880a66fe637f01fda758963b6881 100644
+index 37c2eeb8c4095ca6460b18d1e7d25126eba9ed3d..cd1b307b72c522ca96c7d03eacc5e00b33879d44 100644
 --- a/source/Services/UI/PluginWindowService.cs
 +++ b/source/Services/UI/PluginWindowService.cs
 @@ -1,3 +1,4 @@
@@ -18007,7 +18007,7 @@ index 048ebf94c03a6df114870a1e686c138ef91c4111..a120b63a1943880a66fe637f01fda758
  using PlayniteAchievements.Providers.Manual;
  using PlayniteAchievements.Services.Achievements;
  using PlayniteAchievements.Services.Cache;
-@@ -42,6 +44,7 @@ internal class PluginWindowService : IDisposable
+@@ -43,6 +45,7 @@ internal class PluginWindowService : IDisposable
          private const string ManageAchievementsWindowPlacementKey = "ManageAchievements";
          private const string OverviewWindowPlacementKey = "Overview";
          private const string ColorPickerWindowPlacementKey = "ColorPicker";
@@ -18015,7 +18015,7 @@ index 048ebf94c03a6df114870a1e686c138ef91c4111..a120b63a1943880a66fe637f01fda758
          private const int ShowWindowRestore = 9;
  
          private enum AchievementWindowKind
-@@ -1479,6 +1482,7 @@ private void OpenViewAchievementsWindowCore(Guid gameId, string focusAchievement
+@@ -1480,6 +1483,7 @@ private void OpenViewAchievementsWindowCore(Guid gameId, string focusAchievement
                      {
                          createdWindow.MinWidth = 450;
                          createdWindow.MinHeight = 500;
@@ -18023,7 +18023,7 @@ index 048ebf94c03a6df114870a1e686c138ef91c4111..a120b63a1943880a66fe637f01fda758
                      },
                      closed: view.Cleanup,
                      fullscreenController: view);
-@@ -1817,6 +1821,66 @@ private void OpenManageAchievementsViewCore(
+@@ -1818,6 +1822,66 @@ private void OpenManageAchievementsViewCore(
              }
          }
  
@@ -18091,7 +18091,7 @@ index 048ebf94c03a6df114870a1e686c138ef91c4111..a120b63a1943880a66fe637f01fda758
          {
              try
 diff --git a/source/Services/UI/ToastNotificationService.cs b/source/Services/UI/ToastNotificationService.cs
-index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542beefaab8725 100644
+index 9daab122b9a3733b4997e8988d2b42fa86109397..769963b69623d41de2321a095ed66f4399b8bb60 100644
 --- a/source/Services/UI/ToastNotificationService.cs
 +++ b/source/Services/UI/ToastNotificationService.cs
 @@ -1,4 +1,4 @@
@@ -18100,7 +18100,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
  using System.Collections.Generic;
  using System.Diagnostics;
  using System.Linq;
-@@ -41,6 +41,7 @@ internal sealed partial class ToastNotificationService : IDisposable
+@@ -42,6 +42,7 @@ internal sealed partial class ToastNotificationService : IDisposable
          // when the buffer cannot answer). Supplied by the recording service; lets the screenshot
          // depict the true unlock moment instead of the instant the toast fired.
          private readonly Func<AchievementUnlockedEventArgs, int, System.Drawing.Bitmap> _captureAnchorFrame;
@@ -18108,7 +18108,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
          private readonly Services.Sound.UnlockSoundService _unlockSounds;
          private readonly UnlockScreenshotService _screenshotService;
          private readonly ScreenshotFrameCompositor _frameCompositor;
-@@ -87,6 +88,7 @@ internal sealed partial class ToastNotificationService : IDisposable
+@@ -88,6 +89,7 @@ internal sealed partial class ToastNotificationService : IDisposable
          // The corner the current wave uses, resolved once per wave (theme override or plugin
          // setting). Read by the per-frame positioning path so it isn't re-resolved every frame.
          private ToastScreenCorner _activePosition = ToastScreenCorner.BottomRight;
@@ -18116,7 +18116,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
          // The transparent room the wave's stack reserves outside its card bodies, measured from
          // the laid-out cards once per wave (ToastSurfaceFactory.ApplyMeasuredCardGaps).
          // Positioning subtracts the two edges the active corner uses from CornerGapDip, so the
-@@ -225,6 +227,7 @@ public ToastNotificationService(
+@@ -226,6 +228,7 @@ public ToastNotificationService(
              GameCustomDataStore gameCustomDataStore = null,
              Func<AchievementUnlockedEventArgs, bool> needsOverlayTrack = null,
              Func<AchievementUnlockedEventArgs, int, System.Drawing.Bitmap> captureAnchorFrame = null,
@@ -18124,7 +18124,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              Services.Sound.UnlockSoundService unlockSounds = null)
          {
              _api = api;
-@@ -236,6 +239,7 @@ public ToastNotificationService(
+@@ -237,6 +240,7 @@ public ToastNotificationService(
              _gameCustomDataStore = gameCustomDataStore;
              _needsOverlayTrack = needsOverlayTrack;
              _captureAnchorFrame = captureAnchorFrame;
@@ -18132,7 +18132,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              _unlockSounds = unlockSounds;
              _screenshotService = new UnlockScreenshotService(logger);
              _frameCompositor = new ScreenshotFrameCompositor(logger);
-@@ -424,7 +428,7 @@ private bool ShouldProcess(AchievementUnlockedEventArgs args)
+@@ -425,7 +429,7 @@ private bool ShouldProcess(AchievementUnlockedEventArgs args)
                  return false;
              }
  
@@ -18141,7 +18141,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              {
                  return true;
              }
-@@ -446,7 +450,7 @@ private bool ShouldProcess(AchievementUnlockedEventArgs args)
+@@ -447,7 +451,7 @@ private bool ShouldProcess(AchievementUnlockedEventArgs args)
              // The variant policy ANDs the screenshots master switch (the game's own when it has
              // capture settings) into every variant.
              // A screenshot needs a folder: the global one, or the game's own.
@@ -18150,7 +18150,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var gameData = LoadGameData(args.PlayniteGameId);
              if (string.IsNullOrWhiteSpace(persisted?.UnlockScreenshotDirectory) &&
                  string.IsNullOrWhiteSpace(gameData?.CaptureOverride?.CaptureDirectory))
-@@ -475,18 +479,76 @@ private static RarityTier ResolveRarity(AchievementUnlockedEventArgs args) =>
+@@ -476,18 +480,76 @@ private static RarityTier ResolveRarity(AchievementUnlockedEventArgs args) =>
          private static bool IsCompletionUnlock(AchievementUnlockedEventArgs args) =>
              args.IsGameCompleted || args.IsCompletionAchievement || args.IsCapstone;
  
@@ -18228,7 +18228,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var effective = ResolveEffective(providerKey, gameId);
              if (isProgressUpdate)
              {
-@@ -565,6 +627,11 @@ private void EnqueueOnUi(AchievementUnlockedEventArgs args, bool needsOverlayTra
+@@ -566,6 +628,11 @@ private void EnqueueOnUi(AchievementUnlockedEventArgs args, bool needsOverlayTra
                      (UnlockClipVariantPolicy.Resolve(args, _settings?.Persisted, gameData) & ScreenshotVariants.Framed) != 0,
                  NotifyReadyAtUtc = notifyReadyAtUtc,
              };
@@ -18240,7 +18240,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              if (merged != null)
              {
                  var items = _queue.ToList();
-@@ -822,7 +889,7 @@ private bool TryResolveWaveGame(out IntPtr waveHwnd, out int? processId)
+@@ -823,7 +890,7 @@ private bool TryResolveWaveGame(out IntPtr waveHwnd, out int? processId)
          /// Never disposes or mutates the base bitmap — the save pipeline owns it via the capture
          /// task.
          /// <para>
@@ -18249,7 +18249,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
          /// while the wave is settled and the window alive. <see cref="BlitWaveToastOverlaysAsync"/>
          /// then waits for a base frame and composites the cards onto it, which is what lets a
          /// delayed capture be waited on without holding the toast on screen. One render feeds
-@@ -830,7 +897,7 @@ private bool TryResolveWaveGame(out IntPtr waveHwnd, out int? processId)
+@@ -831,7 +898,7 @@ private bool TryResolveWaveGame(out IntPtr waveHwnd, out int? processId)
          /// rasterized once and blitted onto each base in turn.
          /// </para>
          /// </summary>
@@ -18258,7 +18258,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              WaveScreenshotPlan plan, Window window, bool isTestFire)
          {
              var withToastVms = plan.Items
-@@ -890,6 +957,25 @@ private WaveToastOverlays RenderWaveToastOverlays(
+@@ -891,6 +958,25 @@ private WaveToastOverlays RenderWaveToastOverlays(
                      if (container != null)
                      {
                          overlay = TryRenderToastItemOverlay(window, container, vm, out var physSize);
@@ -18284,7 +18284,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                          if (overlay != null)
                          {
                              ToastWindowPlacer.ComputeCorner(
-@@ -2508,8 +2594,8 @@ private List<AchievementToastViewModel> DequeueNextReadyWave()
+@@ -2509,8 +2595,8 @@ private List<AchievementToastViewModel> DequeueNextReadyWave()
                     items[end].IsGameCompleted == anchor.IsGameCompleted &&
                     items[end].IsCapstone == anchor.IsCapstone &&
                     items[end].IsProgressUpdate == anchor.IsProgressUpdate &&
@@ -18295,7 +18295,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              {
                  result.Add(items[end]);
                  end++;
-@@ -2613,7 +2699,7 @@ private WavePlan ResolveWavePlan(IReadOnlyList<AchievementToastViewModel> wave)
+@@ -2614,7 +2700,7 @@ private WavePlan ResolveWavePlan(IReadOnlyList<AchievementToastViewModel> wave)
              // toast, items that only produce capture output, or a mix (waves batch by friend/own
              // only).
              var toastItems = wave
@@ -18304,7 +18304,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                  .ToList();
              if (toastItems.Count > 0)
              {
-@@ -2652,6 +2738,7 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
+@@ -2653,6 +2739,7 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
              _ensureResourcesLoaded?.Invoke();
  
              var waveIsTestFire = wave[0].IsTestFire;
@@ -18312,7 +18312,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              _activeToastThemeStylingEnabled = wave[0].ToastUseThemeStyling;
              // A wave never mixes games, so its first item's game owns the wave's capture settings.
              _activeWaveCaptures = LoadGameData(wave[0].PlayniteGameId)?.CaptureOverride;
-@@ -2667,6 +2754,7 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
+@@ -2668,6 +2755,7 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
              // wave's slide host at the slide itself, since the window does not exist yet.
              _activeMotionPlan = ToastMotionStoryboardFactory.Resolve(wave[0].MotionSurface);
              ResolveWaveSlideTiming();
@@ -18320,7 +18320,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              // Zero until the cards are laid out and measured; the pre-show placement pass has no
              // card to measure either, so the two agree.
              _activeCardInset = default(Thickness);
-@@ -2691,8 +2779,11 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
+@@ -2692,8 +2780,11 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
              // frame.
              //
              // Previews and retriggers are exempt: both capture the instant they are asked for.
@@ -18333,7 +18333,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                  : 0;
  
              // The instant the base frame is aimed at, published to the recording service so a
-@@ -2721,9 +2812,8 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
+@@ -2722,9 +2813,8 @@ private async Task ShowWaveAsync(IReadOnlyList<AchievementToastViewModel> wave)
              // The unlock set is saved first, so it takes the normal file names and the delayed
              // set lands on the duplicate names.
              var dualCapture = captureDelaySeconds > 0 &&
@@ -18345,7 +18345,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var unlockCaptureUtc = dualCapture && waveNotifyDelayed ? waveStartUtc : (DateTime?)null;
              var primaryCaptureUtc = dualCapture ? unlockCaptureUtc : surfaceCaptureUtc;
  
-@@ -2816,8 +2906,10 @@ await Task.WhenAny(
+@@ -2817,8 +2907,10 @@ await Task.WhenAny(
                  return;
              }
  
@@ -18358,7 +18358,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var items = ToastSurfaceFactory.BuildToastSurface(cardItems, template);
  
              LogWaveDiagnostics(cardItems, template, wavePlan.Mode);
-@@ -3172,7 +3264,7 @@ await Task.WhenAny(baseCaptureTask, Task.Delay(BaseCaptureGraceMs))
+@@ -3173,7 +3265,7 @@ await Task.WhenAny(baseCaptureTask, Task.Delay(BaseCaptureGraceMs))
                  // Built while the card slid in, the slide stood still on screen for 150 ms,
                  // though the presenter was stepped every composition.
                  var recordsTrack = _activeIsGame && _activeReferenceHwnd != IntPtr.Zero && !wave[0].IsProgressUpdate &&
@@ -18367,7 +18367,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                  if (visible)
                  {
                      holdLayers = PrepareHoldLayers(
-@@ -3353,7 +3445,7 @@ await Task.WhenAny(baseCaptureTask, Task.Delay(BaseCaptureGraceMs))
+@@ -3354,7 +3446,7 @@ await Task.WhenAny(baseCaptureTask, Task.Delay(BaseCaptureGraceMs))
                      // window alive. The blits are deliberately not awaited: awaiting them would
                      // park the hold, countdown and slide-out behind a delayed capture and leave
                      // the toast on screen for the length of the delay.
@@ -18376,7 +18376,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                      toastCompositeTask = BlitWaveToastOverlaysAsync(
                          rendered, baseCaptureTask, anchorFramesTask, null,
                          disposeOverlays: delayedCaptureTask == null);
-@@ -3720,6 +3812,10 @@ private sealed class WaveScreenshotPlan
+@@ -3721,6 +3813,10 @@ private sealed class WaveScreenshotPlan
              public List<(AchievementToastViewModel Vm, ScreenshotVariants Variants)> Items { get; } =
                  new List<(AchievementToastViewModel, ScreenshotVariants)>();
  
@@ -18387,7 +18387,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              public string BaseDirectory { get; set; }
  
              // The wave's game's own capture folder, saved into as is; null uses BaseDirectory\Game.
-@@ -3765,7 +3861,7 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
+@@ -3766,7 +3862,7 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
              // The screenshots master switch is ANDed into each variant by the policy below (the
              // game's own when it has capture settings).
              // A game with its own capture folder saves straight into it and needs no global folder.
@@ -18396,7 +18396,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var gameData = LoadGameData(first.PlayniteGameId);
              var gameDir = gameData?.CaptureOverride?.CaptureDirectory;
              var baseDir = persisted?.UnlockScreenshotDirectory;
-@@ -3778,7 +3874,8 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
+@@ -3779,7 +3875,8 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
              // unlock — re-capturing a moment is the point of the shortcut. Opting into the test
              // folder diverts it to a shared "Test" subfolder the capture library hides, which is
              // what makes the shortcut usable for throwaway testing instead.
@@ -18406,7 +18406,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              {
                  baseDir = System.IO.Path.Combine(
                      string.IsNullOrWhiteSpace(baseDir) ? gameDir : baseDir,
-@@ -3788,6 +3885,9 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
+@@ -3789,6 +3886,9 @@ private WaveScreenshotPlan BuildScreenshotPlan(IReadOnlyList<AchievementToastVie
  
              var plan = new WaveScreenshotPlan
              {
@@ -18416,7 +18416,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                  BaseDirectory = baseDir,
                  GameDirectory = gameDir,
                  CleanSuffix = NormalizeSuffix(persisted.UnlockScreenshotSuffixClean),
-@@ -4092,30 +4192,60 @@ await Task.Run(() =>
+@@ -4093,30 +4193,60 @@ await Task.Run(() =>
                                  : clean;
                              if ((item.Variants & ScreenshotVariants.Clean) != 0 && itemClean != null)
                              {
@@ -18480,7 +18480,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
                              }
                          }
  
-@@ -4342,6 +4472,12 @@ private ToastHorizontalAlignment Horizontal()
+@@ -4343,6 +4473,12 @@ private ToastHorizontalAlignment Horizontal()
              return _activePosition.Horizontal();
          }
  
@@ -18493,7 +18493,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
          private bool AlignBottom()
          {
              return _activePosition.IsBottom();
-@@ -6253,17 +6389,7 @@ private void ReserveSlideTravel(Window window, ItemsControl surface)
+@@ -6254,17 +6390,7 @@ private void ReserveSlideTravel(Window window, ItemsControl surface)
              }
          }
  
@@ -18512,7 +18512,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
  
          /// <summary>
          /// The corner the toast uses: the scope style's position when set, then a theme override
-@@ -6272,6 +6398,21 @@ private bool SlideFromBottom()
+@@ -6273,6 +6399,21 @@ private bool SlideFromBottom()
          /// </summary>
          private ToastScreenCorner EffectivePosition(NotificationSurfaceStyle scopeToast)
          {
@@ -18534,7 +18534,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
              var styled = scopeToast?.Position;
              if (styled.HasValue && Enum.IsDefined(typeof(ToastScreenCorner), styled.Value))
              {
-@@ -6300,6 +6441,57 @@ private ToastScreenCorner EffectivePosition(NotificationSurfaceStyle scopeToast)
+@@ -6301,6 +6442,57 @@ private ToastScreenCorner EffectivePosition(NotificationSurfaceStyle scopeToast)
              return setting;
          }
  
@@ -18592,7 +18592,7 @@ index 50feb63f03f00eb31d5cd2696a8e0254c50ec9a7..a9029bbad9d1d679cef2cd1eed542bee
          /// <summary>
          /// The toast display time in seconds: a theme override (numeric or string resource
          /// <see cref="AchievementToastTemplateResolver.DurationSecondsResourceKey"/>) when present and
-@@ -6308,6 +6500,16 @@ private ToastScreenCorner EffectivePosition(NotificationSurfaceStyle scopeToast)
+@@ -6309,6 +6501,16 @@ private ToastScreenCorner EffectivePosition(NotificationSurfaceStyle scopeToast)
          /// </summary>
          private int EffectiveDurationSeconds()
          {
@@ -20411,7 +20411,7 @@ index 250575dacb3ae2ca1d90fb498f5f38fd337b438e..87242351e04a58f1a4e7b4f866a3b0f3
              _reloadTimer?.Stop();
              CancelPendingRefresh();
 diff --git a/source/ViewModels/SettingsViewModel.cs b/source/ViewModels/SettingsViewModel.cs
-index e78f17a72a5ba3c64af88a94784bba8042b19157..d4fec11816045ec586f6436a77314dc7b31beaad 100644
+index 7dd55aca0b077d56513562f451ec3a94224dd3b7..5f28ce62faa671f5789f12f0faf7f1f4df6651b8 100644
 --- a/source/ViewModels/SettingsViewModel.cs
 +++ b/source/ViewModels/SettingsViewModel.cs
 @@ -255,6 +255,7 @@ public void CancelEdit()
@@ -20790,10 +20790,10 @@ index 0dd79b65c84cad924d469339a936917755ff9f40..4fc6da73fed1ea29134ea7227969e9cf
          </Border>
      </Grid>
 diff --git a/source/Views/ManageAchievements/ManageAchievementsControl.xaml.cs b/source/Views/ManageAchievements/ManageAchievementsControl.xaml.cs
-index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409bd4bc074 100644
+index d2aaa981b5f344c75ad42bbcfdd0ae179c8f2230..29469ce784cd5786c4e8e94ec00cc72310dc712a 100644
 --- a/source/Views/ManageAchievements/ManageAchievementsControl.xaml.cs
 +++ b/source/Views/ManageAchievements/ManageAchievementsControl.xaml.cs
-@@ -36,7 +36,9 @@ public partial class ManageAchievementsControl : UserControl, IFullscreenControl
+@@ -37,7 +37,9 @@ public partial class ManageAchievementsControl : UserControl, IFullscreenControl
              ManageAchievementsTab.Editor,
              ManageAchievementsTab.Category,
              ManageAchievementsTab.Tags,
@@ -20804,7 +20804,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
          };
  
          private readonly RefreshRuntime _refreshService;
-@@ -54,6 +56,8 @@ public partial class ManageAchievementsControl : UserControl, IFullscreenControl
+@@ -55,6 +57,8 @@ public partial class ManageAchievementsControl : UserControl, IFullscreenControl
          private ManageAchievementsEditorTab _editorControl;
          private ManageAchievementsCategoryTab _categoryControl;
          private NotificationAppearanceSection _notificationsControl;
@@ -20813,7 +20813,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
          private System.Windows.Threading.DispatcherTimer _iconOverridesChangedDebounce;
          private readonly HashSet<string> _pendingIconOverrideApiNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
          private bool _pendingIconOverridesFromEditor;
-@@ -228,6 +232,8 @@ public void Cleanup()
+@@ -229,6 +233,8 @@ public void Cleanup()
              CleanupCategory();
              CleanupTags();
              CleanupNotifications();
@@ -20822,7 +20822,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
  
              // A deferred shell reload must not be dropped on the way out: it is what leaves the
              // view model's own state consistent with the last edit.
-@@ -382,6 +388,14 @@ private void EnsureSelectedTabContent()
+@@ -383,6 +389,14 @@ private void EnsureSelectedTabContent()
                      _notificationsRefreshDiscardPending = false;
                  }
              }
@@ -20837,7 +20837,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
  
              // The editor holds back background capstone writes only while it shows; on another
              // tab they land at once, and the editor reloads from them when it shows again.
-@@ -548,7 +562,9 @@ private IList<RadioButton> GetVisibleTabButtons()
+@@ -549,7 +563,9 @@ private IList<RadioButton> GetVisibleTabButtons()
                      EditorTabButton,
                      CategoryTabButton,
                      TagsTabButton,
@@ -20848,7 +20848,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
                  }
                  .Where(button => button != null && button.IsVisible && button.IsEnabled)
                  .ToList();
-@@ -593,6 +609,12 @@ private IList<UIElement> GetCurrentContentControllerElements()
+@@ -594,6 +610,12 @@ private IList<UIElement> GetCurrentContentControllerElements()
                  case ManageAchievementsTab.Notifications:
                      root = _notificationsControl ?? (DependencyObject)NotificationsHost;
                      break;
@@ -20861,7 +20861,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
                  default:
                      root = ManageAchievementsContentHost;
                      break;
-@@ -1135,6 +1157,33 @@ private void EnsureNotificationsControl(bool forceRecreate)
+@@ -1136,6 +1158,33 @@ private void EnsureNotificationsControl(bool forceRecreate)
              NotificationsHost.Content = _notificationsControl;
          }
  
@@ -20895,7 +20895,7 @@ index 1f3ee83778b7b417c508f38b4d75bad0299e858b..ac757c03a6b42b59027304f3dca04409
          // The overview and overrides tabs take no constructor arguments and read everything
          // from the shared DataContext, so hosting them costs nothing beyond the instance.
          private void EnsureOverviewControl()
-@@ -1540,6 +1589,24 @@ private void CleanupNotifications()
+@@ -1541,6 +1590,24 @@ private void CleanupNotifications()
              }
          }
  
@@ -21122,10 +21122,10 @@ index c7ff6ed984136b7d62edef785185db646f82e796..23dba5d5a91ec66fdac6dc826026f934
  
                          <!-- Game Detail Panel: When a game is selected -->
 diff --git a/source/Views/OverviewControl.xaml.cs b/source/Views/OverviewControl.xaml.cs
-index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0c61305b5 100644
+index 9c597293f2c48e67666d877169fcd43f3040e2bc..1f03dde53f641ebae2d55115089f5c048d23c10a 100644
 --- a/source/Views/OverviewControl.xaml.cs
 +++ b/source/Views/OverviewControl.xaml.cs
-@@ -606,6 +606,7 @@ public void Dispose()
+@@ -607,6 +607,7 @@ public void Dispose()
                  }
                  GameSummariesGridControl?.Dispose();
                  RecentAchievementsDataGrid?.Dispose();
@@ -21133,7 +21133,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                  GameAchievementsGrid?.Dispose();
                  _friendsOverview?.Dispose();
                  _showcase?.Dispose();
-@@ -642,12 +643,16 @@ private void OnLoaded(object sender, RoutedEventArgs e)
+@@ -643,12 +644,16 @@ private void OnLoaded(object sender, RoutedEventArgs e)
              ResetAchievementsSortDirection();
              // What opening the overview costs, once its first reads have landed.
              PlayniteAchievementsPlugin.Instance?.ScheduleRetentionDiagnostics("overview.opened", delaySeconds: 8);
@@ -21150,7 +21150,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
  
              // Belt and braces alongside the persisted-settings subscription, which already
              // covers both a property change and the instance being replaced.
-@@ -707,6 +712,13 @@ private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e
+@@ -708,6 +713,13 @@ private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e
                  return;
              }
  
@@ -21164,7 +21164,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              if (string.IsNullOrEmpty(e.PropertyName)
                  || e.PropertyName == nameof(OverviewViewModel.ShowOverviewScoreCard1)
                  || e.PropertyName == nameof(OverviewViewModel.ShowOverviewScoreCard2))
-@@ -731,6 +743,7 @@ private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e
+@@ -732,6 +744,7 @@ private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e
  
                  ResetRecentAchievementsToDefaultSort();
                  RecentAchievementsDataGrid?.Refresh();
@@ -21172,7 +21172,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              }), DispatcherPriority.Render);
          }
  
-@@ -853,6 +866,76 @@ private void RefreshModeSelectionButton_Click(object sender, RoutedEventArgs e)
+@@ -854,6 +867,76 @@ private void RefreshModeSelectionButton_Click(object sender, RoutedEventArgs e)
                  selectedKey => header.SelectedRefreshMode = selectedKey);
          }
  
@@ -21249,7 +21249,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
          private static void OpenSingleSelectRefreshModeContextMenu(
              Button button,
              IEnumerable<RefreshMode> modes,
-@@ -1137,6 +1220,7 @@ private bool TryHandleControllerLeft()
+@@ -1138,6 +1221,7 @@ private bool TryHandleControllerLeft()
              if (focusedGrid != null)
              {
                  if (ReferenceEquals(focusedGrid, RecentAchievementsDataGrid?.InternalDataGrid) ||
@@ -21257,7 +21257,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                      ReferenceEquals(focusedGrid, GameAchievementsGrid?.InternalDataGrid))
                  {
                      return FocusOverviewGrid(focusedGrid.SelectedIndex);
-@@ -1220,6 +1304,11 @@ private bool TryHandleControllerActivation()
+@@ -1221,6 +1305,11 @@ private bool TryHandleControllerActivation()
                  return RecentAchievementsDataGrid.ActivateSelectedItem();
              }
  
@@ -21269,7 +21269,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              if (GameAchievementsGrid?.IsKeyboardFocusWithin == true)
              {
                  return GameAchievementsGrid.ActivateSelectedItem();
-@@ -1264,7 +1353,9 @@ private DataGrid GetActiveRightGrid()
+@@ -1265,7 +1354,9 @@ private DataGrid GetActiveRightGrid()
          {
              var control = (GameAchievementsGrid?.IsVisible == true && _viewModel?.IsSelectedGameContentReady == true)
                  ? (object)GameAchievementsGrid
@@ -21280,7 +21280,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
  
              return (control as Controls.AchievementDataGridControl)?.InternalDataGrid;
          }
-@@ -1342,6 +1433,11 @@ private bool TryOpenColumnVisibilityMenuForController(DataGrid grid)
+@@ -1343,6 +1434,11 @@ private bool TryOpenColumnVisibilityMenuForController(DataGrid grid)
                  return RecentAchievementsDataGrid.OpenColumnVisibilityMenuForController();
              }
  
@@ -21292,7 +21292,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              if (ReferenceEquals(grid, GameAchievementsGrid?.InternalDataGrid))
              {
                  return GameAchievementsGrid.OpenColumnVisibilityMenuForController();
-@@ -1372,6 +1468,11 @@ private bool ActivateFocusedGridColumnHeader(DataGrid grid)
+@@ -1373,6 +1469,11 @@ private bool ActivateFocusedGridColumnHeader(DataGrid grid)
                  return RecentAchievementsDataGrid.ActivateFocusedColumnHeaderForController();
              }
  
@@ -21304,7 +21304,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              if (ReferenceEquals(grid, GameAchievementsGrid?.InternalDataGrid))
              {
                  return GameAchievementsGrid.ActivateFocusedColumnHeaderForController();
-@@ -1384,6 +1485,7 @@ private bool TryOpenFocusedSelectorContextMenu()
+@@ -1385,6 +1486,7 @@ private bool TryOpenFocusedSelectorContextMenu()
          {
              if (GameSummariesGridControl?.OpenFocusedControlBarMenuForController() == true ||
                  RecentAchievementsDataGrid?.OpenFocusedControlBarMenuForController() == true ||
@@ -21312,7 +21312,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                  GameAchievementsGrid?.OpenFocusedControlBarMenuForController() == true)
              {
                  return true;
-@@ -1403,6 +1505,12 @@ private bool TryOpenFocusedSelectorContextMenu()
+@@ -1404,6 +1506,12 @@ private bool TryOpenFocusedSelectorContextMenu()
                  return RefreshModeSelectionButton.ContextMenu?.IsOpen == true;
              }
  
@@ -21325,7 +21325,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              return false;
          }
  
-@@ -1427,6 +1535,11 @@ private DataGrid GetFocusedOverviewGrid()
+@@ -1428,6 +1536,11 @@ private DataGrid GetFocusedOverviewGrid()
                  return RecentAchievementsDataGrid.InternalDataGrid;
              }
  
@@ -21337,7 +21337,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              if (GameAchievementsGrid?.IsKeyboardFocusWithin == true)
              {
                  return GameAchievementsGrid.InternalDataGrid;
-@@ -1440,6 +1553,7 @@ private bool IsOverviewGrid(DataGrid grid)
+@@ -1441,6 +1554,7 @@ private bool IsOverviewGrid(DataGrid grid)
              return grid != null &&
                     (ReferenceEquals(grid, GameSummariesGrid) ||
                      ReferenceEquals(grid, RecentAchievementsDataGrid?.InternalDataGrid) ||
@@ -21345,7 +21345,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                      ReferenceEquals(grid, GameAchievementsGrid?.InternalDataGrid));
          }
  
-@@ -1471,6 +1585,7 @@ private bool IsKeyboardFocusWithinRightPane()
+@@ -1472,6 +1586,7 @@ private bool IsKeyboardFocusWithinRightPane()
          {
              return IsKeyboardFocusWithinRightFilterArea() ||
                     RecentAchievementsDataGrid?.IsKeyboardFocusWithin == true ||
@@ -21353,7 +21353,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                     GameAchievementsGrid?.IsKeyboardFocusWithin == true;
          }
  
-@@ -1482,6 +1597,7 @@ private bool IsKeyboardFocusWithinLeftFilterArea()
+@@ -1483,6 +1598,7 @@ private bool IsKeyboardFocusWithinLeftFilterArea()
          private bool IsKeyboardFocusWithinRightFilterArea()
          {
              return RecentAchievementsDataGrid?.IsControlBarFocusedForController() == true ||
@@ -21361,7 +21361,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                     GameAchievementsGrid?.IsControlBarFocusedForController() == true ||
                     ClearGameSelectionButton?.IsKeyboardFocusWithin == true;
          }
-@@ -1494,6 +1610,7 @@ private bool IsKeyboardFocusWithinHeaderArea()
+@@ -1495,6 +1611,7 @@ private bool IsKeyboardFocusWithinHeaderArea()
                     ShowcaseSubViewButton?.IsKeyboardFocusWithin == true ||
                     RefreshModeSelectionButton?.IsKeyboardFocusWithin == true ||
                     RefreshActionButton?.IsKeyboardFocusWithin == true ||
@@ -21369,7 +21369,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
                     FriendsClearSelectionButton?.IsKeyboardFocusWithin == true;
          }
  
-@@ -1593,6 +1710,12 @@ private IList<UIElement> GetRightFilterControllerElements()
+@@ -1594,6 +1711,12 @@ private IList<UIElement> GetRightFilterControllerElements()
                  elements.AddRange(recentElements);
              }
  
@@ -21382,7 +21382,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              var selectedGameElements = GameAchievementsGrid?.GetControlBarControllerElements();
              if (selectedGameElements != null)
              {
-@@ -1739,6 +1862,11 @@ private void DataGrid_Sorting(object sender, DataGridSortingEventArgs e)
+@@ -1740,6 +1863,11 @@ private void DataGrid_Sorting(object sender, DataGridSortingEventArgs e)
              var grid = sender as DataGrid;
              if (grid == null) return;
  
@@ -21394,7 +21394,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              var sortAction = GameSummariesSortHelper.ResolveGridSortAction(
                  e.Column?.SortMemberPath,
                  _viewModel.OverviewSortPath,
-@@ -1771,6 +1899,11 @@ private void GameAchievementsGrid_Sorting(object sender, DataGridSortingEventArg
+@@ -1772,6 +1900,11 @@ private void GameAchievementsGrid_Sorting(object sender, DataGridSortingEventArg
              var grid = GameAchievementsGrid?.InternalDataGrid;
              if (grid == null) return;
  
@@ -21406,7 +21406,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              var sortAction = AchievementSortHelper.ResolveGridSortAction(
                  e.Column?.SortMemberPath,
                  _viewModel.SelectedGameSortPath,
-@@ -1807,6 +1940,11 @@ private void AchievementDataGrid_Sorting(object sender, DataGridSortingEventArgs
+@@ -1808,6 +1941,11 @@ private void AchievementDataGrid_Sorting(object sender, DataGridSortingEventArgs
              var grid = control?.InternalDataGrid;
              if (grid == null) return;
  
@@ -21418,7 +21418,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
              var sortAction = AchievementSortHelper.ResolveGridSortAction(
                  e.Column?.SortMemberPath,
                  _viewModel.RecentSortPath,
-@@ -1832,6 +1970,69 @@ private void AchievementDataGrid_Sorting(object sender, DataGridSortingEventArgs
+@@ -1833,6 +1971,69 @@ private void AchievementDataGrid_Sorting(object sender, DataGridSortingEventArgs
              ResetRecentAchievementsSortDirection();
          }
  
@@ -21488,7 +21488,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
          // The mini-showcase is part of the Overview sub-view, so it is built with the control
          // and lives as long as it does.
          private void CreateMiniShowcase()
-@@ -2159,6 +2360,7 @@ private void ResetAchievementsSortDirection()
+@@ -2160,6 +2361,7 @@ private void ResetAchievementsSortDirection()
                  _settings?.Persisted,
                  AchievementSortSurface.OverviewSelectedGame,
                  (sortPath, sortDirection) => GameAchievementsGrid?.SetSortIndicator(sortPath, sortDirection));
@@ -21496,7 +21496,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
          }
  
          private void ResetOverviewSortDirection()
-@@ -2173,6 +2375,9 @@ private void ResetOverviewSortDirection()
+@@ -2174,6 +2376,9 @@ private void ResetOverviewSortDirection()
                  _viewModel?.OverviewSortDirection,
                  _settings?.Persisted,
                  (sortPath, sortDirection) => GameSummariesGridControl.SetSortIndicator(sortPath, sortDirection));
@@ -21506,7 +21506,7 @@ index 2be2d061f805f575d0a2ecc027d9dd3699881709..960b886d37327d3844434aeeab393ee0
          }
  
          private void ResetRecentAchievementsSortDirection()
-@@ -2183,6 +2388,45 @@ private void ResetRecentAchievementsSortDirection()
+@@ -2184,6 +2389,45 @@ private void ResetRecentAchievementsSortDirection()
                  _settings?.Persisted,
                  AchievementSortSurface.OverviewRecentAchievements,
                  (sortPath, sortDirection) => RecentAchievementsDataGrid?.SetSortIndicator(sortPath, sortDirection));
@@ -21779,7 +21779,7 @@ index 2239a9cc8294b67600e7b798bf2279d4361610f6..b65e7374ae2529c8f9a38c596fdb9d21
  
          private static string L(string key)
 diff --git a/source/Views/Settings/General/HotkeySettingsSection.xaml b/source/Views/Settings/General/HotkeySettingsSection.xaml
-index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb7347aefef04 100644
+index 308acce45d934e654af0974d3d99f25e29fc1b78..e0c3de462b919f7dac5f29f17a1200c3ad3b38cb 100644
 --- a/source/Views/Settings/General/HotkeySettingsSection.xaml
 +++ b/source/Views/Settings/General/HotkeySettingsSection.xaml
 @@ -1,4 +1,4 @@
@@ -21788,7 +21788,7 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
               x:Name="HotkeySettingsSectionRoot"
               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-@@ -50,12 +50,12 @@
+@@ -73,13 +73,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableViewAchievementsHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21798,12 +21798,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="ViewAchievements"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -69,12 +69,12 @@
+                                 <Button x:Name="ViewAchievementsControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -100,13 +99,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableManageAchievementsHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21813,12 +21813,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="ManageAchievements"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -88,12 +88,12 @@
+                                 <Button x:Name="ManageAchievementsControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -127,13 +125,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableOverviewHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21828,12 +21828,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="Overview"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -107,12 +107,12 @@
+                                 <Button x:Name="OverviewControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -154,13 +151,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableOpenSettingsHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21843,12 +21843,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="OpenSettings"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -126,12 +126,12 @@
+                                 <Button x:Name="OpenSettingsControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -181,13 +177,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableWorkshopHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21858,12 +21858,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="Workshop"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -165,12 +165,12 @@
+                                 <Button x:Name="WorkshopControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -236,13 +231,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableCategoryModeHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21873,12 +21873,12 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="CategoryMode"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
-@@ -185,12 +185,12 @@
+                                 <Button x:Name="CategoryModeControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
+@@ -264,13 +258,12 @@
                                  <CheckBox IsChecked="{Binding Persisted.EnableTestUnlockHotkey}"
                                            VerticalAlignment="Center"
                                            Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
@@ -21888,11 +21888,11 @@ index f36254324eb9f1a250149482b31e15fcbf20b18e..0f6bf9a61dd8b6b3a6415948859cb734
                                          Click="HotkeyCapture_Click"
                                          CommandParameter="TestUnlock"
                                          PreviewKeyDown="HotkeyCapture_PreviewKeyDown"
+                                         IsEnabled="{Binding Persisted.EnableAchievementHotkeys}"
 -                                        Width="150"
-+
                                          Margin="{StaticResource PlayAch.Thickness.Right.Sm}"/>
-                                 <Button Content="{DynamicResource LOCPlayAch_Common_Reset}"
-                                         Click="ResetHotkey_Click"
+                                 <Button x:Name="TestUnlockControllerCaptureButton"
+                                         Click="ControllerCapture_Click"
 diff --git a/source/Views/Settings/Navigation/ProviderNavigationItem.cs b/source/Views/Settings/Navigation/ProviderNavigationItem.cs
 index 337d55b7d0c9330fea52894ec166204a7792d83d..4461e998ebd719f3b4df1b2bda318ddcee2006c7 100644
 --- a/source/Views/Settings/Navigation/ProviderNavigationItem.cs
@@ -22926,7 +22926,7 @@ index 17b7bc3560f52f7ac8ffdddb3ff03b1e4e11dc2d..a5d887d0b3f7704a8f08411ff23eceb8
              <StackPanel Margin="4,4,0,0"
                          Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}">
 diff --git a/source/Views/ViewAchievementsControl.xaml.cs b/source/Views/ViewAchievementsControl.xaml.cs
-index 1efe312ca092d89afe8ed2879703f37733ac9e2a..94ace42aa5c40dd1a38b393f3fffe73bb52a8545 100644
+index 46d3ba55253270e0a2a772359c3a4aae665be302..827033ae204e584b5d2ddb583cf3f3dfdcb25cc1 100644
 --- a/source/Views/ViewAchievementsControl.xaml.cs
 +++ b/source/Views/ViewAchievementsControl.xaml.cs
 @@ -6,6 +6,9 @@
@@ -22939,7 +22939,7 @@ index 1efe312ca092d89afe8ed2879703f37733ac9e2a..94ace42aa5c40dd1a38b393f3fffe73b
  using Playnite.SDK.Events;
  using PlayniteAchievements.Models;
  using PlayniteAchievements.Services;
-@@ -87,6 +90,72 @@ public void RefreshView()
+@@ -88,6 +91,72 @@ public void RefreshView()
              ViewModel?.RefreshView();
          }
  
@@ -23012,7 +23012,7 @@ index 1efe312ca092d89afe8ed2879703f37733ac9e2a..94ace42aa5c40dd1a38b393f3fffe73b
          public void Cleanup()
          {
              PlayniteAchievementsPlugin.SettingsSaved -= Plugin_SettingsSaved;
-@@ -310,6 +379,28 @@ private void GameNameBreadcrumb_Click(object sender, MouseButtonEventArgs e)
+@@ -311,6 +380,28 @@ private void GameNameBreadcrumb_Click(object sender, MouseButtonEventArgs e)
              }
          }
  
@@ -23258,10 +23258,10 @@ index f0a5dd4f46ff0e42193b1e03ffe64757c09a66c8..b0e42b8950419b89cb7fef5e3a03ac9b
          {
              return new AchievementDetail
 diff --git a/tests/PlayniteAchievements.Tests/Models/PersistedSettingsDefaultsTests.cs b/tests/PlayniteAchievements.Tests/Models/PersistedSettingsDefaultsTests.cs
-index 67e8a5a768572348555e3e0f63fd6aecc317f8b6..0030d66e51504601b2bbeb8803e072bac952d1b6 100644
+index 40ca0e8c6f82bf99bcce7b57c5247abe1318b840..fb18deca1d72d6c072f20bd55a2b4075213c30a8 100644
 --- a/tests/PlayniteAchievements.Tests/Models/PersistedSettingsDefaultsTests.cs
 +++ b/tests/PlayniteAchievements.Tests/Models/PersistedSettingsDefaultsTests.cs
-@@ -635,6 +635,42 @@ public void CloneAndCopyFrom_PreserveFriendNameDisplayMode()
+@@ -644,6 +644,42 @@ public void CloneAndCopyFrom_PreserveFriendNameDisplayMode()
              Assert.AreEqual(FriendNameDisplayMode.Nickname, target.FriendNameDisplayMode);
          }
  
@@ -23327,7 +23327,7 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c1cb46785 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..204f2163fa53b84b7fcb05468e475f1801b8ed7f 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 @@ -8,6 +8,33 @@
@@ -23429,7 +23429,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Views\Helpers\AsyncImage.cs" Link="Source\Views\Helpers\AsyncImage.cs" />
      <Compile Include="..\..\source\Views\Helpers\RoundedClip.cs" Link="Source\Views\Helpers\RoundedClip.cs" />
      <Compile Include="..\..\source\Views\Helpers\AnimationFrameRate.cs" Link="Source\Views\Helpers\AnimationFrameRate.cs" />
-@@ -279,6 +316,7 @@
+@@ -280,6 +317,7 @@
      <Compile Include="..\..\source\Views\Helpers\DataGridSortingHelper.cs" Link="Source\Views\Helpers\DataGridSortingHelper.cs" />
      <Compile Include="..\..\source\Services\FriendSummarySortHelper.cs" Link="Source\Services\FriendSummarySortHelper.cs" />
      <Compile Include="..\..\source\Services\DisplayGridRowLimitHelper.cs" Link="Source\Services\DisplayGridRowLimitHelper.cs" />
@@ -23437,7 +23437,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -635,6 +673,7 @@
+@@ -638,6 +676,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -23445,7 +23445,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -644,6 +683,7 @@
+@@ -647,6 +686,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -23453,7 +23453,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -669,6 +709,7 @@
+@@ -672,6 +712,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -23461,7 +23461,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -753,6 +794,8 @@
+@@ -756,6 +797,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -23470,7 +23470,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -824,11 +867,13 @@
+@@ -827,11 +870,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -23484,7 +23484,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -843,6 +888,7 @@
+@@ -846,6 +891,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -23492,7 +23492,7 @@ index 5e08374a24dfadce90188beeefb3bbe0cf038b54..36bf794d54e91f3b58a9dfe5016cc19c
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -938,10 +984,16 @@
+@@ -941,10 +987,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />
@@ -23610,7 +23610,7 @@ index 0934b2ddf2fbca5bbd82170b7536e0aa838ba23b..ce59821fd5cc59024c0a91ab86602b6a
              int total,
              int unlocked,
 diff --git a/tests/PlayniteAchievements.Tests/Services/AuthProbeCandidateTests.cs b/tests/PlayniteAchievements.Tests/Services/AuthProbeCandidateTests.cs
-index 618354c6a6781c3ebc9800ce7abe5b007ca08ab4..205d10113d789fd5f9f4462a54e3230f64c0592c 100644
+index 14edfb56e95d51b86ac8446018b8831a967c790b..df457ba18000284e8d9dd54495d231c96b748573 100644
 --- a/tests/PlayniteAchievements.Tests/Services/AuthProbeCandidateTests.cs
 +++ b/tests/PlayniteAchievements.Tests/Services/AuthProbeCandidateTests.cs
 @@ -26,6 +26,32 @@ namespace PlayniteAchievements.Services.Tests
@@ -23646,7 +23646,7 @@ index 618354c6a6781c3ebc9800ce7abe5b007ca08ab4..205d10113d789fd5f9f4462a54e3230f
          [TestMethod]
          public async Task AuthContext_IncludesCurrentUserOfflineFallback_WhenLiveAuthFails()
          {
-@@ -555,7 +581,7 @@ public void EnsureDiskCacheOrClearMemory() { }
+@@ -576,7 +602,7 @@ public void EnsureDiskCacheOrClearMemory() { }
              public DateTime? GetMostRecentLastUpdatedUtc() => null;
              public List<string> GetCachedGameIds() => new List<string>();
              public GameAchievementData LoadGameData(string key) => null;

@@ -48,6 +48,9 @@ namespace PlayniteAchievements.Providers.Metadata.Exophase
         }
 
         public string TryParseId(string text) => ExophaseApiClient.TryParseGameSlug(text);
+
+        public string PageUrl(string id) => ExophaseApiClient.BuildUrlFromSlug(id);
+
         /// <summary>Not looked up: reading a page costs a browser load, so the slug stands for the game.</summary>
         public Task<GameSearchResult> DescribeAsync(string id, CancellationToken ct) =>
             Task.FromResult(new GameSearchResult(id, id));
