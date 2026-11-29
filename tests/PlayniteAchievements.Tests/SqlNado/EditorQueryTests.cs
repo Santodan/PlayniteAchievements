@@ -45,12 +45,17 @@ namespace PlayniteAchievements.SqlNado.Tests
             {
                 var multi = AchievementQuery.CurrentUser.ForGames(new[] { Multi });
 
-                CollectionAssert.AreEquivalent(new[] { "m1", "m2", "x1" }, Names(db, multi));
-                CollectionAssert.AreEqual(new[] { "x1" }, Names(db, multi.WithLatestProgressOnly()), "the Exophase account was updated last");
+                CollectionAssert.AreEqual(new[] { "x1" }, Names(db, multi), "the Exophase account was updated last");
+                CollectionAssert.AreEquivalent(new[] { "m1", "m2", "x1" }, Names(db, multi.WithLatestProgressOnly(false)));
                 CollectionAssert.AreEquivalent(
+                    Names(db, AchievementQuery.CurrentUser.ForGames(new[] { Alpha }).WithLatestProgressOnly(false)),
                     Names(db, AchievementQuery.CurrentUser.ForGames(new[] { Alpha })),
-                    Names(db, AchievementQuery.CurrentUser.ForGames(new[] { Alpha }).WithLatestProgressOnly()),
                     "a game on one account keeps every row, authored ones included");
+
+                // A query of some games ranks only theirs and picks the same account.
+                CollectionAssert.AreEquivalent(
+                    Names(db, AchievementQuery.CurrentUser).Where(name => name == "m1" || name == "m2" || name == "x1").ToList(),
+                    Names(db, multi));
             });
         }
 
@@ -112,7 +117,7 @@ namespace PlayniteAchievements.SqlNado.Tests
             Assert.AreNotEqual(
                 AchievementQuerySql.KeyOf(query.WhereCustomized(true)),
                 AchievementQuerySql.KeyOf(query.WhereCustomized(false)));
-            Assert.AreNotEqual(AchievementQuerySql.KeyOf(query), AchievementQuerySql.KeyOf(query.WithLatestProgressOnly()));
+            Assert.AreNotEqual(AchievementQuerySql.KeyOf(query), AchievementQuerySql.KeyOf(query.WithLatestProgressOnly(false)));
         }
 
         [TestMethod]
