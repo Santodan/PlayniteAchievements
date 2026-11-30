@@ -1,5 +1,27 @@
 # Fork maintenance bundle
 
+## Project Dream bundled list, icons and rarity - 2026-11-30
+
+Preserve the bundled `projectdream` entry in `NativePortDefinitions.json`: all 46 achievements
+(ids, English names and descriptions from the game's strings, v1.10.1, contributed in #93),
+each with an Exophase picture id (`icon`) and a `globalPercent` rarity snapshot taken from
+Exophase's `sonic-dream-team-apple` list on 2026-11-30 (matched by name, one to one; in-game
+wording kept where Exophase differs). `PortIconBase` maps `projectdream` to
+`https://m.exophase.com/apple/awards/m/` (confirmed with one icon fetch). The "no bundled list"
+error is gone; an install `achievements-schema.json` or a Local Overrides definitions file still
+replaces the list. `JsonSchema` reads `globalPercent`/`percent`/`rarity` (`JsonPercent`: number,
+`"12.5%"`, `"12,5"`, 0-100 only) into `NativeAchievement.Percent`, which
+`LocalSavesProvider.NativeSources` maps to `GlobalPercentUnlocked` and the rarity tier, so any
+native definitions file can carry rarity. `THIRD-PARTY.txt` names the game strings and Exophase
+as sources.
+
+Refreshed against the unchanged v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`).
+Release rebuild passed and all 94 native source tests passed. Clean three-way preflight and
+actual replay on a fresh v4.3.4 clone passed (274 overlays, three localization recipes); all
+2879 non-protected paths matched the working tree (newline normalized), and the bundle skills
+match `.agents/skills` and `~/.claude/skills`. Live check pending: a Project Dream refresh
+showing the icons and rarity badges.
+
 ## v4.3.4 integration - 2026-11-29
 
 Integrated upstream v4.3.4 (`3aa335410848f621e50088e4c92acd2befd2d0e6`) with the

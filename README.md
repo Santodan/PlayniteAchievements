@@ -120,6 +120,7 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - v4.3.4 merge
 - Fixed PS3 Recomp unlock files not being found outside gamedata/trophies and tick unlock dates being ignored #93
 - Added Project Dream (Sonic Dream Team) as a Local native source, reading `PCSaveData/achievements.txt` #93
+- Bundled the full Project Dream achievement list (46) with Exophase icons and rarity, so no `achievements-schema.json` is needed #93
 
 ## 2026-11-26 - v4.3.3.1
 

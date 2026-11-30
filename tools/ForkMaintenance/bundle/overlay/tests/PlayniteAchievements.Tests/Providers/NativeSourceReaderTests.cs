@@ -79,15 +79,40 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.IsTrue(r.Achievements[0].Unlocked);
         }
         [TestMethod] public void ProjectDreamTornLineFails() => Assert.ThrowsException<InvalidDataException>(() => State("projectdream", "achievements.txt", "Deflated_Ego\nHigh Fl", "Deflated_Ego"));
-        [TestMethod] public void ProjectDreamIsDetectedAndNeedsAFullDefinitionList()
+        [TestMethod] public void ProjectDreamUsesTheBundledListOfFortySix()
+        {
+            var game = Path.Combine(_root, "Dream");
+            Write("Dream/ProjectDream.exe", "");
+            Write("Dream/PCSaveData/achievements.txt", "arcadeFTUX.Day_Dreamer2\nDeflated_Ego\n");
+            Assert.AreEqual("projectdream", NativeSourceReader.Detect(game));
+            var r = NativeSourceReader.Read(game, new NativeSourceConfiguration { Source = "auto" }, null);
+            Assert.IsTrue(r.Success, r.Message);
+            Assert.AreEqual(46, r.Achievements.Count);
+            Assert.AreEqual(2, r.Achievements.Count(a => a.Unlocked));
+            Assert.AreEqual("Day Dreamer", r.Achievements.Single(a => a.Id == "Day_Dreamer2").Name);
+            Assert.AreEqual("Queued Up", r.Achievements.Single(a => a.Id == "Collect_All_Musical_Notes").Name);
+            Assert.IsTrue(r.Achievements.Single(a => a.Id == "Deflated_Ego").Unlocked);
+            Assert.IsTrue(r.Achievements.All(a => a.Icon != null && a.Icon.StartsWith("https://m.exophase.com/apple/awards/m/", StringComparison.Ordinal) && a.Icon.EndsWith(".png", StringComparison.Ordinal)));
+            Assert.AreEqual(46, r.Achievements.Select(a => a.Icon).Distinct().Count());
+            Assert.AreEqual("https://m.exophase.com/apple/awards/m/gj1758b1.png", r.Achievements.Single(a => a.Id == "Deflated_Ego").Icon);
+            Assert.AreEqual(35.98, r.Achievements.Single(a => a.Id == "Deflated_Ego").Percent);
+            Assert.IsTrue(r.Achievements.All(a => a.Percent.HasValue));
+        }
+        [TestMethod] public void DefinitionPercentAcceptsNumbersAndPercentText()
+        {
+            Assert.AreEqual(12.5, NativeSourceReader.JsonPercent(new JValue(12.5)));
+            Assert.AreEqual(40d, NativeSourceReader.JsonPercent(new JValue(40)));
+            Assert.AreEqual(12.5, NativeSourceReader.JsonPercent(new JValue("12.5%")));
+            Assert.AreEqual(12.5, NativeSourceReader.JsonPercent(new JValue("12,5")));
+            Assert.IsNull(NativeSourceReader.JsonPercent(new JValue("rare")));
+            Assert.IsNull(NativeSourceReader.JsonPercent(new JValue(150)));
+            Assert.IsNull(NativeSourceReader.JsonPercent(null));
+        }
+        [TestMethod] public void ProjectDreamInstallDefinitionsReplaceTheBundledList()
         {
             var game = Path.Combine(_root, "Dream");
             Write("Dream/ProjectDream.exe", "");
             Write("Dream/PCSaveData/achievements.txt", "Deflated_Ego\n");
-            Assert.AreEqual("projectdream", NativeSourceReader.Detect(game));
-            var missing = NativeSourceReader.Read(game, new NativeSourceConfiguration { Source = "auto" }, null);
-            Assert.IsFalse(missing.Success);
-            StringAssert.Contains(missing.Message, "achievements-schema.json");
             Write("Dream/achievements-schema.json", "{\"achievements\":[{\"name\":\"Deflated_Ego\",\"displayName\":\"Deflated Ego\"},{\"name\":\"High_Flyer\",\"displayName\":\"High Flyer\"}]}");
             var r = NativeSourceReader.Read(game, new NativeSourceConfiguration { Source = "auto" }, null);
             Assert.IsTrue(r.Success, r.Message);

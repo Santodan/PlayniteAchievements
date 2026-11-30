@@ -101,7 +101,8 @@
   progress goals, PS3 JSON state (Unix `timestamp` or microsecond `tick`) plus TRP
   schemas, PS3 saves found through `installer/launch.txt`, `gamedata/trophies`,
   `user/trophies` or a nested `trophies` folder (NPWR-matched), Project Dream id lines
-  (no read without a full definitions list), Kyty UCP extraction, PS4
+  (bundled list of 46 with Exophase Apple icons and a `globalPercent` rarity snapshot;
+  an install `achievements-schema.json` replaces it), Kyty UCP extraction, PS4
   snapshot/flag/log readers and shared-collection context filtering, and Xbox
   TOML/TSV/JSON state with optional cached dbox.tools definitions. Native sources
   use existing Local refresh/notifications; unknown fingerprints force refresh

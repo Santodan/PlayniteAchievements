@@ -88,7 +88,7 @@ namespace PlayniteAchievements.Providers.Local
             Option("issn", "inFAMOUS Second Son — issn_pc", "Save: <install>/user/trophies-CUSA00004.txt or trophies-CUSA00223.txt."),
             Option("issnfl", "inFAMOUS First Light — issn_pc", "Save: <install>/user/trophies-CUSA00575.txt, -CUSA00897.txt or -CUSA01064.txt. Select this source explicitly when both games share the launcher."),
             Option("deadnation", "Dead Nation — PS4 Recompiled", "Save: <install>/save/trophies.dat, or the save= folder of paths.ini (16-byte trophy flags)."),
-            Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: <install>/achievements-schema.json, or a JSON file selected in Local Overrides.")
+            Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: bundled list of 46; <install>/achievements-schema.json or a JSON file selected in Local Overrides replaces it.")
         };
         private static NativeSourceOption Option(string key, string name, string files) => new NativeSourceOption { Key = key, Name = name, Files = files };
         public static NativeSourceOption Find(string key) => Sources.FirstOrDefault(s => s.Key == key);

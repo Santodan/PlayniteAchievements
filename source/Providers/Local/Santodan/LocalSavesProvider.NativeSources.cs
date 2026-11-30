@@ -90,7 +90,8 @@ namespace PlayniteAchievements.Providers.Local
                     ApiName = "native:" + config.Source + ":" + a.Id, DisplayName = a.Name, Description = a.Description,
                     Unlocked = a.Unlocked, UnlockTimeUtc = a.Time, Hidden = a.Hidden,
                     UnlockedIconPath = a.Icon, LockedIconPath = a.Icon, HasSourceUnlockedIcon = !string.IsNullOrWhiteSpace(a.Icon),
-                    DisplayOrder = i, Points = a.Points, ProgressNum = a.Progress, ProgressDenom = a.Goal,
+                    DisplayOrder = i, Points = a.Points, ProgressNum = a.Progress, ProgressDenom = a.Goal, GlobalPercentUnlocked = a.Percent,
+                    Rarity = a.Percent.HasValue ? PercentRarityHelper.GetRarityTier(a.Percent.Value) : RarityTier.Common,
                     TrophyType = a.TrophyType, IsCapstone = a.TrophyType == "platinum"
                 }).ToList()
             };

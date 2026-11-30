@@ -15,6 +15,8 @@ namespace PlayniteAchievements.Providers.Local
         public bool Hidden, Unlocked;
         public DateTime? Time;
         public int? Progress, Goal, Points;
+        // Share of players who unlocked it (0-100), when the definition list carries one.
+        public double? Percent;
     }
 
     internal sealed class NativeSourceResult
@@ -289,10 +291,6 @@ namespace PlayniteAchievements.Providers.Local
                 }
             }
             var data = PortDefinitions.Value[r.Source];
-            // Listing only the unlocked ids would show the game as complete; ask for the full list instead.
-            if (data == null && r.Source == "projectdream")
-                throw new InvalidDataException("Project Dream has no bundled achievement list. Place achievements-schema.json in the install folder, or select a JSON definitions file in Local Overrides " +
-                    "({\"achievements\":[{\"name\":\"Deflated_Ego\",\"displayName\":\"...\",\"description\":\"...\",\"icon\":\"...\"}]}).");
             if (data == null) return new List<NativeAchievement>();
             r.Schema = "Bundled port definitions (" + r.Source + ")";
             var rows = JsonSchema(data, r.Root);
@@ -316,6 +314,8 @@ namespace PlayniteAchievements.Providers.Local
                 case "rr64": return "https://raw.githubusercontent.com/linkssy2/RoadRash64Recompiled/37e33d4f832857a60a34f1369b83b32afe00d25d/native/assets/achievements/";
                 case "fh2azimuth": return "https://m.exophase.com/xbox/awards/m/";
                 case "sanctuary": case "issn": case "issnfl": case "deadnation": return "https://m.exophase.com/psn/awards/m/";
+                // Not from AWN: Exophase's Apple Game Center list for Sonic Dream Team (#93).
+                case "projectdream": return "https://m.exophase.com/apple/awards/m/";
                 default: return null;
             }
         }
@@ -451,8 +451,20 @@ namespace PlayniteAchievements.Providers.Local
                     Name = (string)(t["displayName"] ?? t["title"] ?? t["Name"] ?? t["Title"]) ?? (string)t["name"],
                     Description = (string)(t["description"] ?? t["Description"]) ?? "", Icon = icon,
                     Goal = (int?)(t["goal"] ?? t["max_progress"]), Points = (int?)(t["gamerscore"] ?? t["Gamerscore"]),
+                    Percent = JsonPercent(t["globalPercent"] ?? t["percent"] ?? t["rarity"]),
                     Hidden = t["hidden"]?.ToString() == "true" || t["hidden"]?.ToString() == "1" };
             }).Where(a => !string.IsNullOrWhiteSpace(a.Id) && !string.IsNullOrWhiteSpace(a.Name)).GroupBy(a => a.Id).Select(g => g.First()).ToList();
+        }
+
+        // A number, or text such as "12.5", "12.5%" or "12,5"; anything outside 0-100 is ignored.
+        internal static double? JsonPercent(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null) return null;
+            double value;
+            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer) value = (double)token;
+            else if (token.Type != JTokenType.String ||
+                !double.TryParse(((string)token).Trim().TrimEnd('%').Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return null;
+            return value >= 0 && value <= 100 && !double.IsNaN(value) ? value : (double?)null;
         }
 
         private static List<NativeAchievement> TsvSchema(string text)

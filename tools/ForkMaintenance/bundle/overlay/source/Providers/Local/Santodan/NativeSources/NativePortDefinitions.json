@@ -5651,5 +5651,332 @@
                 "icon": "4e8b41"
             }
         ]
+    },
+    "projectdream":  {
+        "source": "Sonic Dream Team PC (Project Dream) English strings, v1.10.1; contributed in #93. Icons and globalPercent: Exophase sonic-dream-team-apple, 2026-11-30",
+        "achievements": [
+            {
+                "name": "Day_Dreamer2",
+                "displayName": "Day Dreamer",
+                "description": "Complete the tutorial.",
+                "icon": "b8g34bd8",
+                "globalPercent": 100.0
+            },
+            {
+                "name": "Deflated_Ego",
+                "displayName": "Deflated Ego",
+                "description": "Defeat Dr Crabulous.",
+                "icon": "gj1758b1",
+                "globalPercent": 35.98
+            },
+            {
+                "name": "Production_Halted",
+                "displayName": "Production Halted",
+                "description": "Defeat the Factory Foremen.",
+                "icon": "dg08bd71",
+                "globalPercent": 24.87
+            },
+            {
+                "name": "On_the_Hunt",
+                "displayName": "On the Hunt",
+                "description": "Defeat the Guardian Hunter.",
+                "icon": "j061e87e",
+                "globalPercent": 20.11
+            },
+            {
+                "name": "Good_Night",
+                "displayName": "Good Night",
+                "description": "Defeat Eggman and save Ariem.",
+                "icon": "1371jeb1",
+                "globalPercent": 19.05
+            },
+            {
+                "name": "Beach_Combing",
+                "displayName": "Beach Combing",
+                "description": "Collect all Red Star Rings in Scrambled Shores.",
+                "icon": "35746d1j",
+                "globalPercent": 15.34
+            },
+            {
+                "name": "Producing_the_Goods",
+                "displayName": "Producing the Goods",
+                "description": "Collect all Red Star Rings in Dream Factory.",
+                "icon": "770d56b6",
+                "globalPercent": 10.05
+            },
+            {
+                "name": "Misplaced_in_the_Maze",
+                "displayName": "Misplaced in the Maze",
+                "description": "Collect all Red Star Rings in Nightmare Maze.",
+                "icon": "557bg104",
+                "globalPercent": 8.47
+            },
+            {
+                "name": "City_Search",
+                "displayName": "City Search",
+                "description": "Collect all Red Star Rings in Ego City.",
+                "icon": "0031j648",
+                "globalPercent": 7.94
+            },
+            {
+                "name": "Clear_Zone_1_Act_1",
+                "displayName": "Clear Scrambled Shores Act 1",
+                "description": "Get all Dream Orbs in Scrambled Shores Act 1.",
+                "icon": "8j540bd3",
+                "globalPercent": 12.7
+            },
+            {
+                "name": "Clear_Zone_1_Act_2",
+                "displayName": "Clear Scrambled Shores Act 2",
+                "description": "Get all Dream Orbs in Scrambled Shores Act 2.",
+                "icon": "ee38gj05",
+                "globalPercent": 13.76
+            },
+            {
+                "name": "Clear_Zone_1_Act_3",
+                "displayName": "Clear Scrambled Shores Act 3",
+                "description": "Get all Dream Orbs in Scrambled Shores Act 3.",
+                "icon": "40e6bj77",
+                "globalPercent": 11.64
+            },
+            {
+                "name": "Clear_Zone_1_Boss",
+                "displayName": "Clear Scrambled Shores Boss",
+                "description": "Get all Dream Orbs in Scrambled Shores Boss.",
+                "icon": "6d7g3600",
+                "globalPercent": 22.22
+            },
+            {
+                "name": "Clear_Zone_2_Act_1",
+                "displayName": "Clear Dream Factory Act 1",
+                "description": "Get all Dream Orbs in Dream Factory Act 1.",
+                "icon": "b8g34078",
+                "globalPercent": 10.58
+            },
+            {
+                "name": "Clear_Zone_2_Act_2",
+                "displayName": "Clear Dream Factory Act 2",
+                "description": "Get all Dream Orbs in Dream Factory Act 2.",
+                "icon": "gj175e01",
+                "globalPercent": 10.05
+            },
+            {
+                "name": "Clear_Zone_2_Act_3",
+                "displayName": "Clear Dream Factory Act 3",
+                "description": "Get all Dream Orbs in Dream Factory Act 3.",
+                "icon": "dg08b5j1",
+                "globalPercent": 7.94
+            },
+            {
+                "name": "Clear_Zone_2_Boss",
+                "displayName": "Clear Dream Factory Boss",
+                "description": "Get all Dream Orbs in Dream Factory Boss.",
+                "icon": "j061ejbe",
+                "globalPercent": 15.87
+            },
+            {
+                "name": "Clear_Zone_3_Act_1",
+                "displayName": "Clear Nightmare Maze Act 1",
+                "description": "Get all Dream Orbs in Nightmare Maze Act 1.",
+                "icon": "1371jd51",
+                "globalPercent": 6.35
+            },
+            {
+                "name": "Clear_Zone_3_Act_2",
+                "displayName": "Clear Nightmare Maze Act 2",
+                "description": "Get all Dream Orbs in Nightmare Maze Act 2.",
+                "icon": "35746e3j",
+                "globalPercent": 6.35
+            },
+            {
+                "name": "Clear_Zone_3_Act_3",
+                "displayName": "Clear Nightmare Maze Act 3",
+                "description": "Get all Dream Orbs in Nightmare Maze Act 3.",
+                "icon": "770d5ej6",
+                "globalPercent": 5.82
+            },
+            {
+                "name": "Clear_Zone_3_Boss",
+                "displayName": "Clear Nightmare Maze Boss",
+                "description": "Get all Dream Orbs in Nightmare Maze Boss.",
+                "icon": "557bg4e4",
+                "globalPercent": 12.17
+            },
+            {
+                "name": "Clear_Zone_4_Act_1",
+                "displayName": "Clear Ego City Act 1",
+                "description": "Get all Dream Orbs in Ego City Act 1.",
+                "icon": "0031jg78",
+                "globalPercent": 4.76
+            },
+            {
+                "name": "Clear_Zone_4_Act_2",
+                "displayName": "Clear Ego City Act 2",
+                "description": "Get all Dream Orbs in Ego City Act 2.",
+                "icon": "8j540g13",
+                "globalPercent": 5.29
+            },
+            {
+                "name": "Clear_Zone_4_Act_3",
+                "displayName": "Clear Ego City Act 3",
+                "description": "Get all Dream Orbs in Ego City Act 3.",
+                "icon": "ee38g4d5",
+                "globalPercent": 4.76
+            },
+            {
+                "name": "Clear_Zone_4_Boss",
+                "displayName": "Clear Ego City Boss",
+                "description": "Get all Dream Orbs in Ego City Boss.",
+                "icon": "40e6b357",
+                "globalPercent": 11.64
+            },
+            {
+                "name": "Wakey_Wakey",
+                "displayName": "Wakey Wakey",
+                "description": "Collect all Dream Orbs.",
+                "icon": "35746e5j",
+                "globalPercent": 3.17
+            },
+            {
+                "name": "Anger_Management",
+                "displayName": "Anger Management",
+                "description": "Destroy 500 enemies.",
+                "icon": "770d5e76",
+                "globalPercent": 13.23
+            },
+            {
+                "name": "Ring_Hoarder",
+                "displayName": "Ring Hoarder",
+                "description": "Collect 10,000 rings.",
+                "icon": "557bg454",
+                "globalPercent": 21.16
+            },
+            {
+                "name": "Need_for_Speed",
+                "displayName": "Need for Speed",
+                "description": "Boost for a total of 60 minutes.",
+                "icon": "0031jg08",
+                "globalPercent": 5.29
+            },
+            {
+                "name": "High_Flyer",
+                "displayName": "High Flyer",
+                "description": "Spend a total of 30 minutes in the air.",
+                "icon": "8j540gj3",
+                "globalPercent": 25.4
+            },
+            {
+                "name": "A_New_Challenger",
+                "displayName": "A New Challenger",
+                "description": "Complete a Tails' Challenge.",
+                "icon": "ee38g4e5",
+                "globalPercent": 16.93
+            },
+            {
+                "name": "Tails_Bronze_Award",
+                "displayName": "Tails' Bronze Award",
+                "description": "Gain 100,000 total XP.",
+                "icon": "40e6b307",
+                "globalPercent": 11.11
+            },
+            {
+                "name": "Tails_Silver_Award",
+                "displayName": "Tails' Silver Award",
+                "description": "Gain 250,000 total XP.",
+                "icon": "6d7g3670",
+                "globalPercent": 5.82
+            },
+            {
+                "name": "Tails_Gold_Award",
+                "displayName": "Tails' Gold Award",
+                "description": "Gain 750,000 total XP.",
+                "icon": "b8g340g8",
+                "globalPercent": 4.23
+            },
+            {
+                "name": "Tails_Platinum_Award",
+                "displayName": "Tails' Platinum Award",
+                "description": "Gain 1,500,000 total XP.",
+                "icon": "gj175e11",
+                "globalPercent": 3.7
+            },
+            {
+                "name": "Tails_Ultimate_Award",
+                "displayName": "Tails' Ultimate Award",
+                "description": "Gain 1,800,000 total XP.",
+                "icon": "dg08b501",
+                "globalPercent": 2.65
+            },
+            {
+                "name": "Clear_Bonus_Zone_1_Act_1",
+                "displayName": "Clear Sweet Dreams Act 1",
+                "description": "Collect all Dream Moons in Sweet Dreams Act 1.",
+                "icon": "6d7g36d0",
+                "globalPercent": 4.76
+            },
+            {
+                "name": "Clear_Bonus_Zone_1_Act_2",
+                "displayName": "Clear Sweet Dreams Act 2",
+                "description": "Collect all Dream Moons in Sweet Dreams Act 2.",
+                "icon": "b8g34088",
+                "globalPercent": 4.76
+            },
+            {
+                "name": "Clear_Bonus_Zone_1_Act_3",
+                "displayName": "Clear Sweet Dreams Act 3",
+                "description": "Collect all Dream Moons in Sweet Dreams Act 3.",
+                "icon": "j061ej6e",
+                "globalPercent": 4.23
+            },
+            {
+                "name": "Clear_Bonus_Zone_1_Act_4",
+                "displayName": "Clear Sweet Dreams Act 4",
+                "description": "Collect All Dream Moons in Sweet Dreams Act 4.",
+                "icon": "1371jd71",
+                "globalPercent": 4.23
+            },
+            {
+                "name": "S_Rank_Zone_1",
+                "displayName": "S-Rank Scrambled Shores",
+                "description": "S-Rank all Acts in Scrambled Shores.",
+                "icon": "gj175ej1",
+                "globalPercent": 3.17
+            },
+            {
+                "name": "S_Rank_Zone_2",
+                "displayName": "S-Rank Dream Factory",
+                "description": "S-Rank all Acts in Dream Factory.",
+                "icon": "dg08b5g1",
+                "globalPercent": 2.12
+            },
+            {
+                "name": "S_Rank_Zone_3",
+                "displayName": "S-Rank Nightmare Maze",
+                "description": "S-Rank all Acts in Nightmare Maze.",
+                "icon": "j061ej0e",
+                "globalPercent": 2.65
+            },
+            {
+                "name": "S_Rank_Zone_4",
+                "displayName": "S-Rank Ego City",
+                "description": "S-Rank all Acts in Ego City.",
+                "icon": "1371jd31",
+                "globalPercent": 2.65
+            },
+            {
+                "name": "Collect_All_Musical_Notes",
+                "displayName": "Queued Up",
+                "description": "Collect all musical notes.",
+                "icon": "770d5e06",
+                "globalPercent": 2.12
+            },
+            {
+                "name": "S_Rank_Bonus_Zone_1",
+                "displayName": "S-Rank Sweet Dreams",
+                "description": "S-Rank all Acts in Sweet Dreams.",
+                "icon": "35746e7j",
+                "globalPercent": 1.59
+            }
+        ]
     }
 }

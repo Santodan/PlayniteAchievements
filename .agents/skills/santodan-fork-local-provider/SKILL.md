@@ -47,9 +47,9 @@ read the whole file.
   `installer/launch.txt` and an existing NPWR json (after the PS4 check, never with `sce_sys`) (#93).
 - Project Dream (`projectdream`, Sonic Dream Team): detected from `ProjectDream.exe`; save
   `<install>/PCSaveData/achievements.txt`, one unlocked id per line, no dates; ids match exactly or by
-  the part after the last dot. No bundled list: definitions come from `<install>/achievements-schema.json`
-  or a per-game JSON definition file, otherwise `LoadSchema` throws on purpose (unlocked-only rows
-  would show the game as complete) (#93).
+  the part after the last dot. Definitions: bundled `projectdream` entry in `NativePortDefinitions.json`
+  (46, from the game's English strings; Exophase Apple icons via `PortIconBase` and a `globalPercent` rarity snapshot, read by `JsonSchema` into `NativeAchievement.Percent`); `<install>/achievements-schema.json` or a per-game JSON
+  definition file replaces it (#93).
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 
