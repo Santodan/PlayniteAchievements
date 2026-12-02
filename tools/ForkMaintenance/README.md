@@ -1,5 +1,29 @@
 # Fork maintenance bundle
 
+## Local offline refresh - 2026-12-02
+
+Preserve **Local Saves > Refresh from local files (offline)** (#93). The menu entry is in the fork's
+Local Saves section of `PlayniteAchievementsPlugin.Menus.cs` (hidden while a refresh runs); its
+action `RefreshLocalGameOffline` in `PlayniteAchievementsPlugin.LocalMenus.cs` starts a Local-only
+explicit refresh with `PreferCachedDefinitions` (the metadata overlay keeps stored values and asks no
+source) inside `LocalOfflineRefreshScope`, an `AsyncLocal` flag that makes
+`CanUseLocalSchemaNetworkAsync` return false for that refresh only. The scope reaches the refresh
+because the menu action runs on the UI thread and `PluginWindowService` starts the refresh with
+`Task.Run` inside it; recheck that if upstream changes how the progress window starts a refresh.
+The label is `LOCPlayAch_Menu_LocalOfflineRefresh` (en_US only).
+
+Tooling note: replay writes a new localization key in sorted key order, so a key inserted elsewhere
+in the working dictionary leaves a one-file order difference after replay (same keys and values).
+The working `en_US.xaml` was taken from the replay output to match.
+
+Refreshed against the unchanged v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`).
+Release build passed; 6428 of 6431 tests passed, one skipped, and the same two upstream failures
+(`DayCounts_...`, `BundledToastTemplate_...`); a new test covers the scope flowing only into work
+started inside it. Clean three-way preflight and actual replay on a fresh v4.3.4 clone passed
+(277 overlays, three localization recipes); all 2882 non-protected paths matched the working tree
+(newline normalized), and the bundle skills match `.agents/skills` and `~/.claude/skills`. Live
+checks pending: the menu entry offline (network disconnected) in desktop and fullscreen modes.
+
 ## Native console icons and rarity from Exophase - 2026-12-02
 
 Preserve the fork-only route that gives console native sources Exophase icons and rarity (#93)

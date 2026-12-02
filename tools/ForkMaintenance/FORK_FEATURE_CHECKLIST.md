@@ -549,6 +549,11 @@ Primary fork areas:
   prior online cache. The network check has a two-second request cancellation and
   30-second result reuse. Refresh online once to prepare definitions/icons; live
   disconnected game-session notification checks remain necessary.
+- Local Saves > Refresh from local files (offline) (`RefreshLocalGameOffline`) runs a
+  Local-only refresh with `PreferCachedDefinitions` (no metadata source asked, stored
+  icons/rarity kept) inside `LocalOfflineRefreshScope`, an AsyncLocal that makes
+  `CanUseLocalSchemaNetworkAsync` return false for that refresh only. Hidden while a
+  refresh runs. Every Local network path must go through that check.
 
 - Excluded folders accepts all nine path variables and environment variables, with
   cursor-insertion buttons matching Custom folders. Discovery and schema scanning

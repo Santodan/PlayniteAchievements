@@ -1299,6 +1299,11 @@
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalLumaPlayAppId_InvalidId\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003ePlease enter a valid positive LumaPlay Uplay App ID.\u003c/sys:String\u003e"
                         },
                         {
+                            "key":  "LOCPlayAch_Menu_LocalOfflineRefresh",
+                            "baseXml":  null,
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalOfflineRefresh\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eRefresh from local files (offline)\u003c/sys:String\u003e"
+                        },
+                        {
                             "key":  "LOCPlayAch_Menu_LocalProvider_Automatic",
                             "baseXml":  null,
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalProvider_Automatic\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eAutomatic\u003c/sys:String\u003e"

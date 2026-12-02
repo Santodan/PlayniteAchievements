@@ -350,6 +350,16 @@ namespace PlayniteAchievements
                 }
             };
 
+            if (!refreshInProgress)
+            {
+                yield return new GameMenuItem
+                {
+                    Description = ResourceProvider.GetString("LOCPlayAch_Menu_LocalOfflineRefresh"),
+                    MenuSection = PluginLocalGameMenuSection,
+                    Action = _ => RefreshLocalGameOffline(game)
+                };
+            }
+
             yield return new GameMenuItem
             {
                 Description = ResourceProvider.GetString("LOCPlayAch_Menu_LocalExpectedJson_Download"),

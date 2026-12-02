@@ -120,6 +120,19 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.AreEqual("PlayStation", game.Icons);
             Assert.AreEqual(string.Empty, settings.ResolveMetadataChoices("Steam").Icons);
         }
+        [TestMethod] public void OfflineRefreshScopeFlowsIntoWorkStartedInsideIt()
+        {
+            System.Threading.Tasks.Task<bool> inside, outside;
+            Assert.IsFalse(LocalOfflineRefreshScope.IsActive);
+            using (LocalOfflineRefreshScope.Enter())
+            {
+                inside = System.Threading.Tasks.Task.Run(async () => { await System.Threading.Tasks.Task.Delay(50); return LocalOfflineRefreshScope.IsActive; });
+            }
+            Assert.IsFalse(LocalOfflineRefreshScope.IsActive);
+            outside = System.Threading.Tasks.Task.Run(() => LocalOfflineRefreshScope.IsActive);
+            Assert.IsTrue(inside.Result, "work started inside the scope stays offline after it closes");
+            Assert.IsFalse(outside.Result, "work started elsewhere is unaffected");
+        }
         [TestMethod] public void DefinitionPercentAcceptsNumbersAndPercentText()
         {
             Assert.AreEqual(12.5, NativeSourceReader.JsonPercent(new JValue(12.5)));

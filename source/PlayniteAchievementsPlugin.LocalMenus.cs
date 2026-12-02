@@ -307,6 +307,32 @@ namespace PlayniteAchievements
                 : label;
         }
 
+        // Compares the Local save with what is already cached: no metadata source is asked and the
+        // Local provider makes no network request. The scope flows into the refresh started here.
+        private void RefreshLocalGameOffline(Game game)
+        {
+            if (game == null) return;
+            using (LocalOfflineRefreshScope.Enter())
+            {
+                _ = StartMenuRefreshAsync(
+                    new RefreshRequest
+                    {
+                        GameIds = new[] { game.Id },
+                        SurfaceUserNotices = true,
+                        Options = new RefreshOptions
+                        {
+                            Subjects = RefreshSubjects.CurrentUser,
+                            Scope = RefreshGameScope.Explicit,
+                            ProviderKeys = new[] { "Local" },
+                            PlayniteGameIds = new[] { game.Id },
+                            PreferCachedDefinitions = true,
+                            RespectUserExclusions = false
+                        }
+                    },
+                    game.Id);
+            }
+        }
+
         private void RefreshGameAfterLocalOverride(Game game)
         {
             _achievementOverridesService?.ClearGameData(game.Id, game.Name);

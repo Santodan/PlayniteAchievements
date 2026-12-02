@@ -26,6 +26,7 @@ namespace PlayniteAchievements.Providers.Local
 
         private async Task<bool> CanUseLocalSchemaNetworkAsync()
         {
+            if (LocalOfflineRefreshScope.IsActive) return false;
             if (ProviderRegistry.Settings<LocalSettings>()?.SkipUnavailableSchemaNetwork == false) return true;
             if (!NetworkInterface.GetIsNetworkAvailable()) return false;
             await _schemaConnectivityLock.WaitAsync().ConfigureAwait(false);

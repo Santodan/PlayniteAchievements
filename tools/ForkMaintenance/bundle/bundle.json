@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-02T08:05:48.6834431Z",
+    "generatedUtc":  "2026-12-02T11:35:15.5757293Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,13 +11,13 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "FFAABC18EA38F1FD555E38ADB8CDB50CAF3821AFAEE5B10B47377F8FE03D3BA4"
+                  "sha256":  "B009E0B84F7F8F847EE256A4A8A7FB940F18A37DD677DE0A4EB8253E26485066"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
-                                "sha256":  "81820A3A1F7928F94D26F509EFDFEF40D8D6B2CB9E7E2E496139ADC25DDD4CBF",
+                                "sha256":  "151DD3A9FF78FB9363E57EC0B22250F8C1C5E5EA1D5344F60750FAC4610F1F16",
                                 "fileCount":  3,
-                                "entryCount":  452
+                                "entryCount":  453
                             },
     "overlayFiles":  [
                          {
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "48C9859823EFD461DA51319FD28C35161FF92ADA649444E9E7170B99606BAC1E"
+                             "sha256":  "306620E8348EBE5D5CA5356618FCA40D42C19023C9DE50E8EB267E7B33F91F7A"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -118,7 +118,7 @@
                          },
                          {
                              "path":  "LOCAL_PROVIDER_TROUBLESHOOTING.md",
-                             "sha256":  "29F765AEA62F703167A58DC266050227315C340459316015080B3B1B67580CEE"
+                             "sha256":  "67687434FAFC8E07728F3B4DFAFEDB98B889247E67AD4D6A39C8A36EF9CF875D"
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
@@ -150,7 +150,7 @@
                          },
                          {
                              "path":  "source/PlayniteAchievementsPlugin.LocalMenus.cs",
-                             "sha256":  "93637E68DF80E27DD7E188F90A60393ED0198BF42C98A0B269A2693CED7A41F0"
+                             "sha256":  "8D5B22C6861CD73B99E2B36FB79295FCB300897FDD5BCE82D7AB158DDF256E27"
                          },
                          {
                              "path":  "source/PlayniteAchievementsPlugin.SantodanPerformance.cs",
@@ -217,6 +217,10 @@
                              "sha256":  "FCCDDA44E1AFFA6CC87D992FACEEB64759371B5380CA326CF4EB3EC818C3FEF1"
                          },
                          {
+                             "path":  "source/Providers/Local/Santodan/LocalOfflineRefreshScope.cs",
+                             "sha256":  "1E085E1F8840787C0E24FCFB7708FCF74C3ED373E8604B92178EE75EF921DEC5"
+                         },
+                         {
                              "path":  "source/Providers/Local/Santodan/LocalOfflineSchemaCache.cs",
                              "sha256":  "BCB19D7FBCAE1F82B086BAC2B74C0FAF31DC09BC3BF99EE0BC7BD36E384AD799"
                          },
@@ -242,7 +246,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanOfflineCache.cs",
-                             "sha256":  "B7A7493F9EA701DEF2FBCDCBE08C7A1579A2E111AF99DFF5FE0979A594D12107"
+                             "sha256":  "87070235521D4C1D1B051E43F7A5E8F15AF94856CC7BFF16EEBF02ED0985671F"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanPolling.cs",
@@ -782,7 +786,7 @@
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/NativeSourceReaderTests.cs",
-                             "sha256":  "759546150F78CF603696A0BB213C3FC03E776B658F1E5CDF54BA6DF76D114D07"
+                             "sha256":  "E2AD113A8A1D1931701DBC4E232D216687A9D603EDC31E3C5C18DBCC819A5AFC"
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Services/CefDebugTraceTests.cs",

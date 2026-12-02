@@ -56,6 +56,10 @@ read the whole file.
   ctor in `LocalSavesProvider.NativeMetadata.cs` adds "Local" to `MetadataChoices.ExophaseRarityProviders`
   and `ExophaseIconProviders` (after the settings migration, which seeds per platform from that set).
   Non-native Local games carry no slug, so Exophase records no match for them.
+- Offline refresh (#93): **Local Saves > Refresh from local files (offline)** (`RefreshLocalGameOffline` in
+  `PlayniteAchievementsPlugin.LocalMenus.cs`) starts a Local-only refresh with `PreferCachedDefinitions`
+  (metadata keeps stored values) inside `LocalOfflineRefreshScope` (AsyncLocal), which makes
+  `CanUseLocalSchemaNetworkAsync` return false. Any new network path in Local must go through that check.
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 

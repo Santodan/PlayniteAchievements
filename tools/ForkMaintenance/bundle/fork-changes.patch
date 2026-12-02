@@ -1283,7 +1283,7 @@ index 4819c04e13681c0ae5182c267111cf03f5699a06..d40268a0a0a3a33719ebb281918c3068
 +  <Import Project="$(WinFxTargetsPath)" Condition="'$(MSBuildRuntimeType)' == 'Core' and '$(WinFxTargetsPath)' != ''" />
  </Project>
 diff --git a/source/PlayniteAchievementsPlugin.Menus.cs b/source/PlayniteAchievementsPlugin.Menus.cs
-index 2cf5402fedeb1db9ef0b0001e2dbc657881937ee..c3333a8604a5f7b52eb64b66d30bf5384ebd878b 100644
+index 2cf5402fedeb1db9ef0b0001e2dbc657881937ee..f7ccea196febcfa11973dbe6199e61d300f4cd87 100644
 --- a/source/PlayniteAchievementsPlugin.Menus.cs
 +++ b/source/PlayniteAchievementsPlugin.Menus.cs
 @@ -1,11 +1,13 @@
@@ -1308,10 +1308,20 @@ index 2cf5402fedeb1db9ef0b0001e2dbc657881937ee..c3333a8604a5f7b52eb64b66d30bf538
          private static string PluginMainMenuSection => "@" + ResourceProvider.GetString("LOCPlayAch_Title_PluginName");
          // Nested "Refresh" submenu under the plugin's main-menu section, holding every refresh mode.
          private static string PluginMainRefreshSection =>
-@@ -347,6 +350,116 @@ public override IEnumerable<GameMenuItem> GetGameMenuItems(GetGameMenuItemsArgs
+@@ -347,6 +350,126 @@ public override IEnumerable<GameMenuItem> GetGameMenuItems(GetGameMenuItemsArgs
                  }
              };
  
++            if (!refreshInProgress)
++            {
++                yield return new GameMenuItem
++                {
++                    Description = ResourceProvider.GetString("LOCPlayAch_Menu_LocalOfflineRefresh"),
++                    MenuSection = PluginLocalGameMenuSection,
++                    Action = _ => RefreshLocalGameOffline(game)
++                };
++            }
++
 +            yield return new GameMenuItem
 +            {
 +                Description = ResourceProvider.GetString("LOCPlayAch_Menu_LocalExpectedJson_Download"),
@@ -23327,10 +23337,10 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b5e00d663 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..513680f459d028eddaa31f8b8e14bd610234159c 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-@@ -8,6 +8,34 @@
+@@ -8,6 +8,35 @@
    </PropertyGroup>
  
    <ItemGroup>
@@ -23338,6 +23348,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceConfiguration.cs" Link="Source\Providers\Local\NativeSourceConfiguration.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceReader.cs" Link="Source\Providers\Local\NativeSourceReader.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceMetadata.cs" Link="Source\Providers\Local\NativeSourceMetadata.cs" />
++    <Compile Include="..\..\source\Providers\Local\Santodan\LocalOfflineRefreshScope.cs" Link="Source\Providers\Local\LocalOfflineRefreshScope.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeQuiverDiscovery.cs" Link="Source\Providers\Local\NativeQuiverDiscovery.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceIdentity.cs" Link="Source\Providers\Local\NativeSourceIdentity.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceIconSettings.cs" Link="Source\Providers\Local\NativeSourceIconSettings.cs" />
@@ -23365,7 +23376,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
      <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
      <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
-@@ -85,11 +113,13 @@
+@@ -85,11 +114,13 @@
      <Compile Include="..\..\source\Providers\GOG\Local\GogGalaxyDbReader.cs" Link="Source\Providers\GOG\Local\GogGalaxyDbReader.cs" />
  
      <Compile Include="..\..\source\Services\Settings\DebouncedSettingsPersist.cs" Link="Source\Services\Settings\DebouncedSettingsPersist.cs" />
@@ -23379,7 +23390,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\InGameMonitoring\InGameUnlockEmissionOrder.cs" Link="Source\Services\InGameMonitoring\InGameUnlockEmissionOrder.cs" />
      <Compile Include="..\..\source\Services\InGameMonitoring\CompletionNotificationPolicy.cs" Link="Source\Services\InGameMonitoring\CompletionNotificationPolicy.cs" />
      <Compile Include="..\..\source\Providers\Steam\SteamTimeParser.cs" Link="Source\Providers\Steam\SteamTimeParser.cs" />
-@@ -104,7 +134,9 @@
+@@ -104,7 +135,9 @@
      <Compile Include="..\..\source\Providers\Steam\Local\SteamBinaryKeyValuesReader.cs" Link="Source\Providers\Steam\Local\SteamBinaryKeyValuesReader.cs" />
      <Compile Include="..\..\source\Providers\Steam\Local\SteamLocalStatsReader.cs" Link="Source\Providers\Steam\Local\SteamLocalStatsReader.cs" />
      <Compile Include="..\..\source\Providers\Metadata\SteamHunters\SteamHuntersApiClient.cs" Link="Source\Providers\Metadata\SteamHunters\SteamHuntersApiClient.cs" />
@@ -23389,7 +23400,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Providers\Steam\SteamFriendListItem.cs" Link="Source\Providers\Steam\SteamFriendListItem.cs" />
      <Compile Include="..\..\source\Providers\Steam\SteamFriendListBuilder.cs" Link="Source\Providers\Steam\SteamFriendListBuilder.cs" />
      <Compile Include="..\..\source\Providers\IInGameProgressSource.cs" Link="Source\Providers\IInGameProgressSource.cs" />
-@@ -112,6 +144,7 @@
+@@ -112,6 +145,7 @@
      <Compile Include="..\..\source\Models\CustomRefreshOptions.cs" Link="Source\Models\CustomRefreshOptions.cs" />
      <Compile Include="..\..\source\Models\RefreshRequest.cs" Link="Source\Models\RefreshRequest.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshEntryPoint.cs" Link="Source\Services\Refresh\RefreshEntryPoint.cs" />
@@ -23397,7 +23408,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\LegacyManualLinkImporter.cs" Link="Source\Services\LegacyManualLinkImporter.cs" />
      <Compile Include="..\..\source\Services\GameCustomData\GameCustomDataStore.cs" Link="Source\Services\GameCustomData\GameCustomDataStore.cs" />
      <Compile Include="..\..\source\Services\GameCustomData\GameCustomDataStore.CustomAchievementsPackage.cs" Link="Source\Services\GameCustomData\GameCustomDataStore.CustomAchievementsPackage.cs" />
-@@ -124,6 +157,7 @@
+@@ -124,6 +158,7 @@
      <Compile Include="..\..\source\Services\GameCustomData\PortablePersonalState.cs" Link="Source\Services\GameCustomData\PortablePersonalState.cs" />
      <Compile Include="..\..\source\Services\CustomAchievementCsvFormat.cs" Link="Source\Services\CustomAchievementCsvFormat.cs" />
      <Compile Include="..\..\source\Common\ObservableStateCopier.cs" Link="Source\Common\ObservableStateCopier.cs" />
@@ -23405,7 +23416,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\GameCustomData\GameCustomDataLookup.cs" Link="Source\Services\GameCustomData\GameCustomDataLookup.cs" />
      <Compile Include="..\..\source\Services\CustomAchievementProjectionService.cs" Link="Source\Services\CustomAchievementProjectionService.cs" />
      <Compile Include="..\..\source\Services\Achievements\UserOwnedUnlockRules.cs" Link="Source\Services\Achievements\UserOwnedUnlockRules.cs" />
-@@ -162,6 +196,7 @@
+@@ -162,6 +197,7 @@
      <Compile Include="..\..\source\Services\Achievements\AutoCapstoneTemplate.cs" Link="Source\Services\Achievements\AutoCapstoneTemplate.cs" />
      <Compile Include="..\..\source\Services\Achievements\AutoCapstoneText.cs" Link="Source\Services\Achievements\AutoCapstoneText.cs" />
      <Compile Include="..\..\source\Services\Achievements\AutoCapstoneTagRule.cs" Link="Source\Services\Achievements\AutoCapstoneTagRule.cs" />
@@ -23413,7 +23424,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\Achievements\AutoCapstoneTextRewriter.cs" Link="Source\Services\Achievements\AutoCapstoneTextRewriter.cs" />
      <Compile Include="..\..\source\Services\Achievements\CapstoneResolver.cs" Link="Source\Services\Achievements\CapstoneResolver.cs" />
      <Compile Include="..\..\source\Services\Achievements\CapstoneCompletion.cs" Link="Source\Services\Achievements\CapstoneCompletion.cs" />
-@@ -170,6 +205,8 @@
+@@ -170,6 +206,8 @@
      <Compile Include="..\..\source\Services\Captures\CaptureFileNameParser.cs" Link="Source\Services\Captures\CaptureFileNameParser.cs" />
      <Compile Include="..\..\source\Services\Captures\CaptureAchievementIndex.cs" Link="Source\Services\Captures\CaptureAchievementIndex.cs" />
      <Compile Include="..\..\source\Services\Captures\CaptureLibraryService.cs" Link="Source\Services\Captures\CaptureLibraryService.cs" />
@@ -23422,7 +23433,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\Captures\AchievementCapturePathResolver.cs" Link="Source\Services\Captures\AchievementCapturePathResolver.cs" />
      <Compile Include="..\..\source\Services\Images\CategoryDefaultImageResolver.cs" Link="Source\Services\Images\CategoryDefaultImageResolver.cs" />
      <Compile Include="..\..\source\Services\Images\CategoryArtChainResolver.cs" Link="Source\Services\Images\CategoryArtChainResolver.cs" />
-@@ -206,6 +243,7 @@
+@@ -206,6 +244,7 @@
      <Compile Include="..\..\source\Services\Images\RayTrackBuilder.cs" Link="Source\Services\Images\RayTrackBuilder.cs" />
      <Compile Include="..\..\source\Services\Images\RayTrackService.cs" Link="Source\Services\Images\RayTrackService.cs" />
      <Compile Include="..\..\source\Views\Helpers\AnimatedImageHelper.cs" Link="Source\Views\Helpers\AnimatedImageHelper.cs" />
@@ -23430,7 +23441,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Views\Helpers\AsyncImage.cs" Link="Source\Views\Helpers\AsyncImage.cs" />
      <Compile Include="..\..\source\Views\Helpers\RoundedClip.cs" Link="Source\Views\Helpers\RoundedClip.cs" />
      <Compile Include="..\..\source\Views\Helpers\AnimationFrameRate.cs" Link="Source\Views\Helpers\AnimationFrameRate.cs" />
-@@ -280,6 +318,7 @@
+@@ -280,6 +319,7 @@
      <Compile Include="..\..\source\Views\Helpers\DataGridSortingHelper.cs" Link="Source\Views\Helpers\DataGridSortingHelper.cs" />
      <Compile Include="..\..\source\Services\FriendSummarySortHelper.cs" Link="Source\Services\FriendSummarySortHelper.cs" />
      <Compile Include="..\..\source\Services\DisplayGridRowLimitHelper.cs" Link="Source\Services\DisplayGridRowLimitHelper.cs" />
@@ -23438,7 +23449,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -638,6 +677,7 @@
+@@ -638,6 +678,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -23446,7 +23457,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -647,6 +687,7 @@
+@@ -647,6 +688,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -23454,7 +23465,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -672,6 +713,7 @@
+@@ -672,6 +714,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -23462,7 +23473,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -756,6 +798,8 @@
+@@ -756,6 +799,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -23471,7 +23482,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -827,11 +871,13 @@
+@@ -827,11 +872,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -23485,7 +23496,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -846,6 +892,7 @@
+@@ -846,6 +893,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -23493,7 +23504,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..65df4c887a30e43c4348c91d5cfeb78b
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -941,10 +988,16 @@
+@@ -941,10 +989,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />

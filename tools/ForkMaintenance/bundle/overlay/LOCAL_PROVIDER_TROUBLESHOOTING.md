@@ -135,6 +135,8 @@ Public metadata lookup needs an internet connection, but reading local unlock st
 
 Enabled custom schemas always take priority over cached schemas.
 
+**Playnite Achievements > Local Saves > Refresh from local files (offline)** refreshes one game from its save without any network request: the save is compared with the offline schema cache, the game's native definitions or custom schema, and no metadata source (Exophase, SteamHunters, PlayStation, Xbox) is asked, so the icons, rarity and other metadata from the last full refresh stay as they are. Use it without internet, or when a live unlock was missed. A game whose definitions were never loaded online (no cached schema, no custom schema) still needs one normal refresh first.
+
 ## Unlock state is wrong or belongs to another user
 
 - Select the correct **Steam appcache stats user** globally, or use **Playnite Achievements > Local Saves > Change Steam User** (also **Local Overrides > Steam > Local forced Steam user**) for one game.
@@ -146,7 +148,7 @@ Cached achievement data may remain visible when a metadata source is temporarily
 
 ## Newly unlocked achievements do not appear
 
-- Enable **Refresh achievements when a game closes**, or refresh the game manually. It can be overridden per game in **Local Overrides > Local Saves & Schema > Refresh when game closes**.
+- Enable **Refresh achievements when a game closes**, or refresh the game manually (without internet, use **Local Saves > Refresh from local files (offline)**). It can be overridden per game in **Local Overrides > Local Saves & Schema > Refresh when game closes**.
 - For live updates, enable **Use custom Achievement Notification for live unlocks** in **Santodan-Fork > Achievement Notification**. See [Achievement Notifications Guide](ACHIEVEMENT_NOTIFICATIONS_GUIDE.md).
 - Confirm notifications have not been disabled for that game in **Manage Achievements > Notifications**.
 - Check that the achievement file actually changed. With custom Local polling enabled, an unchanged source file is not reparsed.

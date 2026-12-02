@@ -122,6 +122,7 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Added Project Dream (Sonic Dream Team) as a Local native source, reading `PCSaveData/achievements.txt` #93
 - Bundled the full Project Dream achievement list (46) with Exophase icons and rarity, so no `achievements-schema.json` is needed #93
 - Native console sources (PS3/PS4/PS5 and Xbox 360 recomps and ports) now take icons and rarity from their Exophase console page by default, instead of every achievement showing as Common #93
+- Added **Local Saves > Refresh from local files (offline)**, which refreshes a Local game from its save and cached definitions without any network request #93
 
 ## 2026-11-26 - v4.3.3.1
 
