@@ -1,5 +1,30 @@
 # Fork maintenance bundle
 
+## Native console icons and rarity from Exophase - 2026-12-02
+
+Preserve the fork-only route that gives console native sources Exophase icons and rarity (#93)
+without editing upstream metadata code. `NativeSources/NativeSourceMetadata.cs` maps a source to
+its Exophase console (`ExophasePlatform`: `ps3recomp` ps3; `ps4recomp`, `sanctuary`, `issn`,
+`issnfl`, `deadnation` ps4; `kytyps5` ps5; `x360recomp`, `fh2azimuth` xbox-360; others null),
+and `ReadNativeSourceAsync` sets it as `MetadataHints.PlatformSlug`, which upstream's own-platform
+Exophase source reads before the servicing provider. The static constructor in
+`LocalSavesProvider.NativeMetadata.cs` adds "Local" to `MetadataChoices.ExophaseRarityProviders`
+and `ExophaseIconProviders` (runtime `ICollection<string>` add; warns if upstream makes them
+read-only). It must run after `MetadataSettingsMigration.Seed`, which seeds per-platform rarity
+from that set: the Local provider type initializes when the providers are created, after settings
+load. Non-native Local games carry no slug, so Exophase records no match for them once. On each
+upstream update, check that `ExophaseMetadataProvider.OwnPlatformSlug` still prefers the hint and
+that `ResolveMetadataChoices`/`ResolvePlatformDefaults` still read those two sets.
+
+Refreshed against the unchanged v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`).
+Release rebuild passed; 6427 of 6430 tests passed, one skipped, and the same two upstream
+failures (`DayCounts_...`, `BundledToastTemplate_...`); two new tests cover the console mapping
+and the resolved Local choices. Clean three-way preflight and actual replay on a fresh v4.3.4
+clone passed (276 overlays, three localization recipes); all 2881 non-protected paths matched the
+working tree (newline normalized), and the bundle skills match `.agents/skills` and
+`~/.claude/skills`. Live check pending: Exophase page matches and rarity for Asura's Wrath (PS3
+Recomp) and Sonic Unleashed (Xbox 360 Recomp).
+
 ## Project Dream bundled list, icons and rarity - 2026-11-30
 
 Preserve the bundled `projectdream` entry in `NativePortDefinitions.json`: all 46 achievements

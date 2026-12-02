@@ -50,6 +50,12 @@ read the whole file.
   the part after the last dot. Definitions: bundled `projectdream` entry in `NativePortDefinitions.json`
   (46, from the game's English strings; Exophase Apple icons via `PortIconBase` and a `globalPercent` rarity snapshot, read by `JsonSchema` into `NativeAchievement.Percent`); `<install>/achievements-schema.json` or a per-game JSON
   definition file replaces it (#93).
+- Native Exophase icons/rarity (#93), no upstream edit: `NativeSources/NativeSourceMetadata.cs` maps a source
+  to an Exophase console (`ExophasePlatform`: ps3/ps4/ps5/xbox-360, else null) and `ReadNativeSourceAsync`
+  sets `MetadataHints.PlatformSlug`, which upstream's own-platform Exophase source reads first. The static
+  ctor in `LocalSavesProvider.NativeMetadata.cs` adds "Local" to `MetadataChoices.ExophaseRarityProviders`
+  and `ExophaseIconProviders` (after the settings migration, which seeds per platform from that set).
+  Non-native Local games carry no slug, so Exophase records no match for them.
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 

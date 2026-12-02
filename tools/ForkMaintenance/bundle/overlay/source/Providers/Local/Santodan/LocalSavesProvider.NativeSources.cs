@@ -85,6 +85,8 @@ namespace PlayniteAchievements.Providers.Local
             {
                 ProviderKey = ProviderKey, ProviderGameKey = NativeSourceIdentity.Key(config.Source, result.Save, result.Schema, config.CollectionGame),
                 PlayniteGameId = game.Id, GameName = game.Name, LastUpdatedUtc = DateTime.UtcNow,
+                // Lets upstream's Exophase source find the console page for icons and rarity.
+                MetadataHints = NativeSourceMetadata.Hints(config.Source),
                 Achievements = result.Achievements.Select((a, i) => new AchievementDetail
                 {
                     ApiName = "native:" + config.Source + ":" + a.Id, DisplayName = a.Name, Description = a.Description,

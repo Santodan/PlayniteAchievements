@@ -98,6 +98,28 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.AreEqual(35.98, r.Achievements.Single(a => a.Id == "Deflated_Ego").Percent);
             Assert.IsTrue(r.Achievements.All(a => a.Percent.HasValue));
         }
+        [TestMethod] public void NativeSourcesNameTheirExophaseConsole()
+        {
+            Assert.AreEqual("ps3", NativeSourceMetadata.ExophasePlatform("ps3recomp"));
+            foreach (var ps4 in new[] { "ps4recomp", "sanctuary", "issn", "issnfl", "deadnation" }) Assert.AreEqual("ps4", NativeSourceMetadata.ExophasePlatform(ps4), ps4);
+            Assert.AreEqual("ps5", NativeSourceMetadata.ExophasePlatform("kytyps5"));
+            Assert.AreEqual("xbox-360", NativeSourceMetadata.ExophasePlatform("x360recomp"));
+            Assert.AreEqual("xbox-360", NativeSourceMetadata.Hints("fh2azimuth").PlatformSlug);
+            foreach (var none in new[] { "projectdream", "xlln", "markerpatch", "sms", "ladxhd", null }) Assert.IsNull(NativeSourceMetadata.Hints(none), none);
+        }
+        [TestMethod] public void LocalTakesExophaseRarityAndIconsOnceRegistered()
+        {
+            Assert.IsTrue(NativeSourceMetadata.RegisterLocalAsExophasePlatform());
+            Assert.IsTrue(NativeSourceMetadata.RegisterLocalAsExophasePlatform());
+            var settings = new PlayniteAchievements.Models.Settings.PersistedSettings();
+            var local = settings.ResolveMetadataChoices("Local");
+            Assert.AreEqual(PlayniteAchievements.Models.Settings.MetadataChoices.Exophase, local.Rarity);
+            Assert.AreEqual(PlayniteAchievements.Models.Settings.MetadataChoices.Exophase, local.Icons);
+            // A game's own choice still wins over Local's default.
+            var game = settings.ResolveMetadataChoices("Local", new PlayniteAchievements.Models.Settings.MetadataChoices { Icons = "PlayStation" });
+            Assert.AreEqual("PlayStation", game.Icons);
+            Assert.AreEqual(string.Empty, settings.ResolveMetadataChoices("Steam").Icons);
+        }
         [TestMethod] public void DefinitionPercentAcceptsNumbersAndPercentText()
         {
             Assert.AreEqual(12.5, NativeSourceReader.JsonPercent(new JValue(12.5)));

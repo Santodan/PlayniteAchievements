@@ -104,7 +104,11 @@
   (bundled list of 46 with Exophase Apple icons and a `globalPercent` rarity snapshot;
   an install `achievements-schema.json` replaces it), Kyty UCP extraction, PS4
   snapshot/flag/log readers and shared-collection context filtering, and Xbox
-  TOML/TSV/JSON state with optional cached dbox.tools definitions. Native sources
+  TOML/TSV/JSON state with optional cached dbox.tools definitions. Console native sources
+  carry `MetadataHints.PlatformSlug` (ps3/ps4/ps5/xbox-360, `NativeSourceMetadata`) and "Local"
+  is added at Local provider type init to `ExophaseRarityProviders`/`ExophaseIconProviders`, so
+  the Exophase metadata source gives them console icons and rarity; a per-game choice still
+  wins and non-native Local games are untouched. Native sources
   use existing Local refresh/notifications; unknown fingerprints force refresh
   rather than skipping newly created saves. Missing historical dates stay unknown.
 - Native menu icons use PlayStation/Xbox/EA and original Nintendo console icons

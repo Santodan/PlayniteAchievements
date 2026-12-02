@@ -67,6 +67,15 @@ A successful change of native source, save/profile, definition file or collectio
 | Dead Nation (PS4 Recompiled) | `<install>/save/trophies.dat`, or the `save=` folder of `paths.ini` (16 bytes of flags) | Bundled definitions; PlayStation pictures from Exophase. |
 | Sonic Dream Team (Project Dream) | Detected from `ProjectDream.exe`; `<install>/PCSaveData/achievements.txt`, one unlocked id per line with no dates. An id may carry a group prefix (`arcadeFTUX.Day_Dreamer2` matches `Day_Dreamer2`). | Bundled list of all 46 achievements (English names and descriptions from the game's strings, v1.10.1), with Exophase icons and a rarity snapshot (`globalPercent`) from its Apple Game Center list. An `achievements-schema.json` in the install folder, or a JSON definitions file selected in Local Overrides, replaces it: `{"achievements":[{"name":"Deflated_Ego","displayName":"...","description":"...","icon":"..."}]}`. |
 
+## Icons and rarity from Exophase
+
+Console sources tell the Metadata sources which Exophase console list their achievements belong to: PS3 Recomp → PS3; PS4 Recomp, SanctuaryPort, issn_pc and Dead Nation → PS4; KytyPS5 → PS5; Xbox 360 Recomp and the Forza Horizon 2 mod → Xbox 360. The **Exophase** metadata source then finds that console's page by the game's name and gives the achievements its icons and rarity (percentage and tier), matched by name, as it does for RPCS3 or Xenia games. Without this, native games kept the platform's own values and every achievement showed as Common.
+
+- **Local** now defaults to Exophase for **Icons** and can take **Rarity** from Exophase (Settings → Metadata). A choice made for a single game, such as PlayStation icons, still wins.
+- Other Local games (Steam emulator saves, Epic, LumaPlay) name no console, so Exophase finds nothing for them and they keep their own icons and rarity.
+- Exophase must be set up, and the game's name must find its page; a wrong or missing match can be linked by hand on the game's metadata row.
+- PC ports, community patches, Nintendo ports, Games for Windows - LIVE and Project Dream (which bundles its own) are not looked up.
+
 ## Scope and validation
 
 This implementation reads the formats above. It does not execute launcher scripts, install patches, edit native saves, extract compressed/encrypted Xbox XEX executables, or read archived Kyty `.zar` game dumps. For those Xbox installations, use the title-ID definition lookup or supply JSON definitions. Arbitrary launcher-specific paths require per-game overrides. Native port artwork that is compiled into a game or fetched separately by AW Next is not bundled here.

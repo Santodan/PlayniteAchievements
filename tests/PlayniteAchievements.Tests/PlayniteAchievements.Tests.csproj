@@ -11,6 +11,7 @@
     <Compile Include="..\..\source\Providers\Local\Santodan\LocalSettings.NativeSources.cs" Link="Source\Providers\Local\LocalSettings.NativeSources.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceConfiguration.cs" Link="Source\Providers\Local\NativeSourceConfiguration.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceReader.cs" Link="Source\Providers\Local\NativeSourceReader.cs" />
+    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceMetadata.cs" Link="Source\Providers\Local\NativeSourceMetadata.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeQuiverDiscovery.cs" Link="Source\Providers\Local\NativeQuiverDiscovery.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceIdentity.cs" Link="Source\Providers\Local\NativeSourceIdentity.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceIconSettings.cs" Link="Source\Providers\Local\NativeSourceIconSettings.cs" />
