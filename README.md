@@ -117,6 +117,8 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+- Fixed the multiple Local save folders notification opening the `Editor` tab in `Manage Achievements` instead of the `Local Saves & Schema`
+
 ## 2026-12-04 - v4.3.4.1
 
 - v4.3.4 merge
@@ -144,6 +146,9 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Fixed the `SmartSteamEmu`, `SKIDROW` and `CreamAPI` folders being scanned but never read, and the shared `EMPRESS` folder path
 - Fixed `LumaPlay` achievements not combining registry unlocks with the full achievement list [#95](https://github.com/Santodan/PlayniteAchievements/issues/95)
 
+## Old Changelogs
+<details>
+
 ## 2026-11-17 - v4.2.1.2
 
 - Fixed Capstone not been generated automatically when the setting was enabled
@@ -154,9 +159,6 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Fixed empty theme achievement data caused by missing SQL join
 - Fixed missing update notification for new extension's version
 - Added a `Offline Cache` in the `Local` platform to use the achievements cache when offline
-
-## Old Changelogs
-<details>
 
 ## 2026-11-07 - v4.2.1.1
 
