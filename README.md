@@ -117,22 +117,24 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+## 2026-12-04 - v4.3.4.1
+
 - v4.3.4 merge
-- Fixed PS3 Recomp unlock files not being found outside gamedata/trophies and tick unlock dates being ignored #93
-- Added Project Dream (Sonic Dream Team) as a Local native source, reading `PCSaveData/achievements.txt` #93
-- Bundled the full Project Dream achievement list (46) with Exophase icons and rarity, so no `achievements-schema.json` is needed #93
-- Native console sources (PS3/PS4/PS5 and Xbox 360 recomps and ports) now take icons and rarity from their Exophase console page by default, instead of every achievement showing as Common #93
-- Added **Local Saves > Refresh from local files (offline)**, which refreshes a Local game from its save and cached definitions without any network request #93
+- Fixed PS3 Recomp unlock files not being found outside gamedata/trophies and tick unlock dates being ignored [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
+- Added Project Dream (Sonic Dream Team) as a Local native source, reading `PCSaveData/achievements.txt` [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
+- Bundled the full Project Dream achievement list (46) with Exophase icons and rarity, so no `achievements-schema.json` is needed [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
+- Native console sources (PS3/PS4/PS5 and Xbox 360 recomps and ports) now take icons and rarity from their Exophase console page by default, instead of every achievement showing as Common [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
+- Added **Local Saves > Refresh from local files (offline)**, which refreshes a Local game from its save and cached definitions without any network request [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 
 ## 2026-11-26 - v4.3.3.1
 
 - v4.3.3 merge
-- Fixed Local achievement names and descriptions falling back to English from the Steam appcache schema #96
+- Fixed Local achievement names and descriptions falling back to English from the Steam appcache schema [#96](https://github.com/Santodan/PlayniteAchievements/issues/96)
 
 ## 2026-11-24 - v4.3.2.1
 
 - v4.3.2 merge
-- Added native emulator, recompilation and PC port achievement support #93
+- Added native emulator, recompilation and PC port achievement support [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 - Fixed the `Capture delay (ms)` in `Memories` not being applied to the screenshots
 - Fixed the `Refresh when game closes` hint pointing to the wrong settings tab
 - Removed old unused notification monitors and screenshot code
@@ -140,7 +142,7 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Added `Local` support for more emulator save formats (RLD!, ALI213, 3DM, Hoodlum, RAZOR1911, SmartSteamEmu, SKIDROW, CreamAPI), GreenLuma, and GOG, Ubisoft, SocialClub and FINAL FANTASY VII (2013) saves
 - Added `Local` progress from `Stats.ini` counters and portable saves named by the game's emulator config files
 - Fixed the `SmartSteamEmu`, `SKIDROW` and `CreamAPI` folders being scanned but never read, and the shared `EMPRESS` folder path
-- Fixed `LumaPlay` achievements not combining registry unlocks with the full achievement list #95
+- Fixed `LumaPlay` achievements not combining registry unlocks with the full achievement list [#95](https://github.com/Santodan/PlayniteAchievements/issues/95)
 
 ## 2026-11-17 - v4.2.1.2
 
