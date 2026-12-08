@@ -12,9 +12,7 @@ namespace PlayniteAchievements.Providers.Local
         internal static IEnumerable<string> Definitions(NativeSourceResult result, NativeSourceReadContext context)
         {
             var source = result.Source;
-            var patterns = source == "kytyps5" ? new[] { "trophy*.ucp" } : source == "ps3recomp" ? new[] { "TROPHY.TRP", "TROP.XML" } :
-                source == "ps4recomp" ? new[] { "trophy*.trp", "TROP.XML", "trophies.tsv" } :
-                source == "markerpatch" || source == "madnesspatch" ? new[] { "en.txt" } : source == "ladxhd" ? new[] { "achieve_eng.lng" } : new[] { "achievements-schema.json", "Achievements.json" };
+            var patterns = DefinitionPatterns(source);
             foreach (var root in NativeSourceLocations.Split(context.Locations.DefinitionFolders))
                 foreach (var pattern in patterns)
                     foreach (var file in NativeSourceReader.Files(root, pattern, 5))
@@ -32,7 +30,12 @@ namespace PlayniteAchievements.Providers.Local
                         if (NativeLocationDiscovery.IsSingleGameSource(result.Source) || Belongs(file, root, result, context)) candidates.Add(file);
             return candidates;
         }
-        private static string[] SavePatterns(string source)
+        internal static string[] DefinitionPatterns(string source) =>
+            source == "kytyps5" ? new[] { "trophy*.ucp" } : source == "ps3recomp" ? new[] { "TROPHY.TRP", "TROP.XML" } :
+            source == "ps4recomp" ? new[] { "trophy*.trp", "TROP.XML", "trophies.tsv" } :
+            source == "markerpatch" || source == "madnesspatch" ? new[] { "en.txt" } : source == "ladxhd" ? new[] { "achieve_eng.lng" } : new[] { "achievements-schema.json", "Achievements.json" };
+
+        internal static string[] SavePatterns(string source)
         {
             switch (source)
             {

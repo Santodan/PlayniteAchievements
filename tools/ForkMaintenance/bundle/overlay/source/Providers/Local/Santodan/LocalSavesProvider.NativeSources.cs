@@ -21,6 +21,7 @@ namespace PlayniteAchievements.Providers.Local
             if (game == null) return false;
             var settings = ProviderRegistry.Settings<LocalSettings>();
             if (settings?.NativeSourcesEnabled == false) return false;
+            EnsureNativeDeepScanCache();
             settings?.NativeSourceOverrides?.TryGetValue(game.Id, out config);
             install = ResolveNativeInstall(game, config, settings);
             var source = config?.Source;
@@ -49,12 +50,23 @@ namespace PlayniteAchievements.Providers.Local
                 SchemaPath = ExpandNativePath(game, draft?.SchemaPath)
             };
             var settings = ProviderRegistry.Settings<LocalSettings>();
+            EnsureNativeDeepScanCache();
             var install = ResolveNativeInstall(game, config, settings);
-            var source = config.Source == "auto" ? NativeSourceReader.Detect(string.IsNullOrWhiteSpace(config.InstallPath) ? install : config.InstallPath) : config.Source;
+            var root = string.IsNullOrWhiteSpace(config.InstallPath) ? install : config.InstallPath;
+            var source = config.Source == "auto" ? NativeSourceReader.Detect(root) : config.Source;
+            var deepDetected = false;
+            if (string.IsNullOrWhiteSpace(source) && config.Source == "auto")
+            {
+                // Inspect is the user's explicit request, so a port with its own layout may be walked
+                // here; the hit is remembered and automatic detection uses it from then on.
+                source = NativeDeepScan.Detect(root);
+                deepDetected = source != null;
+            }
             var context = CreateNativeReadContext(game, source, settings);
             var result = NativeSourceReader.Read(install, config, null, context: context);
             var enabled = settings?.NativeSourcesEnabled != false && settings?.DisabledNativeSources?.Contains(result.Source) != true;
-            return (enabled ? "" : "This source is disabled in Santodan-Fork → Platforms.\n") + result.Description +
+            return (enabled ? "" : "This source is disabled in Santodan-Fork → Platforms.\n") +
+                (deepDetected ? "Source detected by a deep search of the install folder.\n" : "") + result.Description +
                 "\nConfigured save folders: " + (string.IsNullOrWhiteSpace(context.Locations.SaveFolders) ? "Automatic" : context.Locations.SaveFolders) +
                 "\nConfigured definition folders: " + (string.IsNullOrWhiteSpace(context.Locations.DefinitionFolders) ? "Game install / bundled definitions" : context.Locations.DefinitionFolders) +
                 "\nConfigured emulator folders: " + (string.IsNullOrWhiteSpace(context.Locations.EmulatorFolders) ? "None" : context.Locations.EmulatorFolders) +
@@ -157,8 +169,17 @@ namespace PlayniteAchievements.Providers.Local
                 return expanded.Length == 0 ? new[] { p } : expanded;
             }));
 
+        // Deep-search hits persist beside the plugin's other data (NativeDeepScan).
+        private static void EnsureNativeDeepScanCache()
+        {
+            if (NativeDeepScan.CacheFile != null) return;
+            var dataRoot = PlayniteAchievementsPlugin.Instance?.GetPluginUserDataPath();
+            if (!string.IsNullOrWhiteSpace(dataRoot)) NativeDeepScan.CacheFile = Path.Combine(dataRoot, "native_deep_scan.json");
+        }
+
         private NativeSourceReadContext CreateNativeReadContext(Game game, string source, LocalSettings settings)
         {
+            EnsureNativeDeepScanCache();
             NativeSourceLocations saved = null;
             if (source != null) settings?.NativeSourceLocations?.TryGetValue(source, out saved);
             var locations = (saved ?? new NativeSourceLocations()).Copy();

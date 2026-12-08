@@ -60,6 +60,13 @@ read the whole file.
   `PlayniteAchievementsPlugin.LocalMenus.cs`) starts a Local-only refresh with `PreferCachedDefinitions`
   (metadata keeps stored values) inside `LocalOfflineRefreshScope` (AsyncLocal), which makes
   `CanUseLocalSchemaNetworkAsync` return false. Any new network path in Local must go through that check.
+- Native deep search (#93): `NativeSources/NativeDeepScan.cs`. In `NativeSourceReader.Resolve`, when no
+  standard unlock/definition file exists, the install folder is walked (10 levels, 6000 dirs, 4 s) with
+  `NativeLocationFiles.SavePatterns`/`DefinitionPatterns`; x360 tomls must be `<8hex>.toml`/`achievements.toml`.
+  Hits persist in `<plugin data>/native_deep_scan.json` (re-walked when the file is gone; misses retried after
+  10 min). Never with an explicit file or configured save/definition folders, nor for kyty/xlln/markerpatch/
+  madnesspatch. Inspect (source Automatic) calls `NativeDeepScan.Detect`; `Detect` only reads `CachedSource`.
+- Multiple-folder notification (`NotifyAmbiguousFolderSelection`) opens Manage on the `LocalOverrides` tab.
 - Import: `LocalFolderGamesImporter.cs`, `LocalImportTargetDialog.xaml`,
   `LocalSuccessStoryImportService.cs`.
 

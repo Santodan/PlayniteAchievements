@@ -28,9 +28,12 @@ namespace PlayniteAchievements.Providers.Local
         public NativeX360Port X360Port;
         public List<string> ExtraSaves = new List<string>();
         public bool Success;
+        // Files came from a recursive search of the install folder (NativeDeepScan).
+        public bool DeepScan;
         public string Description => (NativeSourceCatalog.Find(Source)?.Name ?? Source) + Environment.NewLine +
             "Install: " + Root + Environment.NewLine + "Unlock file: " + (Save ?? "Not found") + Environment.NewLine +
-            "Definitions: " + (Schema ?? "Not found") + Environment.NewLine + Message;
+            "Definitions: " + (Schema ?? "Not found") + Environment.NewLine +
+            (DeepScan ? "Found by a deep search of the install folder; the path is remembered and searched again if it moves." + Environment.NewLine : "") + Message;
     }
 
     internal static class NativeSourceReader
@@ -66,13 +69,13 @@ namespace PlayniteAchievements.Providers.Local
             }
         }
 
-        internal static IEnumerable<string> Files(string root, string pattern, int depth = 3)
+        internal static IEnumerable<string> Files(string root, string pattern, int depth = 3, int maxDirectories = 400)
         {
             if (!Directory.Exists(root)) yield break;
             var queue = new Queue<KeyValuePair<string, int>>();
             queue.Enqueue(new KeyValuePair<string, int>(root, 0));
             var visited = 0;
-            while (queue.Count > 0 && visited++ < 400)
+            while (queue.Count > 0 && visited++ < maxDirectories)
             {
                 var item = queue.Dequeue();
                 string[] files, dirs;
@@ -119,7 +122,8 @@ namespace PlayniteAchievements.Providers.Local
             if (!Directory.Exists(Path.Combine(root, "sce_sys")) && HasPs3Saves(root)) return "ps3recomp";
             if (Files(Path.Combine(root, "achievements"), "*.toml", 1).Any() || File.Exists(Path.Combine(root, "SaveData", "Achievements.json"))) return "x360recomp";
             if (executables.Any(e => NativeX360PortTable.All.Any(p => p.Exes.Any(x => string.Equals(Path.GetFileNameWithoutExtension(x), e, StringComparison.OrdinalIgnoreCase))))) return "x360recomp";
-            return null;
+            // An earlier deep search (Inspect files) of this folder; never walks it here.
+            return NativeDeepScan.CachedSource(root);
         }
 
         internal static NativeSourceResult Read(string install, NativeSourceConfiguration config, string cacheDirectory, bool readState = true, NativeSourceReadContext context = null)
@@ -251,6 +255,17 @@ namespace PlayniteAchievements.Providers.Local
             }
             if (context != null && !string.IsNullOrWhiteSpace(context.Locations.DefinitionFolders))
                 schemas = NativeLocationFiles.Definitions(r, context);
+            schemas = schemas.ToList();
+            // Ports with their own folder layout: search the install folder when the standard paths
+            // have nothing. Only for sources that need a definition file (no bundled list, no
+            // dbox.tools download, not the XLLN executable).
+            if (string.IsNullOrWhiteSpace(c.SchemaPath) && string.IsNullOrWhiteSpace(context?.Locations.DefinitionFolders) &&
+                !schemas.Any(File.Exists) && PortDefinitions.Value[r.Source] == null &&
+                r.Source != "x360recomp" && NativeDeepScan.Supports(r.Source))
+            {
+                var found = NativeDeepScan.Find(r.Root, r.Source).Schemas;
+                if (found.Count > 0) { schemas = found; r.DeepScan = true; }
+            }
             r.Schema = string.IsNullOrWhiteSpace(c.SchemaPath) ? Unique(schemas, "definition/trophy set") : c.SchemaPath;
             if (context != null)
             {
@@ -261,6 +276,14 @@ namespace PlayniteAchievements.Providers.Local
                 else if (r.Source == "kytyps5" && !string.IsNullOrWhiteSpace(locations.EmulatorFolders)) saves = NativeLocationFiles.Saves(r, c, context);
                 if (r.Source == "kytyps5" && (!string.IsNullOrWhiteSpace(c.UserId) || !string.IsNullOrWhiteSpace(locations.UserId)))
                     saves = saves.Where(f => NativeLocationFiles.KytyFile(f, r.Schema, NativeKytySettings.User(!string.IsNullOrWhiteSpace(c.UserId) ? c.UserId : locations.UserId)));
+            }
+            saves = saves.ToList();
+            // Configured save folders are authoritative: an unplugged drive must not adopt an old install-folder save.
+            if (string.IsNullOrWhiteSpace(c.SavePath) && string.IsNullOrWhiteSpace(context?.Locations.SaveFolders) &&
+                !saves.Any(File.Exists) && NativeDeepScan.Supports(r.Source))
+            {
+                var found = NativeDeepScan.Find(r.Root, r.Source).Saves;
+                if (found.Count > 0) { saves = found; r.DeepScan = true; }
             }
             if (r.Source == "ps3recomp") saves = Ps3MatchingSet(saves, r.Schema);
             // Overrides are authoritative. A missing explicit file must not silently select another profile.

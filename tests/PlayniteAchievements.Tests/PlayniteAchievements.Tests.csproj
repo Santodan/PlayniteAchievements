@@ -20,6 +20,7 @@
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeSourceLocations.cs" Link="Source\Providers\Local\NativeSourceLocations.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeLocationDiscovery.cs" Link="Source\Providers\Local\NativeLocationDiscovery.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeLocationFiles.cs" Link="Source\Providers\Local\NativeLocationFiles.cs" />
+    <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeDeepScan.cs" Link="Source\Providers\Local\NativeDeepScan.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeKytySettings.cs" Link="Source\Providers\Local\NativeKytySettings.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\NativeSources\NativeTrophyReader.cs" Link="Source\Providers\Local\NativeTrophyReader.cs" />
     <EmbeddedResource Include="..\..\source\Providers\Local\Santodan\NativeSources\NativePortDefinitions.json" LogicalName="PlayniteAchievements.NativePortDefinitions.json" />

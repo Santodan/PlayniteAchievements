@@ -8905,7 +8905,7 @@ namespace PlayniteAchievements.Providers.Local
                     NotificationType.Info,
                     () => PlayniteAchievementsPlugin.Instance?.OpenManageAchievementsView(
                         game.Id,
-                        ViewModels.ManageAchievements.ManageAchievementsTab.Editor)));
+                        ViewModels.ManageAchievements.ManageAchievementsTab.LocalOverrides)));
             }
             catch (Exception ex)
             {

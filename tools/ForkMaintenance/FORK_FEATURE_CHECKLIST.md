@@ -111,6 +111,15 @@
   wins and non-native Local games are untouched. Native sources
   use existing Local refresh/notifications; unknown fingerprints force refresh
   rather than skipping newly created saves. Missing historical dates stay unknown.
+- Deep search (`NativeDeepScan`, #93): when the standard paths have no unlock or
+  definition file, the install folder is walked (10 levels, 6000 folders, 4 s) for the
+  source's save/definition patterns. Xbox TOMLs must be `<TITLEID>.toml` or
+  `achievements.toml` (no `config.toml`/`Cargo.toml`). Hits persist in
+  `native_deep_scan.json` (plugin data) and are walked again when the file is gone. Misses
+  are retried after 10 minutes. Never used with an explicit file, configured save/definition
+  folders, or for Kyty/XLLN/MarkerPatch/MadnessPatch. Inspect with source Automatic may
+  deep-detect an Xbox 360/PS3 recomp; plain `Detect` only reads the cache. Several hits
+  still require an exact file choice. Verify against a real PinyonShift install.
 - Native menu icons use PlayStation/Xbox/EA and original Nintendo console icons
   (Game Boy Color, GameCube, N64 and NES). Preserve scoped converter handling and
   navigation icon resolvers. Each source has preview, Browse, Clear and borrowed
@@ -554,6 +563,9 @@ Primary fork areas:
   icons/rarity kept) inside `LocalOfflineRefreshScope`, an AsyncLocal that makes
   `CanUseLocalSchemaNetworkAsync` return false for that refresh only. Hidden while a
   refresh runs. Every Local network path must go through that check.
+- The multiple Local save folders notification (`NotifyAmbiguousFolderSelection`)
+  opens Manage Achievements on `ManageAchievementsTab.LocalOverrides` (Local Saves &
+  Schema, where the folder override is), not the Editor.
 
 - Excluded folders accepts all nine path variables and environment variables, with
   cursor-insertion buttons matching Custom folders. Discovery and schema scanning
