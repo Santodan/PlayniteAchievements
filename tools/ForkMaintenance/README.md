@@ -1,5 +1,24 @@
 # Fork maintenance bundle
 
+## Local unlocked count recount - 2026-12-09
+
+Preserve the Local recount in `SqlNadoCacheStore.SaveCurrentUserGameData`: after earned rows are kept
+unlocked, `SqlNadoCacheBehavior.SyncUnlockedCountFromRows` rewrites
+`UserGameProgress.AchievementsUnlocked` from the unlocked `UserAchievements` rows. The old inline
+call passed the id as a lone `long`, which SqlNado binds as `ExecuteScalar`'s default value, so every
+Local save stored 0; the id now goes in `new object[] { ... }`. `SqlNadoSchemaManager` runs
+`RepairLocalUnlockedCountsOnce` on both schema success paths, guarded by the `CacheMetadata` key
+`santodan_local_unlocked_count_repair_v1` (not the upstream `SchemaVersion`), to recount existing
+Local rows once. New test: `tests/.../SqlNado/LocalUnlockedCountTests.cs` (overlay).
+
+Refreshed against the unchanged v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`).
+Release build passed; SqlNado tests 163 of 164 passed, the failure being the known upstream
+`DayCounts_...` (fails without this change too). Clean three-way preflight and actual replay on a
+fresh v4.3.4 clone passed (280 overlays, three localization recipes); all non-protected, non-XAML
+paths matched the working tree (newline normalized), and the bundle skills match `.agents/skills`
+and `~/.claude/skills`. Live checks pending: the repair log line on first start, and Local games'
+stored counts after a refresh.
+
 ## Local offline refresh - 2026-12-02
 
 Preserve **Local Saves > Refresh from local files (offline)** (#93). The menu entry is in the fork's

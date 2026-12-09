@@ -45,6 +45,12 @@ Preserve these boundaries when relevant:
   sound choices, and capture paths.
 - Preserve custom-data migrations and per-game schema isolation. For themes,
   retain the runtime adapter and plugin-independent startup XAML.
+- SqlNado `ExecuteScalar<T>(sql, x)` with a lone `x` of type `T` (or a string) picks
+  the `(sql, T defaultValue, params object[])` overload: nothing binds and the
+  default comes back. Always pass `new object[] { x }`.
+- Fork one-time DB repairs run from `SqlNadoSchemaManager` behind their own
+  `CacheMetadata` key (e.g. `santodan_local_unlocked_count_repair_v1`). Never bump
+  the upstream `SchemaVersion` for fork data.
 
 Edit live source first. Generated bundle overlays and historical validation
 snapshots are not additional source copies to keep synchronized during ordinary

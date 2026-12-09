@@ -5285,13 +5285,7 @@ namespace PlayniteAchievements.Services.Database
 
                     if (string.Equals(effectiveProviderKey, "Local", StringComparison.OrdinalIgnoreCase))
                     {
-                        var actualUnlockedCount = db.ExecuteScalar<long>(
-                            "SELECT COUNT(1) FROM UserAchievements WHERE UserGameProgressId = ? AND Unlocked = 1;",
-                            userProgressId);
-                        db.ExecuteNonQuery(
-                            "UPDATE UserGameProgress SET AchievementsUnlocked = ? WHERE Id = ?;",
-                            actualUnlockedCount,
-                            userProgressId);
+                        SqlNadoCacheBehavior.SyncUnlockedCountFromRows(db, userProgressId);
                     }
 
                     // Deduplication: When saving real provider data, remove Unmapped stubs for the same game

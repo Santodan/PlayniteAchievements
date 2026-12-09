@@ -5917,10 +5917,32 @@ index 3ef75868e741c3cae3c980c09e054775c21d30e2..d0d209169ac950e618e45a3a90aa3293
              }
  
 diff --git a/source/Services/Database/SqlNadoCacheBehavior.cs b/source/Services/Database/SqlNadoCacheBehavior.cs
-index f7a5adb8b8f03102829828d21d0fb5f00ecd378b..652bab62460bb29427c0124336ffe1667a46ce99 100644
+index f7a5adb8b8f03102829828d21d0fb5f00ecd378b..db04dcfb0bbf7559e3fc6be657259876976d5c82 100644
 --- a/source/Services/Database/SqlNadoCacheBehavior.cs
 +++ b/source/Services/Database/SqlNadoCacheBehavior.cs
-@@ -318,6 +318,15 @@ private static string FirstNonBlank(params string[] values)
+@@ -18,6 +18,21 @@ internal sealed class DefinitionCategoryBackfill
+ 
+     internal static class SqlNadoCacheBehavior
+     {
++        // Santodan-Fork: Local keeps earned rows unlocked, so the stored count follows the rows,
++        // not the payload. The id must go in an argument array: a lone long binds as
++        // ExecuteScalar's default value and the count comes back 0.
++        public static long SyncUnlockedCountFromRows(SQLiteDatabase db, long userProgressId)
++        {
++            var actualUnlockedCount = db.ExecuteScalar<long>(
++                "SELECT COUNT(1) FROM UserAchievements WHERE UserGameProgressId = ? AND Unlocked = 1;",
++                new object[] { userProgressId });
++            db.ExecuteNonQuery(
++                "UPDATE UserGameProgress SET AchievementsUnlocked = ? WHERE Id = ?;",
++                actualUnlockedCount,
++                userProgressId);
++            return actualUnlockedCount;
++        }
++
+         // Rarity is the one definition field a provider can fail to learn without saying so. The tier
+         // is derived from the global percent, and RarityTier's default is Common, so an incoming
+         // "no percent plus Common" is indistinguishable from "never filled in" - which is exactly what
+@@ -318,6 +333,15 @@ private static string FirstNonBlank(params string[] values)
              return values?.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
          }
  
@@ -5937,7 +5959,7 @@ index f7a5adb8b8f03102829828d21d0fb5f00ecd378b..652bab62460bb29427c0124336ffe166
              IDictionary<string, long> existingDefinitionIdsByApiName,
              IEnumerable<string> incomingApiNames)
 diff --git a/source/Services/Database/SqlNadoCacheStore.cs b/source/Services/Database/SqlNadoCacheStore.cs
-index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..8e2d36b56523e8931c495e488d675d9b298c4af9 100644
+index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..4bdc6499c6826b59ad9a4851fbef68ec2560c85e 100644
 --- a/source/Services/Database/SqlNadoCacheStore.cs
 +++ b/source/Services/Database/SqlNadoCacheStore.cs
 @@ -47,6 +47,14 @@ internal sealed class SqlNadoCacheStore : IDisposable
@@ -6050,7 +6072,7 @@ index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..8e2d36b56523e8931c495e488d675d9b
                          // Progress is monotonic and null-preserving, matching the in-game fast
                          // writer (InGameProgressSqlWriter). Steam progress stats are increment-only,
                          // and a refresh can legitimately carry no progress (a community page that has
-@@ -5247,12 +5271,29 @@ FROM UserAchievements
+@@ -5247,12 +5271,23 @@ FROM UserAchievements
  
                      foreach (var stale in existingRows.Values)
                      {
@@ -6068,19 +6090,13 @@ index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..8e2d36b56523e8931c495e488d675d9b
 +
 +                    if (string.Equals(effectiveProviderKey, "Local", StringComparison.OrdinalIgnoreCase))
 +                    {
-+                        var actualUnlockedCount = db.ExecuteScalar<long>(
-+                            "SELECT COUNT(1) FROM UserAchievements WHERE UserGameProgressId = ? AND Unlocked = 1;",
-+                            userProgressId);
-+                        db.ExecuteNonQuery(
-+                            "UPDATE UserGameProgress SET AchievementsUnlocked = ? WHERE Id = ?;",
-+                            actualUnlockedCount,
-+                            userProgressId);
++                        SqlNadoCacheBehavior.SyncUnlockedCountFromRows(db, userProgressId);
 +                    }
 +
                      // Deduplication: When saving real provider data, remove Unmapped stubs for the same game
                      if (!string.Equals(effectiveProviderKey, "Unmapped", StringComparison.OrdinalIgnoreCase))
                      {
-@@ -6753,8 +6794,10 @@ FROM PlatformDefinitions
+@@ -6753,8 +6788,10 @@ FROM PlatformDefinitions
              // ambiguous, the count invariant never allows the prune, and legacy keys defer friend
              // saves forever. Friend unlock rows attached to pruned rows are re-derived from the next
              // earned fetch; current-user saves never pass authoritativeSource.
@@ -6093,7 +6109,7 @@ index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..8e2d36b56523e8931c495e488d675d9b
                  staleDefinitionIds.Count > 0)
              {
                  // Two statements per chunk, not two per id. Re-keying a proxy row makes the whole
-@@ -7011,6 +7054,12 @@ private ResolvedUser ResolveCurrentUser(string providerKey)
+@@ -7011,6 +7048,12 @@ private ResolvedUser ResolveCurrentUser(string providerKey)
              {
                  externalId = ProviderRegistry.Settings<RetroAchievementsSettings>().RaUsername;
              }
@@ -6106,6 +6122,75 @@ index 143c47bb2a5f485f6219c41eb0db1463737cd5e7..8e2d36b56523e8931c495e488d675d9b
  
              if (string.IsNullOrWhiteSpace(externalId))
              {
+diff --git a/source/Services/Database/SqlNadoSchemaManager.cs b/source/Services/Database/SqlNadoSchemaManager.cs
+index 29721d7aba3fa791219f21dd666dcfb311a252f4..e8ac7accd7e0bdc680b2ba6132ac2a2a70bc7f01 100644
+--- a/source/Services/Database/SqlNadoSchemaManager.cs
++++ b/source/Services/Database/SqlNadoSchemaManager.cs
+@@ -220,6 +220,7 @@ FOREIGN KEY (AchievementDefinitionId) REFERENCES PlatformDefinitions(Id) ON DELE
+             {
+                 // Create ProviderKey-dependent indexes (only after verifying schema is correct)
+                 CreateProviderKeyIndexes(db);
++                RepairLocalUnlockedCountsOnce(db);
+ 
+                 // Schema is correct - ensure version is set if needed
+                 if (storedVersion < SchemaVersion)
+@@ -262,6 +263,7 @@ FOREIGN KEY (AchievementDefinitionId) REFERENCES PlatformDefinitions(Id) ON DELE
+ 
+             // Create ProviderKey-dependent indexes after successful migration
+             CreateProviderKeyIndexes(db);
++            RepairLocalUnlockedCountsOnce(db);
+ 
+             RunVersionedDataCleanups(db, storedVersion);
+             db.ExecuteNonQuery(
+@@ -286,6 +288,48 @@ private void RunVersionedDataCleanups(SQLiteDatabase db, int storedVersion)
+             }
+         }
+ 
++        // Santodan-Fork: the Local recount in SaveCurrentUserGameData bound its id as the
++        // ExecuteScalar default value, so Local saves stored AchievementsUnlocked = 0. Recount every
++        // Local progress row from its unlocked UserAchievements once, tracked by its own metadata key
++        // so it stays independent of the upstream schema version.
++        internal const string LocalUnlockedCountRepairKey = "santodan_local_unlocked_count_repair_v1";
++
++        private void RepairLocalUnlockedCountsOnce(SQLiteDatabase db)
++        {
++            try
++            {
++                var done = db.Load<CacheMetadataRow>(
++                    "SELECT Key, Value FROM CacheMetadata WHERE Key = ?;",
++                    LocalUnlockedCountRepairKey).Any();
++                if (done)
++                {
++                    return;
++                }
++
++                db.ExecuteNonQuery(@"UPDATE UserGameProgress
++                    SET AchievementsUnlocked = (
++                        SELECT COUNT(1) FROM UserAchievements ua
++                        WHERE ua.UserGameProgressId = UserGameProgress.Id AND ua.Unlocked = 1)
++                    WHERE GameId IN (SELECT Id FROM Games WHERE ProviderKey = 'Local')
++                      AND AchievementsUnlocked <> (
++                        SELECT COUNT(1) FROM UserAchievements ua
++                        WHERE ua.UserGameProgressId = UserGameProgress.Id AND ua.Unlocked = 1);");
++                var repaired = db.ExecuteScalar<long>("SELECT changes();");
++                db.ExecuteNonQuery(
++                    "INSERT OR REPLACE INTO CacheMetadata (Key, Value) VALUES (?, ?);",
++                    LocalUnlockedCountRepairKey,
++                    "1");
++                if (repaired > 0)
++                {
++                    _logger?.Info($"[Schema] Repaired AchievementsUnlocked on {repaired} Local progress row(s).");
++                }
++            }
++            catch (System.Exception ex)
++            {
++                _logger?.Error(ex, "[Schema] Local unlocked count repair failed.");
++            }
++        }
++
+         // v16: friend ownership rows for provider-only games (no PlayniteGameId) are only written once
+         // a probe has confirmed the friend has unlocked achievements. Older caches persisted them
+         // unconditionally; delete the rows whose friend has no unlocked achievement for that game so
 diff --git a/source/Services/GameCustomData/GameCustomDataLookup.cs b/source/Services/GameCustomData/GameCustomDataLookup.cs
 index 403e9d7f9a635d83bff43d5a12f5a0174cf29a20..e0abd698248aa05dd92e86cd93ac50c896d6783b 100644
 --- a/source/Services/GameCustomData/GameCustomDataLookup.cs

@@ -220,6 +220,7 @@ namespace PlayniteAchievements.Services.Database
             {
                 // Create ProviderKey-dependent indexes (only after verifying schema is correct)
                 CreateProviderKeyIndexes(db);
+                RepairLocalUnlockedCountsOnce(db);
 
                 // Schema is correct - ensure version is set if needed
                 if (storedVersion < SchemaVersion)
@@ -262,6 +263,7 @@ namespace PlayniteAchievements.Services.Database
 
             // Create ProviderKey-dependent indexes after successful migration
             CreateProviderKeyIndexes(db);
+            RepairLocalUnlockedCountsOnce(db);
 
             RunVersionedDataCleanups(db, storedVersion);
             db.ExecuteNonQuery(
@@ -283,6 +285,48 @@ namespace PlayniteAchievements.Services.Database
             if (storedVersion < 16)
             {
                 CleanupZeroUnlockProviderOnlyFriendOwnership(db);
+            }
+        }
+
+        // Santodan-Fork: the Local recount in SaveCurrentUserGameData bound its id as the
+        // ExecuteScalar default value, so Local saves stored AchievementsUnlocked = 0. Recount every
+        // Local progress row from its unlocked UserAchievements once, tracked by its own metadata key
+        // so it stays independent of the upstream schema version.
+        internal const string LocalUnlockedCountRepairKey = "santodan_local_unlocked_count_repair_v1";
+
+        private void RepairLocalUnlockedCountsOnce(SQLiteDatabase db)
+        {
+            try
+            {
+                var done = db.Load<CacheMetadataRow>(
+                    "SELECT Key, Value FROM CacheMetadata WHERE Key = ?;",
+                    LocalUnlockedCountRepairKey).Any();
+                if (done)
+                {
+                    return;
+                }
+
+                db.ExecuteNonQuery(@"UPDATE UserGameProgress
+                    SET AchievementsUnlocked = (
+                        SELECT COUNT(1) FROM UserAchievements ua
+                        WHERE ua.UserGameProgressId = UserGameProgress.Id AND ua.Unlocked = 1)
+                    WHERE GameId IN (SELECT Id FROM Games WHERE ProviderKey = 'Local')
+                      AND AchievementsUnlocked <> (
+                        SELECT COUNT(1) FROM UserAchievements ua
+                        WHERE ua.UserGameProgressId = UserGameProgress.Id AND ua.Unlocked = 1);");
+                var repaired = db.ExecuteScalar<long>("SELECT changes();");
+                db.ExecuteNonQuery(
+                    "INSERT OR REPLACE INTO CacheMetadata (Key, Value) VALUES (?, ?);",
+                    LocalUnlockedCountRepairKey,
+                    "1");
+                if (repaired > 0)
+                {
+                    _logger?.Info($"[Schema] Repaired AchievementsUnlocked on {repaired} Local progress row(s).");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                _logger?.Error(ex, "[Schema] Local unlocked count repair failed.");
             }
         }
 

@@ -18,6 +18,21 @@ namespace PlayniteAchievements.Services.Database
 
     internal static class SqlNadoCacheBehavior
     {
+        // Santodan-Fork: Local keeps earned rows unlocked, so the stored count follows the rows,
+        // not the payload. The id must go in an argument array: a lone long binds as
+        // ExecuteScalar's default value and the count comes back 0.
+        public static long SyncUnlockedCountFromRows(SQLiteDatabase db, long userProgressId)
+        {
+            var actualUnlockedCount = db.ExecuteScalar<long>(
+                "SELECT COUNT(1) FROM UserAchievements WHERE UserGameProgressId = ? AND Unlocked = 1;",
+                new object[] { userProgressId });
+            db.ExecuteNonQuery(
+                "UPDATE UserGameProgress SET AchievementsUnlocked = ? WHERE Id = ?;",
+                actualUnlockedCount,
+                userProgressId);
+            return actualUnlockedCount;
+        }
+
         // Rarity is the one definition field a provider can fail to learn without saying so. The tier
         // is derived from the global percent, and RarityTier's default is Common, so an incoming
         // "no percent plus Common" is indistinguishable from "never filled in" - which is exactly what

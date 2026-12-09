@@ -116,6 +116,10 @@ Options and defaults: `source/Views/Settings/General/ForkPerformanceSettingsSect
 - Cached unlock protection: failed or empty payloads stay protected; disabled protection
   accepts valid lower counts.
 - Successful refreshes must report written game IDs (normal and custom-poll paths).
+- Local saves (`SqlNadoCacheStore.SaveCurrentUserGameData`) keep earned rows unlocked, then
+  `SqlNadoCacheBehavior.SyncUnlockedCountFromRows` rewrites `UserGameProgress.AchievementsUnlocked`
+  from the rows. It once stored 0 for every Local game (id bound as the scalar default);
+  `SqlNadoSchemaManager.RepairLocalUnlockedCountsOnce` fixes old data. Test: `LocalUnlockedCountTests`.
 - The Steam appcache schema `.bin` holds every language: its parsers
   (`ParseLocalizedTokenValue`, `ResolveSteamKvLocalizedField`) take `GetSteamLanguage()`
   first, then `english`. Never hardcode English there: an appcache-only schema (SteamHunters
