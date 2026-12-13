@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-09T09:38:16.4208946Z",
+    "generatedUtc":  "2026-12-13T10:42:19.9967591Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,7 +11,7 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "B2D8664EC6DAD3D94633DBB475D490CAEE070419C288BDE809098CCE53B8A610"
+                  "sha256":  "B939694B644B45C60E90449E5B605F39D069495852DDBCB71A5E02B928E4B50D"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "110D947A50E1C4F47012C934E419118968C5CE368E79FE9EBA7988FDDE19EB3F"
+                             "sha256":  "FC9B1C2C3311BA79B7ABA4382004C12C7DF25488E20E12AC5718797917F0A280"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -118,7 +118,7 @@
                          },
                          {
                              "path":  "LOCAL_PROVIDER_TROUBLESHOOTING.md",
-                             "sha256":  "67687434FAFC8E07728F3B4DFAFEDB98B889247E67AD4D6A39C8A36EF9CF875D"
+                             "sha256":  "B4DFB55CC98732C5FBF31F63AC5A081D8B6F173280E19AA288C070F7566386A0"
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
@@ -190,7 +190,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/LocalSavesProvider.cs",
-                             "sha256":  "EE8F588F9FC71033FDC0712D24350375074E0311F62228CB85C6F09AD4B9918D"
+                             "sha256":  "C71488734B3D4B8421AC2F0DCF1E8ACB93176802C0FC3FB6B3C4F5591DA2FDAD"
                          },
                          {
                              "path":  "source/Providers/Local/LocalSettings.cs",
@@ -214,7 +214,11 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/AWN_SYNC.md",
-                             "sha256":  "FCCDDA44E1AFFA6CC87D992FACEEB64759371B5380CA326CF4EB3EC818C3FEF1"
+                             "sha256":  "617B3AB0DEC184703C0055904BB1FB9FFD2EAEA7274067408BD6D55D15720C95"
+                         },
+                         {
+                             "path":  "source/Providers/Local/Santodan/AwnStatLinkInference.cs",
+                             "sha256":  "54F0ADB85C8414411301EF32ECDD26782BF46C7EF2E29D45BF1375E6E5BF4AF8"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalOfflineRefreshScope.cs",
@@ -226,7 +230,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.AwnCompat.cs",
-                             "sha256":  "2D54436C1B87ED3DF6E0F8864FB351C2EB9E3E15668F3F9FD810773625DA8B4F"
+                             "sha256":  "A1B1496150C537C67496B8D695A15F55D6C38F0ACB0E5D8401E8E75AD40FCF67"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.AwnPlatforms.cs",
@@ -250,11 +254,15 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanPolling.cs",
-                             "sha256":  "6391581C1E50FB85CCCF84FF4B0658B089A5DE02F324E297467E82F73F9DD835"
+                             "sha256":  "BAF150C2689E8816689B1BC556D9A5D636CB96FFA492721FAB032F28140FE488"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanStartupBaseline.cs",
                              "sha256":  "4A9C175240450617FE19E82D3EA2AE2F8FF6080C706AC86B9577787E27FCB002"
+                         },
+                         {
+                             "path":  "source/Providers/Local/Santodan/LocalSavesProvider.StatLinks.cs",
+                             "sha256":  "CD1227363A5F4B5976F21940EB467D56008ABB7652ECB592867CD93A94CD7869"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSettings.NativeSources.cs",
@@ -763,6 +771,10 @@
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Models/ThemeMigrationSettingsTests.cs",
                              "sha256":  "D43DCF4CA916AC97AE819E1850BDECDE217229F4E22409EF89C2D4723E7F35BE"
+                         },
+                         {
+                             "path":  "tests/PlayniteAchievements.Tests/Providers/AwnStatLinkInferenceTests.cs",
+                             "sha256":  "1DE956A9870103E60DD8A22018A4924E58BCF1257217338865F608FFC9CBAFB8"
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/LocalCustomFolderTemplateTests.cs",

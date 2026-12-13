@@ -129,11 +129,23 @@ namespace PlayniteAchievements.Providers.Local
                 var jsonPath = ResolveAchievementFilePath(localFolderPath, "achievements.json");
                 AddExistingPath(paths, jsonPath);
                 if (!string.IsNullOrEmpty(jsonPath)) observeAchievementFile?.Invoke(jsonPath);
+                var iniPaths = new List<string>();
                 foreach (var localIniFileName in LocalAchievementIniFileNames)
                 {
                     var iniPath = ResolveAchievementFilePath(localFolderPath, localIniFileName);
                     AddExistingPath(paths, iniPath);
-                    if (!string.IsNullOrEmpty(iniPath)) observeAchievementFile?.Invoke(iniPath);
+                    if (!string.IsNullOrEmpty(iniPath))
+                    {
+                        iniPaths.Add(iniPath);
+                        observeAchievementFile?.Invoke(iniPath);
+                    }
+                }
+
+                // OnlineFix unlocks only move its Stats.ini counters; Achievements.ini stays empty (#97).
+                foreach (var statsPath in FindAwnStatsFiles(iniPaths, localFolderPath))
+                {
+                    AddExistingPath(paths, statsPath);
+                    observeAchievementFile?.Invoke(statsPath);
                 }
             }
 

@@ -677,13 +677,20 @@ namespace PlayniteAchievements.Providers.Local
                 Dictionary<string, LocalEntry> raw = null;
                 var rawSource = "local save data";
 
-                if (hasAchievementsFile)
+                // OnlineFix writes unlocks only as [Stats] counters and may leave Achievements.ini
+                // empty or absent (#97); CODEX/RUNE keep [UserStats] beside achievements.ini.
+                var awnStatsFiles = hasResolvedLocalFolder
+                    ? FindAwnStatsFiles(iniPaths, localFolderPath)
+                    : new List<string>();
+                if (hasAchievementsFile || awnStatsFiles.Count > 0)
                 {
                     // Keep JSON metadata/icons when present, but let INI override progress fields.
                     // This preserves custom local icon paths (for example img/*.png) even when
                     // achievements.ini exists.
-                    raw = await LoadLocalEntriesAsync(jsonPath, iniPaths).ConfigureAwait(false);
-                    raw = ApplyAwnStatProgress(raw, iniPaths, steamSchemaAppIdInt, game);
+                    raw = hasAchievementsFile
+                        ? await LoadLocalEntriesAsync(jsonPath, iniPaths).ConfigureAwait(false)
+                        : new Dictionary<string, LocalEntry>(StringComparer.OrdinalIgnoreCase);
+                    raw = await ApplyAwnStatProgressAsync(raw, awnStatsFiles, steamSchemaAppIdInt, game, steamSchema).ConfigureAwait(false);
                 }
 
                 if ((raw == null || raw.Count == 0) && hasLumaRegistryEntries)

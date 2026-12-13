@@ -10,7 +10,12 @@
   SKIDROW `achieve.dat`, CreamAPI cfg (7-digit times), SmartSteamEmu `stats.bin`
   (CRC32 names), RAZOR1911, CODEX/TENOKE progress, lenient JSON, GreenLuma
   registry, portable saves named by emulator configs, `Stats.ini` counters linked
-  by the Steam schema. An explicit Achieved=0 must win over an unlock time;
+  by the Steam schema (#97: `LocalSavesProvider.StatLinks.cs`, `AwnStatLinkInference.cs`;
+  OnlineFix `[Stats]` with an empty or absent `Achievements.ini` must still unlock
+  without the Steam appcache, through saved links, games-infos-datas or counter-goal
+  inference, and polling must fingerprint `Stats.ini`; 2026-12-13: Release rebuild,
+  `AwnStatLinkInferenceTests` 7/7, full suite 6442 passed with 2 failures that also fail
+  without the change, bundle replayed on v4.3.4 `3aa3354`; live Playnite check pending). An explicit Achieved=0 must win over an unlock time;
   TENOKE `[STATS]` counters must never become unlocks. Generic file names
   (`achievement`, `stats.bin`, `stats.ini`, `achievement.dat`) only count inside
   their own emulator root or layout (`IsAwnSaveFileAccepted`).

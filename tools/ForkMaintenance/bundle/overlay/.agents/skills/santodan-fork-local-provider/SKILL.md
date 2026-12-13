@@ -16,8 +16,8 @@ read the whole file.
   `LocalSavesProvider.SantodanDiscovery.cs`, `.SantodanOfflineCache.cs`
   (`LocalOfflineSchemaCache.cs`), `.SantodanPolling.cs`, `.SantodanStartupBaseline.cs`,
   `.NativeSources.cs`, `.AwnCompat.cs` (Achievement Watcher Next formats, extra roots,
-  GreenLuma registry, portable saves from emulator configs, `Stats.ini` stat progress),
-  `.AwnPlatforms.cs` (GOG/Ubisoft product-id saves mapped to a Steam schema, SocialClub
+  GreenLuma registry, portable saves from emulator configs), `.StatLinks.cs` + `AwnStatLinkInference.cs`
+  (Stats.ini counters, see below), `.AwnPlatforms.cs` (GOG/Ubisoft product-id saves mapped to a Steam schema, SocialClub
   name-keyed folders, FF7 2013, Ubisoft objective-id remap).
 - AWN compatibility record: `source/Providers/Local/Santodan/AWN_SYNC.md` (last compared AWN
   commit, AWN-to-fork map, deferred items). Update it whenever AWN behavior is ported.
@@ -27,6 +27,14 @@ read the whole file.
   `LocalAchievementIniFileNames` (adds `achiev.ini`, `Achievements.Bin`, `achieve.dat`,
   `CreamAPI.Achievements.cfg`, `stats.ini`, `stats.bin`, `achievement`); every INI-like file is
   parsed by `ParseLocalSaveFileWithAwnFormats`, and `IsAwnSaveFileAccepted` guards generic names.
+- Stats.ini counters (#97): CODEX/RUNE `[UserStats]` and OnlineFix `[Stats]` (OnlineFix keeps
+  `<appid>\Stats\Stats.ini` and leaves `Achievements.ini` empty). `FindAwnStatsFiles` (beside
+  achievements.ini, the folder, its `Stats` subfolder) -> `ApplyAwnStatProgressAsync` (value >= goal
+  unlocks; also runs with no achievements.ini). Links from `ResolveAwnStatLinksAsync`: appcache/GBE
+  (`GetAwnStatLinks`) -> saved `local_schema_cache\stat_links\<appid>.json` -> Nemirtingas
+  games-infos-datas `stats_thresholds` -> `AwnStatLinkInference.Infer` over keyless
+  GetGameAchievements goals (`_<api name>` suffix, or numbered series `stat_N` -> `ACHIEVEMENT_N`;
+  never guesses between two). Polling fingerprints these Stats.ini files. Test: `AwnStatLinkInferenceTests`.
 - Settings model: `source/Providers/Local/LocalSettings.cs` (also holds all fork notification
   and Memories settings), `Santodan/LocalSettings.NativeSources.cs`.
 - Settings UI: `source/Providers/Local/LocalSettingsView.xaml` (+ `.xaml.cs`). Sections:
