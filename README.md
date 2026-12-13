@@ -120,7 +120,8 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Fixed the multiple Local save folders notification opening the `Editor` tab in `Manage Achievements` instead of the `Local Saves & Schema`
 - Added a deep search for native sources: when the standard paths find no unlock or definition file, the install folder is searched recursively (e.g. Forza Horizon PinyonShift's `source\0.1.1\.local\preview\user\achievements\<TITLEID>.toml`), the found path is remembered and searched again if it moves, and **Inspect files** can detect an Xbox 360 or PS3 recomp this way [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 - Fixed Local games storing 0 unlocked achievements in their progress row, even when their achievements show as unlocked
-- Fixed OnlineFix achievements in Stats.ini not unlocking without the Steam client, and not being notified while playing #97
+- Fixed OnlineFix achievements in Stats.ini not unlocking without the Steam client, and not being notified while playing [#97](https://github.com/Santodan/PlayniteAchievements/issues/97)
+- Added the save files to the `Local save folder override` picker, so a single file can be chosen when a folder holds several, and made the file browser show every recognized save file
 
 ## 2026-12-04 - v4.3.4.1
 

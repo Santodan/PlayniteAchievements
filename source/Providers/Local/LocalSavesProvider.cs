@@ -4994,9 +4994,21 @@ namespace PlayniteAchievements.Providers.Local
 
         internal string GetLocalAchievementSourceDisplayPath(Game game, string folderOrFilePath)
         {
-            if (string.IsNullOrWhiteSpace(folderOrFilePath) || File.Exists(folderOrFilePath))
+            if (string.IsNullOrWhiteSpace(folderOrFilePath))
             {
-                return GetExistingPathDisplayCasing(folderOrFilePath) ?? string.Empty;
+                return string.Empty;
+            }
+
+            if (File.Exists(folderOrFilePath))
+            {
+                // An achievements.ini also reads the Stats.ini counters beside it (#97).
+                var filePaths = new List<string> { folderOrFilePath };
+                foreach (var statsPath in FindAwnStatsFiles(filePaths, null))
+                {
+                    AddExistingPath(filePaths, statsPath);
+                }
+
+                return string.Join(" | ", filePaths.Select(GetExistingPathDisplayCasing));
             }
 
             var sourcePaths = new List<string>();
@@ -5004,6 +5016,11 @@ namespace PlayniteAchievements.Providers.Local
             foreach (var iniFileName in LocalAchievementIniFileNames)
             {
                 AddExistingPath(sourcePaths, ResolveAchievementFilePath(folderOrFilePath, iniFileName));
+            }
+
+            foreach (var statsPath in FindAwnStatsFiles(sourcePaths, folderOrFilePath))
+            {
+                AddExistingPath(sourcePaths, statsPath);
             }
 
             if (TryResolveAppId(game, out var appId, out _) && appId > 0)
@@ -5028,7 +5045,7 @@ namespace PlayniteAchievements.Providers.Local
             }
 
             return sourcePaths.Count > 0
-                ? string.Join(" | ", sourcePaths.Select(GetExistingPathDisplayCasing))
+                ? string.Join(" | ", sourcePaths.Distinct(StringComparer.OrdinalIgnoreCase).Select(GetExistingPathDisplayCasing))
                 : GetExistingPathDisplayCasing(folderOrFilePath);
         }
 

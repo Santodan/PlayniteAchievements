@@ -107,6 +107,8 @@ Work through these checks in order:
 
 If multiple folders match and **Warn when multiple folders are detected for the same game** is enabled, a warning is shown. Select the correct folder under **Local Overrides > Local Saves & Schema > Local save folder override**; this also silences that game's warning.
 
+The same list also shows the save files Local can read in each folder. It appears too when a single folder holds more than one, such as OnlineFix's empty `Achievements.ini` beside its `Stats.ini`. Pick a file to make the override read only that file; an `achievements.ini` still reads the `Stats.ini` counters beside it. The file browse button lists every recognized save name, `Stats.ini` included, and opens in the current save folder.
+
 ## A game is detected as the wrong provider
 
 Steam-compatible tools can make a local game look like an ordinary Steam game. Right-click the game and use **Playnite Achievements > Local Saves > Change Provider** to choose **Local**.

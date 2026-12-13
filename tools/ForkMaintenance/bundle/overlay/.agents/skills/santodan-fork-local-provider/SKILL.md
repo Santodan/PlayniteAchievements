@@ -87,7 +87,8 @@ read the whole file.
 - Per game: Manage Achievements > **Local Overrides** tab
   (`source/Views/ManageAchievements/ManageAchievementsOverridesTab.xaml`). Sub-tabs:
   Local Saves & Schema (`source/Views/GameOptionsLocalOverridesSection.xaml`: cached
-  unlock protection, save folder override, refresh on close), Native Sources
+  unlock protection, save folder override, refresh on close; its picker lists each candidate
+  folder plus its save files via `GetLocalSaveFileChoices`, `HasLocalSourceChoices`), Native Sources
   (`GameOptionsNativeSourcesSection.xaml`), Steam (App ID, Steam user, account),
   Epic (Nemirtingas), LumaPlay, RetroAchievements. View model:
   `source/ViewModels/ManageAchievementsViewModel.ForkOverrides.cs`.

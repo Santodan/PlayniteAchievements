@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-13T10:42:19.9967591Z",
+    "generatedUtc":  "2026-12-13T10:55:05.3385372Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "FC9B1C2C3311BA79B7ABA4382004C12C7DF25488E20E12AC5718797917F0A280"
+                             "sha256":  "9533E787B28BB97DBC64B4760ED1455F8A6FDA273FEFCC852AAB79DC26BD5283"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -118,7 +118,7 @@
                          },
                          {
                              "path":  "LOCAL_PROVIDER_TROUBLESHOOTING.md",
-                             "sha256":  "B4DFB55CC98732C5FBF31F63AC5A081D8B6F173280E19AA288C070F7566386A0"
+                             "sha256":  "72C16A61993BFC108751D8CF557D7D275F268CB0E397DF9E47DA3DEC05E25A63"
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
@@ -190,7 +190,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/LocalSavesProvider.cs",
-                             "sha256":  "C71488734B3D4B8421AC2F0DCF1E8ACB93176802C0FC3FB6B3C4F5591DA2FDAD"
+                             "sha256":  "59D3AFC6E34F8B2936CBEECD21FD071091E746352355A1B57C203DF7696E38FE"
                          },
                          {
                              "path":  "source/Providers/Local/LocalSettings.cs",
@@ -246,7 +246,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanDiscovery.cs",
-                             "sha256":  "BD1885CD1853C2AE01A3E594B55A480344A091FC0707673D24ED7F89AB49C515"
+                             "sha256":  "7702EB38D1E354FF985686FC78893EA0C9BA6D6E42B6ECBD832A5AABE02F5891"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanOfflineCache.cs",
@@ -658,7 +658,7 @@
                          },
                          {
                              "path":  "source/ViewModels/ManageAchievementsViewModel.ForkOverrides.cs",
-                             "sha256":  "1F8387A0E27A91C6D62CA9EBAE0AF458CCF8800E2519516778C53BDA6019946D"
+                             "sha256":  "7C90B79F1E22DDA337B3D105214B06D69785B7321F553A8F03D15292CED231A0"
                          },
                          {
                              "path":  "source/ViewModels/ManageAchievementsViewModel.NativeSources.cs",
@@ -678,7 +678,7 @@
                          },
                          {
                              "path":  "source/Views/GameOptionsLocalOverridesSection.xaml",
-                             "sha256":  "4090DD87BAB8B1E65C5E959607F275D809986FE32D9758709D36E5897D95050C"
+                             "sha256":  "6858BF2EAD8031D5A3E3B8C69C5559468AA9523572DA7219424D9E8E23015D14"
                          },
                          {
                              "path":  "source/Views/GameOptionsLocalOverridesSection.xaml.cs",

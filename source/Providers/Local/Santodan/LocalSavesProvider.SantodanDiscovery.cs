@@ -42,5 +42,58 @@ namespace PlayniteAchievements.Providers.Local
             isAmbiguous = result.Ambiguous;
             return result.Resolved;
         }
+
+        // Every save file Local can read in a folder (or beside a file), for the per-game picker:
+        // a folder holding several (OnlineFix's empty Achievements.ini and its Stats.ini, #97)
+        // lets the user point the override at the one file that should be read.
+        internal IReadOnlyList<string> GetLocalSaveFileChoices(string folderOrFilePath)
+        {
+            string folder;
+            try
+            {
+                folder = System.IO.File.Exists(folderOrFilePath) ? System.IO.Path.GetDirectoryName(folderOrFilePath) : folderOrFilePath;
+                if (string.IsNullOrWhiteSpace(folder) || !System.IO.Directory.Exists(folder))
+                {
+                    return System.Array.Empty<string>();
+                }
+            }
+            catch (System.Exception ex) when (ex is System.ArgumentException || ex is System.NotSupportedException || ex is System.IO.PathTooLongException)
+            {
+                return System.Array.Empty<string>();
+            }
+
+            var files = new List<string>();
+            AddExistingPath(files, ResolveAchievementFilePath(folder, "achievements.json"));
+            foreach (var iniFileName in LocalAchievementIniFileNames)
+            {
+                AddExistingPath(files, ResolveAchievementFilePath(folder, iniFileName));
+            }
+
+            foreach (var statsPath in FindAwnStatsFiles(files, folder))
+            {
+                AddExistingPath(files, statsPath);
+            }
+
+            return files
+                .Select(GetExistingPathDisplayCasing)
+                .Distinct(System.StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        // OpenFileDialog filter listing every save file name Local recognizes.
+        internal static string LocalSaveFileDialogFilter
+        {
+            get
+            {
+                var names = new[] { "achievements.json" }
+                    .Concat(LocalAchievementIniFileNames)
+                    .Concat(new[] { "Stats.ini" })
+                    .Distinct(System.StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                var pattern = string.Join(";", names);
+                return "Achievement save files (" + pattern + ")|" + pattern +
+                    "|JSON files (*.json)|*.json|INI files (*.ini)|*.ini|All files (*.*)|*.*";
+            }
+        }
     }
 }

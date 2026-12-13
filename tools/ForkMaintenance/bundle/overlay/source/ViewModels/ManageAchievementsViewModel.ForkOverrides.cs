@@ -55,6 +55,7 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
         private IReadOnlyList<string> _localFolderCandidates = Array.Empty<string>();
         private string _selectedAmbiguousFolder;
         private bool _hasAmbiguousLocalFolders;
+        private bool _hasLocalSourceChoices;
         private bool _hasLocalSteamAppIdOverride;
         private string _localSteamAppIdOverrideValue = string.Empty;
         private string _localSteamAppIdOverrideInput = string.Empty;
@@ -121,7 +122,10 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
         public string LocalFolderOverrideInput { get => _localFolderOverrideInput; set { if (SetValueAndReturn(ref _localFolderOverrideInput, value ?? string.Empty)) RaiseForkOverrideCommandStates(); } }
         public string LocalFolderAutoPath { get => _localFolderAutoPath; private set { if (SetValueAndReturn(ref _localFolderAutoPath, value ?? string.Empty)) OnPropertyChanged(nameof(LocalFolderStatusText)); } }
         public IReadOnlyList<string> LocalFolderCandidates { get => _localFolderCandidates; private set => SetValue(ref _localFolderCandidates, value ?? Array.Empty<string>()); }
-        public string SelectedAmbiguousFolder { get => _selectedAmbiguousFolder; set { if (SetValueAndReturn(ref _selectedAmbiguousFolder, value) && !string.IsNullOrWhiteSpace(value)) { LocalFolderOverrideInput = value; if (Directory.Exists(value)) TrySetLocalFolderOverride(value); } } }
+        public string SelectedAmbiguousFolder { get => _selectedAmbiguousFolder; set { if (SetValueAndReturn(ref _selectedAmbiguousFolder, value) && !string.IsNullOrWhiteSpace(value)) { LocalFolderOverrideInput = value; if (Directory.Exists(value) || File.Exists(value)) TrySetLocalFolderOverride(value); } } }
+        // The picker also shows when one folder holds several save files (OnlineFix's empty
+        // Achievements.ini beside its Stats.ini, #97), so the override can name one file.
+        public bool HasLocalSourceChoices { get => _hasLocalSourceChoices; private set => SetValue(ref _hasLocalSourceChoices, value); }
         public bool HasAmbiguousLocalFolders { get => _hasAmbiguousLocalFolders; private set { if (SetValueAndReturn(ref _hasAmbiguousLocalFolders, value)) OnPropertyChanged(nameof(LocalFolderStatusText)); } }
         public string LocalFolderStatusText
         {
@@ -499,7 +503,8 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
             if (localProvider != null && game != null && localProvider.TryGetResolvedFolderInfo(game, out var selectedFolder, out var candidates, out var isFolderOverridden, out var isAmbiguousFolder))
             {
                 LocalSavesProvider.TryGetFolderOverride(_gameId, out var configuredFolder); HasLocalFolderOverride = isFolderOverridden; LocalFolderOverrideValue = isFolderOverridden ? configuredFolder : string.Empty; LocalFolderOverrideInput = isFolderOverridden ? configuredFolder : string.Empty; LocalFolderAutoPath = localProvider.GetLocalAchievementSourceDisplayPath(game, selectedFolder);
-                HasAmbiguousLocalFolders = isAmbiguousFolder; LocalFolderCandidates = candidates ?? Array.Empty<string>();
+                HasAmbiguousLocalFolders = isAmbiguousFolder; LocalFolderCandidates = BuildLocalSourceChoices(localProvider, candidates != null && candidates.Count > 0 ? candidates : new[] { selectedFolder });
+                HasLocalSourceChoices = isAmbiguousFolder || LocalFolderCandidates.Count(File.Exists) > 1;
                 SetValue(
                     ref _selectedAmbiguousFolder,
                     isFolderOverridden && LocalFolderCandidates.Any(candidate => string.Equals(candidate, selectedFolder, StringComparison.OrdinalIgnoreCase)) ? selectedFolder : null,
@@ -507,11 +512,13 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
             }
             else if (LocalSavesProvider.TryGetFolderOverride(_gameId, out var folder))
             {
-                HasLocalFolderOverride = true; LocalFolderOverrideValue = folder; LocalFolderOverrideInput = folder; LocalFolderAutoPath = localProvider?.GetLocalAchievementSourceDisplayPath(game, folder) ?? folder; HasAmbiguousLocalFolders = false; LocalFolderCandidates = Array.Empty<string>(); SelectedAmbiguousFolder = null;
+                HasLocalFolderOverride = true; LocalFolderOverrideValue = folder; LocalFolderOverrideInput = folder; LocalFolderAutoPath = localProvider?.GetLocalAchievementSourceDisplayPath(game, folder) ?? folder; HasAmbiguousLocalFolders = false;
+                LocalFolderCandidates = BuildLocalSourceChoices(localProvider, new[] { folder }); HasLocalSourceChoices = LocalFolderCandidates.Count(File.Exists) > 1;
+                SetValue(ref _selectedAmbiguousFolder, LocalFolderCandidates.FirstOrDefault(candidate => string.Equals(candidate, folder, StringComparison.OrdinalIgnoreCase)), nameof(SelectedAmbiguousFolder));
             }
             else
             {
-                HasLocalFolderOverride = false; LocalFolderOverrideValue = string.Empty; LocalFolderOverrideInput = string.Empty; LocalFolderAutoPath = string.Empty; HasAmbiguousLocalFolders = false; LocalFolderCandidates = Array.Empty<string>(); SelectedAmbiguousFolder = null;
+                HasLocalFolderOverride = false; LocalFolderOverrideValue = string.Empty; LocalFolderOverrideInput = string.Empty; LocalFolderAutoPath = string.Empty; HasAmbiguousLocalFolders = false; LocalFolderCandidates = Array.Empty<string>(); HasLocalSourceChoices = false; SelectedAmbiguousFolder = null;
             }
             var localSettings = ProviderRegistry.Settings<LocalSettings>();
             LocalRefreshOnGameCloseGlobalValue = localSettings?.RefreshAchievementsOnGameClose == true;
@@ -574,7 +581,43 @@ namespace PlayniteAchievements.ViewModels.ManageAchievements
         private void ApplyLocalFolderOverride() { var p = (LocalFolderOverrideInput ?? string.Empty).Trim(); if (string.IsNullOrWhiteSpace(p)) { ShowWarning("LOCPlayAch_GameOptions_LocalFolder_Invalid", "Please enter a valid local save folder or achievement file path."); return; } var game = _playniteApi?.Database?.Games?.Get(_gameId); var expanded = LocalSavesProvider.ExpandFolderPaths(_playniteApi, game, p).FirstOrDefault(); if (string.IsNullOrWhiteSpace(expanded)) { ShowWarning("LOCPlayAch_GameOptions_LocalFolder_Invalid", "The path contains an unknown variable or requires game details that are not available."); return; } if (!PlayniteAchievements.Common.PathExpansion.IsCustomFolderTemplate(p) && !Directory.Exists(expanded) && !File.Exists(expanded)) { ShowWarning("LOCPlayAch_GameOptions_LocalFolder_NotFound", "The selected local save folder or achievement file does not exist."); return; } if (TrySetLocalFolderOverride(p)) Reload(); }
         private void ClearLocalFolderOverride() { if (TryClearLocalFolderOverride()) Reload(); }
         private void BrowseLocalFolderOverride() { var p = _playniteApi?.Dialogs?.SelectFolder(); if (!string.IsNullOrWhiteSpace(p)) LocalFolderOverrideInput = p; }
-        private void BrowseLocalAchievementFileOverride() { var d = new OpenFileDialog { Filter = "Achievement files (achievements.json;achievements.ini;user_stats.ini;tenoke.ini)|achievements.json;achievements.ini;user_stats.ini;tenoke.ini|JSON files (*.json)|*.json|INI files (*.ini)|*.ini|All files (*.*)|*.*", CheckFileExists = true, Multiselect = false }; if (d.ShowDialog() == true) LocalFolderOverrideInput = d.FileName; }
+        private void BrowseLocalAchievementFileOverride() { var d = new OpenFileDialog { Filter = LocalSavesProvider.LocalSaveFileDialogFilter, CheckFileExists = true, Multiselect = false }; var start = CurrentLocalSourceDirectory(); if (start != null) d.InitialDirectory = start; if (d.ShowDialog() == true) LocalFolderOverrideInput = d.FileName; }
+
+        // Each candidate folder followed by the save files Local can read in it.
+        private static IReadOnlyList<string> BuildLocalSourceChoices(LocalSavesProvider localProvider, IEnumerable<string> folders)
+        {
+            var choices = new List<string>();
+            void Add(string path) { if (!string.IsNullOrWhiteSpace(path) && !choices.Contains(path, StringComparer.OrdinalIgnoreCase)) choices.Add(path); }
+            foreach (var entry in folders ?? Enumerable.Empty<string>())
+            {
+                if (string.IsNullOrWhiteSpace(entry)) continue;
+                string folder;
+                try { folder = File.Exists(entry) ? Path.GetDirectoryName(entry) : entry; }
+                catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException) { continue; }
+                Add(folder);
+                foreach (var file in localProvider?.GetLocalSaveFileChoices(folder) ?? Array.Empty<string>()) Add(file);
+                if (File.Exists(entry)) Add(entry);
+            }
+
+            return choices;
+        }
+
+        // The folder the file dialog opens in: the override, else the folder in use.
+        private string CurrentLocalSourceDirectory()
+        {
+            foreach (var path in new[] { LocalFolderOverrideInput, SelectedAmbiguousFolder, LocalFolderCandidates.FirstOrDefault() })
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(path)) continue;
+                    if (Directory.Exists(path)) return path;
+                    if (File.Exists(path)) return Path.GetDirectoryName(path);
+                }
+                catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException) { }
+            }
+
+            return null;
+        }
         private void RefreshLocalFolderCandidates() { var game = _playniteApi?.Database?.Games?.Get(_gameId); var localProvider = _refreshService?.Providers?.OfType<LocalSavesProvider>().FirstOrDefault(); if (game == null || localProvider == null) return; localProvider.ResetLocalFolderDiscovery(game); RefreshLocalOverrides(game); }
         private bool TrySetLocalFolderOverride(string p) { if (!LocalSavesProvider.TrySetFolderOverride(_gameId, p, CurrentGameName, _persistSettingsForUi, _logger)) return false; EnsurePlatformOverrideIsLocal(); _achievementOverridesService?.ClearGameData(_gameId, CurrentGameName); TriggerRefreshForProvider(LocalProviderKey); return true; }
         private bool TryClearLocalFolderOverride() { if (!LocalSavesProvider.TryClearFolderOverride(_gameId, CurrentGameName, _persistSettingsForUi, _logger)) return false; _achievementOverridesService?.ClearGameData(_gameId, CurrentGameName); TriggerRefreshForProvider(LocalProviderKey); return true; }

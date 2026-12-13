@@ -60,10 +60,10 @@
                         Padding="12,6"
                         Margin="0,8,0,0" />
 
-                <!-- Show ComboBox for ambiguous folder selection -->
-                <StackPanel Visibility="{Binding HasAmbiguousLocalFolders, Converter={StaticResource BoolToVis}}"
+                <!-- Choose among ambiguous folders, or among the save files of one folder (#97) -->
+                <StackPanel Visibility="{Binding HasLocalSourceChoices, Converter={StaticResource BoolToVis}}"
                         Margin="0,6,0,0">
-                    <TextBlock Text="Select the correct folder:"
+                    <TextBlock Text="Select the correct folder or save file:"
                            Foreground="{DynamicResource TextBrush}"
                            Opacity="0.75"
                            Margin="0,0,0,4" />
