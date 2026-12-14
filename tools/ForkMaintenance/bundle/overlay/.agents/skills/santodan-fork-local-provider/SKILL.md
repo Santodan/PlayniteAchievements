@@ -114,6 +114,9 @@ Options and defaults: `source/Views/Settings/General/ForkPerformanceSettingsSect
 
 - Separate save-source identity from Steam schema identity. An explicit App ID override
   beats links/notes for schema selection.
+- Without an App ID, refresh still resolves install and name-keyed save folders (null
+  `appId` to `TryResolveLocalFolder`); `TryGetResolvedFolderInfo` (the per-game picker)
+  must do the same, or the picker and its Refresh stay empty.
 - LumaPlay: `TryGetConfiguredLumaPlayAppId` (forced Uplay App ID, then `LumaPlay.ini`
   `UplayGameID`) keys the `HKCU\SOFTWARE\LumaPlay` registry unlocks only. It must not set
   `isSchemaAppIdForced`; the Steam schema comes from `UplaySteamTable`, then the name

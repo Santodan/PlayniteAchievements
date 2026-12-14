@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-13T10:55:05.3385372Z",
+    "generatedUtc":  "2026-12-14T17:21:48.7800059Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "9533E787B28BB97DBC64B4760ED1455F8A6FDA273FEFCC852AAB79DC26BD5283"
+                             "sha256":  "DA7438C796C1490D363BD626F58BFE921103396D721AE4682B125F4DCAF02C28"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -190,7 +190,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/LocalSavesProvider.cs",
-                             "sha256":  "59D3AFC6E34F8B2936CBEECD21FD071091E746352355A1B57C203DF7696E38FE"
+                             "sha256":  "F5072E8E7462E874C57FB1455BC8DB9EC9B266BB8D62B51FA0E16F66A7DFBD84"
                          },
                          {
                              "path":  "source/Providers/Local/LocalSettings.cs",

@@ -599,6 +599,8 @@ Primary fork areas:
   `Achievements.ini` + `Stats.ini`); choosing a file sets a file override. The file
   browser filter lists every recognized save name, `Stats.ini` included, and opens in
   the current save folder; the source path display includes the `Stats.ini` read.
+- A game without a resolvable App ID still fills that dropdown (and its Refresh) from
+  install and name-keyed save folders (e.g. `GSE Saves`), matching what refresh reads.
 - Nested steam_settings folders beneath the installation directory are detected,
   including their settings/stats subfolders; multiple matching locations appear in
   the dropdown. Excluded paths and directory links are skipped by the nested search.

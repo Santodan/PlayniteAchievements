@@ -4933,14 +4933,15 @@ namespace PlayniteAchievements.Providers.Local
             isOverridden = false;
             isAmbiguous = false;
 
-            if (!TryResolveAppId(game, out var appId, out _))
-            {
-                return false;
-            }
+            // Without an App ID the refresh still finds install and name-keyed save folders
+            // (GSE Saves, ...), so the picker must resolve the same way instead of giving up.
+            var appIdText = TryResolveAppId(game, out var appId, out _)
+                ? appId.ToString(CultureInfo.InvariantCulture)
+                : null;
 
             var resolved = TryResolveLocalFolder(
                 game,
-                appId.ToString(CultureInfo.InvariantCulture),
+                appIdText,
                 out selectedFolderPath,
                 out candidateFolders,
                 out isOverridden,

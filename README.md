@@ -122,6 +122,7 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Fixed Local games storing 0 unlocked achievements in their progress row, even when their achievements show as unlocked
 - Fixed OnlineFix achievements in Stats.ini not unlocking without the Steam client, and not being notified while playing [#97](https://github.com/Santodan/PlayniteAchievements/issues/97)
 - Added the save files to the `Local save folder override` picker, so a single file can be chosen when a folder holds several, and made the file browser show every recognized save file
+- Fixed the `Local save folder override` picker and its refresh button staying empty for games without a Steam App ID, even when a save folder was found
 
 ## 2026-12-04 - v4.3.4.1
 
