@@ -117,12 +117,18 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+## 2026-12-14 - v4.3.4.2
+
 - Fixed the multiple Local save folders notification opening the `Editor` tab in `Manage Achievements` instead of the `Local Saves & Schema`
 - Added a deep search for native sources: when the standard paths find no unlock or definition file, the install folder is searched recursively (e.g. Forza Horizon PinyonShift's `source\0.1.1\.local\preview\user\achievements\<TITLEID>.toml`), the found path is remembered and searched again if it moves, and **Inspect files** can detect an Xbox 360 or PS3 recomp this way [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 - Fixed Local games storing 0 unlocked achievements in their progress row, even when their achievements show as unlocked
 - Fixed OnlineFix achievements in Stats.ini not unlocking without the Steam client, and not being notified while playing [#97](https://github.com/Santodan/PlayniteAchievements/issues/97)
 - Added the save files to the `Local save folder override` picker, so a single file can be chosen when a folder holds several, and made the file browser show every recognized save file
 - Fixed the `Local save folder override` picker and its refresh button staying empty for games without a Steam App ID, even when a save folder was found
+- Added native sources from Achievement Watcher Next 3.13: the Prototype ProtoAchievements mod, the Grand Theft Auto VI Meritline mod, the EVAC collection launcher (its PS4 and Xbox 360 games), the Gears of War COGBox collection, and RecompLauncher's own achievements for the ports it installs
+- Added XEXRecomp's `hdd\achievements.bin` (Saints Row), GOW3rehooked, Lantern Engine (Bloodborne) and the xlive-steamworks bridge to the Xbox 360, PS4 and Games for Windows - LIVE native sources
+- Fixed Forza Horizon ReImagined, the Uncharted ports that dump each game on its own, and PS3 recomp ports that keep their trophy set beside the unlocks or copy it to `dev_hdd0` not finding their achievements
+- Fixed a RUNE save that keeps an achievement under two spellings showing it as locked
 
 ## 2026-12-04 - v4.3.4.1
 
@@ -138,6 +144,10 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - v4.3.3 merge
 - Fixed Local achievement names and descriptions falling back to English from the Steam appcache schema [#96](https://github.com/Santodan/PlayniteAchievements/issues/96)
 
+
+## Old Changelogs
+<details>
+
 ## 2026-11-24 - v4.3.2.1
 
 - v4.3.2 merge
@@ -150,9 +160,6 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Added `Local` progress from `Stats.ini` counters and portable saves named by the game's emulator config files
 - Fixed the `SmartSteamEmu`, `SKIDROW` and `CreamAPI` folders being scanned but never read, and the shared `EMPRESS` folder path
 - Fixed `LumaPlay` achievements not combining registry unlocks with the full achievement list [#95](https://github.com/Santodan/PlayniteAchievements/issues/95)
-
-## Old Changelogs
-<details>
 
 ## 2026-11-17 - v4.2.1.2
 
