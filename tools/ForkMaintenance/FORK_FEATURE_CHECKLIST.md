@@ -136,6 +136,16 @@
   in live Playnite when game files are available. Automated fixtures and a build
   do not establish live-game compatibility. XEX extraction, Kyty .zar archives
   and automatic patch installation remain outside the implemented scope.
+- AWN 3.13 additions (`NativeSourceReader.AwnPorts.cs`, recorded in `AWN_SYNC.md`):
+  sources `protoachievements`, `meritline` (bundled lists in
+  `NativePortDefinitions.json`), `evac`, `cogbox` and `recomplauncher` (detected
+  last, only when no other reader claims the install); XEXRecomp
+  `hdd\achievements.bin`, GOW3rehooked, Lantern Engine, Uncharted own dumps and
+  `(ucN)` log headers, PS3 sets beside the JSON or in `dev_hdd0`, the
+  xlive-steamworks bridge and the Forza Horizon ReImagined `reimagined` layout
+  (`NativeX360Ports.json` regenerated from AWN). Collection games are picked by the
+  collection-game field or the Playnite name. RUNE spelling twins never relock an
+  unlocked entry (`ApplyIniField`). Fixtures: `NativeSourceAwnPortsTests`.
 
 ## Local refresh completion and automatic capstones - 2026-11-07
 

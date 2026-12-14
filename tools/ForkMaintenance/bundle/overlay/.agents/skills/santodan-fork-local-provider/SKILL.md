@@ -45,7 +45,11 @@ read the whole file.
 - Native consoles/ports: `source/Providers/Local/Santodan/NativeSources/`
   (`NativeSourceReader.cs`, `NativeTrophyReader.cs`, `NativeLocation*.cs`,
   `NativeX360PortTable.cs` + `NativeX360Ports.json` (Xbox 360 recomp port table, re:Blue bonus),
-  `NativeXllnReader.cs` (Games for Windows - LIVE / XLiveLessNess, SPA definitions),
+  `NativeXllnReader.cs` (Games for Windows - LIVE / XLiveLessNess, SPA definitions; the
+  xlive-steamworks bridge via `xlive_steamworks.json`), `NativeSourceReader.AwnPorts.cs` (AWN 3.13:
+  sources `protoachievements`, `meritline`, `evac`, `cogbox`, `recomplauncher`; XEXRecomp
+  `hdd\achievements.bin`, GOW3rehooked, Lantern, Uncharted own dumps, PS3 sets beside the JSON;
+  collection games picked by `CollectionGame` or the Playnite name; `NativeSourceResult.Port` marks the layout),
   `NativeSourcesSettingsView.cs`, `NativePortDefinitions.json`, icons and licenses).
   The user doc is `NATIVE_SOURCES_GUIDE.md`. Keep the license/attribution files.
 - PS3 Recomp saves (`NativeSourceReader.Ps3Saves`): the `installer/launch.txt` folder (`cwd=`,

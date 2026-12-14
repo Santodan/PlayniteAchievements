@@ -18,11 +18,18 @@ namespace PlayniteAchievements.Providers.Local
         internal sealed class XllnInstall
         {
             public string Exe, Config, TitleId;
+            // xlive-steamworks: a bridge replacing xlive.dll with Steam's; its JSON names the title and
+            // the storage folder, and the executable carrying that title's list is found on read.
+            public bool Bridge;
+            public string StorageDir;
         }
+
+        internal const string BridgeConfig = "xlive_steamworks.json";
 
         internal static XllnInstall Find(string root)
         {
             if (string.IsNullOrWhiteSpace(root) || !File.Exists(Path.Combine(root, "xlive.dll"))) return null;
+            if (File.Exists(Path.Combine(root, BridgeConfig))) return FindBridge(root);
             foreach (var config in NativeSourceReader.Files(root, "*.exe.cfg", 0))
             {
                 var exe = config.Substring(0, config.Length - 4);
@@ -31,6 +38,96 @@ namespace PlayniteAchievements.Providers.Local
                 if (title != null) return new XllnInstall { Exe = exe, Config = config, TitleId = title };
             }
             return null;
+        }
+
+        // xlive_steamworks.json (AWN xlln.js inspectBridge): title.title_id as a number or a decimal/0x
+        // string, storage.local_dir (xlive-storage by default) relative to the game; a bridge keeping
+        // no local achievements (achievements.local_fallback = false) is not read.
+        private static XllnInstall FindBridge(string root)
+        {
+            var config = Path.Combine(root, BridgeConfig);
+            try
+            {
+                if (new FileInfo(config).Length > 1024 * 1024) return null;
+                var json = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(config).TrimStart('\uFEFF'));
+                var raw = json["title"]?["title_id"];
+                long title;
+                if (raw == null) return null;
+                if (raw.Type == Newtonsoft.Json.Linq.JTokenType.Integer) title = (long)raw;
+                else
+                {
+                    var text = (string)raw ?? "";
+                    if (Regex.IsMatch(text, "^0x[0-9a-f]{1,8}$", RegexOptions.IgnoreCase)) title = Convert.ToInt64(text.Substring(2), 16);
+                    else if (!Regex.IsMatch(text, "^\\d{1,10}$") || !long.TryParse(text, out title)) return null;
+                }
+                if (title <= 0 || title > 0xFFFFFFFFL) return null;
+                if ((bool?)json["achievements"]?["local_fallback"] == false) return null;
+                var storage = (string)json["storage"]?["local_dir"];
+                storage = string.IsNullOrWhiteSpace(storage) ? "xlive-storage" : storage.Trim();
+                if (storage.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return null;
+                return new XllnInstall { Bridge = true, Config = config, TitleId = title.ToString("X8"), StorageDir = Path.GetFullPath(Path.Combine(root, storage)) };
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is Newtonsoft.Json.JsonException || ex is ArgumentException || ex is FormatException || ex is InvalidCastException || ex is NotSupportedException)
+            { return null; }
+        }
+
+        private static readonly Dictionary<string, string> SpaTitles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // The executable beside the bridge whose SPA carries the title its JSON names; null when none does.
+        internal static string BridgeExecutable(string root, string titleId)
+        {
+            foreach (var exe in NativeSourceReader.Files(root, "*.exe", 0).Take(32))
+            {
+                var info = new FileInfo(exe);
+                if (info.Length > MaxExecutableBytes) continue;
+                var key = exe + "|" + info.Length + "|" + info.LastWriteTimeUtc.Ticks;
+                string title;
+                lock (SpaTitles)
+                {
+                    if (!SpaTitles.TryGetValue(key, out title))
+                    {
+                        try { var parsed = ParseSpa(ExtractSpa(File.ReadAllBytes(exe))); title = parsed.Achievements.Count > 0 ? parsed.TitleId ?? "" : ""; }
+                        catch (Exception ex) when (ex is InvalidDataException || ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException) { title = ""; }
+                        if (SpaTitles.Count > 256) SpaTitles.Clear();
+                        SpaTitles[key] = title;
+                    }
+                }
+                if (title.Equals(titleId, StringComparison.OrdinalIgnoreCase)) return exe;
+            }
+            return null;
+        }
+
+        // The bridge's offline state (<storage>/xlive) and each signed-in profile's (<storage>/<xuid>/xlive), newest first.
+        internal static List<string> BridgeStateFiles(string storageDir)
+        {
+            var files = new List<string> { Path.Combine(storageDir, "xlive", "achievements.bin") };
+            try
+            {
+                if (Directory.Exists(storageDir))
+                    files.AddRange(Directory.EnumerateDirectories(storageDir).Take(64)
+                        .Where(d => Regex.IsMatch(Path.GetFileName(d), "^\\d{1,10}$") && long.Parse(Path.GetFileName(d)) <= 0xFFFFFFFFL)
+                        .Select(d => Path.Combine(d, "xlive", "achievements.bin")));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return files.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).ToList();
+        }
+
+        // The bridge's achievements.bin: "XLSA", then 12-byte records (u32 id, u64 unix seconds), all
+        // little-endian. Anything else is a file being written and is refused, never half read.
+        internal static Dictionary<string, DateTime?> ParseBridgeState(byte[] buffer)
+        {
+            if (buffer == null || buffer.Length > 1024 * 1024 || buffer.Length < 4 || (buffer.Length - 4) % 12 != 0 || BitConverter.ToUInt32(buffer, 0) != 0x41534c58)
+                throw new InvalidDataException("xlive-steamworks achievements.bin is not an XLSA file of whole records.");
+            var unlocked = new Dictionary<string, DateTime?>();
+            for (var at = 4; at < buffer.Length; at += 12)
+            {
+                var id = BitConverter.ToUInt32(buffer, at).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var seconds = BitConverter.ToUInt64(buffer, at + 4);
+                var time = seconds > 0 && seconds < 253402300800UL ? NativeSourceReader.Unix(seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null;
+                if (!unlocked.TryGetValue(id, out var previous) || (time.HasValue && (!previous.HasValue || time < previous))) unlocked[id] = time ?? previous;
+            }
+            return unlocked;
         }
 
         // <titleid> of the XML config, which may be UTF-16 with or without a byte order mark.

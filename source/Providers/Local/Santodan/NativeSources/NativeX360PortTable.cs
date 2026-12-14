@@ -13,6 +13,9 @@ namespace PlayniteAchievements.Providers.Local
     internal sealed class NativeX360Port
     {
         public string Name, Layout, App, UserFolder, Legacy, LocalFallback, AchFile, AppFolder, Mods;
+        // A launcher that builds the game into <data folder>\runtime (Forza Horizon ReImagined): its
+        // folder under %LOCALAPPDATA% and the settings file in %APPDATA% that can move it.
+        public string LauncherFolder, LauncherConfig;
         public string[] TitleIds = new string[0], Exes = new string[0], Portable, SaveSetting, ProfileFolders;
         public bool Fixed, Release, Profiles;
         public int Records;
@@ -50,6 +53,7 @@ namespace PlayniteAchievements.Providers.Local
                         Name = (string)t["name"], Layout = (string)t["layout"], App = (string)t["app"], UserFolder = (string)t["userFolder"],
                         Legacy = (string)t["legacy"], LocalFallback = (string)t["localFallback"], AchFile = (string)t["achFile"],
                         AppFolder = (string)t["appFolder"], Mods = (string)t["mods"],
+                        LauncherFolder = (string)t["launcherHome"]?["folder"], LauncherConfig = (string)t["launcherHome"]?["config"],
                         TitleIds = List(t["titleIds"]) ?? new string[0], Exes = List(t["exes"]) ?? new string[0],
                         Portable = List(t["portable"]), SaveSetting = List(t["saveSetting"]), ProfileFolders = List(t["profileFolders"]),
                         Fixed = (bool?)t["fixed"] == true, Release = (bool?)t["release"] == true, Profiles = (bool?)t["profiles"] == true,
@@ -60,10 +64,19 @@ namespace PlayniteAchievements.Providers.Local
             }
         }
 
-        // The port an install folder holds, by its executables; null when none is known.
+        // The port an install folder holds, by its executables; null when none is known. A launcher's
+        // data folder (ForzaReImagined) stands for the game it built into its runtime folder.
         internal static NativeX360Match Find(string install)
         {
             if (string.IsNullOrWhiteSpace(install) || !Directory.Exists(install)) return null;
+            var match = FindIn(install);
+            if (match != null) return match;
+            var runtime = Path.Combine(install, "runtime");
+            return All.Any(p => p.LauncherFolder != null) && Directory.Exists(runtime) ? FindIn(runtime) : null;
+        }
+
+        private static NativeX360Match FindIn(string install)
+        {
             HashSet<string> exes;
             try { exes = new HashSet<string>(Directory.EnumerateFiles(install, "*.exe").Select(Path.GetFileName), StringComparer.OrdinalIgnoreCase); }
             catch (IOException) { return null; }
@@ -212,6 +225,18 @@ namespace PlayniteAchievements.Providers.Local
                         files.Add(TomlIn(Path.Combine(state, "user"), titleId));
                         files.AddRange(Subfolders(state).Where(d => Path.GetFileName(d).StartsWith("user-", StringComparison.OrdinalIgnoreCase)).Select(d => TomlIn(d, titleId)));
                     }
+                    return files;
+                case "reimagined":
+                    // ReImagined starts the game with its data folder (the one above runtime) as the user
+                    // root, or a xenia-<XUID> folder in it for a profile copied from Xenia; 0.1 releases and
+                    // the game started on its own keep Documents\forza (AWN x360Ports.js reimaginedTarget).
+                    var home = Path.GetFileName(install.TrimEnd('\\', '/')).Equals("runtime", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(install.TrimEnd('\\', '/')) : null;
+                    if (home != null)
+                    {
+                        files.Add(TomlIn(home, titleId));
+                        files.AddRange(Subfolders(home).Where(d => Regex.IsMatch(Path.GetFileName(d), "^xenia-[0-9a-fA-F]{16}$")).Select(d => TomlIn(d, titleId)));
+                    }
+                    if (!string.IsNullOrWhiteSpace(Documents)) files.Add(TomlIn(Path.Combine(Documents, "forza"), titleId));
                     return files;
                 case "estacado":
                     var inGame = Path.Combine(install, "runtime_data", "content", "achievements", titleId + ".toml");

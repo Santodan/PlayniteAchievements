@@ -66,8 +66,11 @@ namespace PlayniteAchievements.Providers.Local
             Option("auto", "Automatic detection", "Detect from this game's install folder. Select a source and paths below when detection is ambiguous."),
             Option("kytyps5", "KytyPS5", "Kyty root: _Trophies/<title>/trophies_<user>_<service>.json. Schema: game/sce_sys/trophy2/trophyNN.ucp. Select the exact save and UCP if several users or sets exist."),
             Option("ps3recomp", "PS3 Recomp", "Save: NPWRnnnnn.json in gamedata/trophies, user/trophies or the folder installer/launch.txt declares. Schema: PS3_GAME/TROPDIR/<NPWR>/TROPHY.TRP. Unlock time: timestamp (Unix) or tick (microseconds since 0001)."),
-            Option("ps4recomp", "PS4 Recomp", "Save: trophies.log, last_run.log, unlocked.txt, or trophy/trophyNN.txt. Schema: sce_sys/trophy/trophyNN.trp, extracted TROP.XML, or trophies.tsv. Select one trophy set per Playnite game."),
-            Option("x360recomp", "Xbox 360 Recomp / ReXGlue", "Save: achievements/<TITLEID>.toml, Achievements/<TITLEID>/<XUID>.tsv, or SaveData/Achievements.json. Also searches Documents/<game>/achievements. Select a profile file when several exist. Schema: JSON achievement definitions or an extracted trophy/achievement list."),
+            Option("ps4recomp", "PS4 Recomp", "Save: trophies.log, last_run.log, unlocked.txt, or trophy/trophyNN.txt; GOW3rehooked: _rehooked_/saves/trophies.txt beside eboot.bin; Lantern Engine (Bloodborne): trophies.log in the launcher's player profile. Schema: sce_sys/trophy/trophyNN.trp, extracted TROP.XML, or trophies.tsv (Lantern: the dump its launcher names). Select one trophy set per Playnite game."),
+            Option("x360recomp", "Xbox 360 Recomp / ReXGlue", "Save: achievements/<TITLEID>.toml, Achievements/<TITLEID>/<XUID>.tsv, SaveData/Achievements.json, or XEXRecomp's hdd/achievements.bin (title from assets/default.xex). Also searches Documents/<game>/achievements. Select a profile file when several exist. Schema: JSON achievement definitions or an extracted trophy/achievement list."),
+            Option("evac", "EVAC collection launcher", "Install: EVAC PC LABEL.exe with games/catalogue.json or release.json. PS4 games: user-data/<id>/<profile>/profiles/1000/<CUSA>/trophy/service-<set>/unlocks.bin, trophy list from game-data/<id>/sce_sys/trophy. Xbox 360 games: user-data/<id>/<profile>/achievements/<TITLEID>.toml. All profiles are merged. Enter the game id as the collection game when the name does not match."),
+            Option("cogbox", "Gears of War — COGBox", "Install: CogBox.exe with Gears1/Gears2/Gears3/Judgment folders. Save: <game>/user and user-p<N>/achievements/<TITLEID>.toml (all profiles merged). Definitions: achievements/<TITLEID>/catalog.txt with icons, else dbox.tools. Collection game: gears1, gears2, gears3 or judgment."),
+            Option("recomplauncher", "RecompLauncher achievements", "Ports installed by RecompLauncher that no console reader above reads: unlocks from %APPDATA%/com.recomplauncher.app/achievements/store.json, list from achievements/dev-lists or lists/<game>.json. For one game of a recomp holding several, enter its id as the collection game."),
             Option("xlln", "Games for Windows - LIVE — XLiveLessNess", "Install: xlive.dll and <game>.exe.cfg naming <titleid>. Definitions and icons: the SPAFILE resource inside <game>.exe. Save: XLiveLessNess/profile/title/<TITLEID>/<profile>/achievements.dat beside the game, one folder up, or in %LOCALAPPDATA%; all profiles are merged."),
             Option("markerpatch", "Dead Space 2 — MarkerPatch", "Install: MarkerPatch.ini and achievements/txt/en.txt. Save: %LOCALAPPDATA%/EA Games/Dead Space 2/settings.txt (Controls.AcL.X/Y)."),
             Option("madnesspatch", "Alice — MadnessPatch", "Install: Binaries/Win32/MadnessPatch.ini and Achievements/txt/en.txt. Save: Documents/My Games/Alice Madness Returns/AliceGame/CheckPoint/<profile>/Achievements.txt. Choose the active profile if more than one exists."),
@@ -88,13 +91,16 @@ namespace PlayniteAchievements.Providers.Local
             Option("issn", "inFAMOUS Second Son — issn_pc", "Save: <install>/user/trophies-CUSA00004.txt or trophies-CUSA00223.txt."),
             Option("issnfl", "inFAMOUS First Light — issn_pc", "Save: <install>/user/trophies-CUSA00575.txt, -CUSA00897.txt or -CUSA01064.txt. Select this source explicitly when both games share the launcher."),
             Option("deadnation", "Dead Nation — PS4 Recompiled", "Save: <install>/save/trophies.dat, or the save= folder of paths.ini (16-byte trophy flags)."),
-            Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: bundled list of 46; <install>/achievements-schema.json or a JSON file selected in Local Overrides replaces it.")
+            Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: bundled list of 46; <install>/achievements-schema.json or a JSON file selected in Local Overrides replaces it."),
+            Option("protoachievements", "Prototype — ProtoAchievements mod", "Install: prototypef.exe. Save: <install>/ProtoAchievementsDisplay.ini (unlocked, unlocked_at per achievement). Definitions: bundled list of 41 (the console trophies the mod copies)."),
+            Option("meritline", "Grand Theft Auto VI — Meritline mod", "Install: larp.exe. Save: %LOCALAPPDATA%/victory/Achievements/progress.txt, or the folder AmericasLauncher's runner sets (VICTORY_ACH_DIR). Definitions: bundled list of 54 with progress in percent.")
         };
         private static NativeSourceOption Option(string key, string name, string files) => new NativeSourceOption { Key = key, Name = name, Files = files };
         public static NativeSourceOption Find(string key) => Sources.FirstOrDefault(s => s.Key == key);
 
         // Console emulators/recompilers, listed in their own group before the PC ports.
-        public static bool IsEmulator(string key) => key == "kytyps5" || key == "ps3recomp" || key == "ps4recomp" || key == "x360recomp";
+        public static bool IsEmulator(string key) => key == "kytyps5" || key == "ps3recomp" || key == "ps4recomp" || key == "x360recomp" ||
+            key == "evac" || key == "cogbox" || key == "recomplauncher";
 
         // Automatic detection, the emulators as declared, then the PC ports and patches A-Z.
         public static IReadOnlyList<NativeSourceOption> DisplayOrder { get; } =

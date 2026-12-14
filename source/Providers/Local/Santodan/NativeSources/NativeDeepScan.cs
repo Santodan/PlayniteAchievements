@@ -21,7 +21,8 @@ namespace PlayniteAchievements.Providers.Local
         private static readonly TimeSpan MaxDuration = TimeSpan.FromSeconds(4), MissRetry = TimeSpan.FromMinutes(10);
         // Kyty saves live in the emulator, XLLN state in its own folders and the two EA patches in
         // AppData/Documents; their generic names (settings.txt) would only find unrelated files.
-        private static readonly HashSet<string> Unsupported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kytyps5", "xlln", "markerpatch", "madnesspatch" };
+        // Meritline, RecompLauncher and the collection launchers keep their files in fixed places of their own.
+        private static readonly HashSet<string> Unsupported = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kytyps5", "xlln", "markerpatch", "madnesspatch", "meritline", "recomplauncher", "evac", "cogbox" };
 
         internal static bool Supports(string source) => !string.IsNullOrWhiteSpace(source) && !Unsupported.Contains(source);
         // Sources whose unlock files are distinctive enough to identify an undetected install.

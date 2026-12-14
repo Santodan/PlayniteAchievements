@@ -8326,13 +8326,18 @@ namespace PlayniteAchievements.Providers.Local
             }
 
             entries.TryGetValue(achievementName, out var entry);
+            // A RUNE save keeps the locked entry under the Steam name beside the unlocked one in the
+            // game's spelling (AWN #226): a twin spelled differently never relocks an unlocked entry.
+            var lockedTwin = entry.earned && entries.Keys.Any(key =>
+                string.Equals(key, achievementName, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(key, achievementName, StringComparison.Ordinal));
 
             switch (fieldName)
             {
                 case "earned":
                 case "unlocked":
                 case "achieved":
-                    if (TryParseUnlockedValue(value, out var unlocked))
+                    if (TryParseUnlockedValue(value, out var unlocked) && !(lockedTwin && !unlocked))
                     {
                         entry.earned = unlocked;
                     }
@@ -8342,7 +8347,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "unlocktime":
                 case "timestamp":
                 case "time":
-                    if (TryParseUnlockTimestamp(value, out var timestamp))
+                    if (TryParseUnlockTimestamp(value, out var timestamp) && !(lockedTwin && timestamp <= 0))
                     {
                         entry.earned_time = timestamp;
                         if (timestamp > 0)

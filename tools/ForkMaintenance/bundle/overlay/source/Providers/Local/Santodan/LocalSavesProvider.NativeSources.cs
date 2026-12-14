@@ -80,7 +80,9 @@ namespace PlayniteAchievements.Providers.Local
             var cache = string.IsNullOrWhiteSpace(dataRoot) ? null : Path.Combine(dataRoot, "icon_cache", game.Id.ToString(), "original", "native", config.Source);
             var context = CreateNativeReadContext(game, config.Source, ProviderRegistry.Settings<LocalSettings>());
             var result = await Task.Run(() => NativeSourceReader.Read(install, config, cache, context: context)).ConfigureAwait(false);
-            if (!result.Success && config.Source == "x360recomp" && string.IsNullOrWhiteSpace(config.SchemaPath) &&
+            // Xbox 360 games of a collection launcher take the same dbox.tools list by their title.
+            var xbox = config.Source == "x360recomp" || config.Source == "cogbox" || result.Port == "evac-xbox360";
+            if (!result.Success && xbox && string.IsNullOrWhiteSpace(config.SchemaPath) &&
                 string.IsNullOrWhiteSpace(context.Locations.DefinitionFolders) && string.IsNullOrWhiteSpace(result.Schema))
             {
                 // A port-table match knows its title even when the list is not named after it (ACH-DATA).
@@ -98,7 +100,7 @@ namespace PlayniteAchievements.Providers.Local
                 ProviderKey = ProviderKey, ProviderGameKey = NativeSourceIdentity.Key(config.Source, result.Save, result.Schema, config.CollectionGame),
                 PlayniteGameId = game.Id, GameName = game.Name, LastUpdatedUtc = DateTime.UtcNow,
                 // Lets upstream's Exophase source find the console page for icons and rarity.
-                MetadataHints = NativeSourceMetadata.Hints(config.Source),
+                MetadataHints = NativeSourceMetadata.Hints(result.Port == "evac-ps4" ? "ps4recomp" : result.Port == "evac-xbox360" ? "x360recomp" : config.Source),
                 Achievements = result.Achievements.Select((a, i) => new AchievementDetail
                 {
                     ApiName = "native:" + config.Source + ":" + a.Id, DisplayName = a.Name, Description = a.Description,

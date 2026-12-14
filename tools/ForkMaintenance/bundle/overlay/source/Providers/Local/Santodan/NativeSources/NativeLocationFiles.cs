@@ -61,7 +61,12 @@ namespace PlayniteAchievements.Providers.Local
                 case "issnfl": return new[] { "trophies-CUSA00575.txt", "trophies-CUSA00897.txt", "trophies-CUSA01064.txt" };
                 case "deadnation": return new[] { "trophies.dat" };
                 case "projectdream": return new[] { "achievements.txt" };
-                case "xlln": return new[] { "achievements.dat" };
+                case "protoachievements": return new[] { "ProtoAchievementsDisplay.ini" };
+                case "meritline": return new[] { "progress.txt" };
+                case "recomplauncher": return new[] { "store.json" };
+                case "evac": return new[] { "unlocks.bin", "*.toml" };
+                case "cogbox": return new[] { "*.toml" };
+                case "xlln": return new[] { "achievements.dat", "achievements.bin" };
                 default: return new string[0];
             }
         }

@@ -30,7 +30,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "ps3recomp": return "ps3";
                 case "ps4recomp": case "sanctuary": case "issn": case "issnfl": case "deadnation": return "ps4";
                 case "kytyps5": return "ps5";
-                case "x360recomp": case "fh2azimuth": return "xbox-360";
+                case "x360recomp": case "fh2azimuth": case "cogbox": return "xbox-360";
                 default: return null;
             }
         }

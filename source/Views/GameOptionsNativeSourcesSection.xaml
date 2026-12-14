@@ -27,7 +27,7 @@
         <TextBox Text="{Binding NativeProfile, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12" Padding="8,6" VerticalContentAlignment="Center"/>
         <TextBlock Text="Kyty user ID for this game (optional; blank follows the shared preference / Kyty.ini)" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
         <TextBox Text="{Binding NativeUserId, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12" Padding="8,6" VerticalContentAlignment="Center"/>
-        <TextBlock Text="PS4 shared collection log only: u1 / u2 / u3 for Uncharted, p1 / p2 for Prototype. Leave blank for other games." Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+        <TextBlock Text="Collection game (optional): u1 / u2 / u3 for Uncharted, p1 / p2 for Prototype PS4 logs; the game id of an EVAC, COGBox (gears1, gears2, gears3, judgment) or RecompLauncher collection. Blank picks the game named like this one." Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
         <TextBox Text="{Binding NativeCollectionGame, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12" Padding="8,6" VerticalContentAlignment="Center"/>
         <WrapPanel>
             <Button Content="Inspect files" Command="{Binding InspectNativeSourceCommand}" Padding="12,6" MinWidth="90" Margin="0,0,8,8"/>

@@ -27,16 +27,20 @@ namespace PlayniteAchievements.Providers.Local
         public string TitleId, X360Format;
         public NativeX360Port X360Port;
         public List<string> ExtraSaves = new List<string>();
+        // A layout within a source (rehooked, lantern, xlive-steamworks, evac-ps4, evac-xbox360) and the
+        // game read from a collection launcher or RecompLauncher.
+        public string Port, CollectionId;
         public bool Success;
         // Files came from a recursive search of the install folder (NativeDeepScan).
         public bool DeepScan;
         public string Description => (NativeSourceCatalog.Find(Source)?.Name ?? Source) + Environment.NewLine +
             "Install: " + Root + Environment.NewLine + "Unlock file: " + (Save ?? "Not found") + Environment.NewLine +
             "Definitions: " + (Schema ?? "Not found") + Environment.NewLine +
+            (string.IsNullOrWhiteSpace(CollectionId) ? "" : "Game in the launcher: " + CollectionId + Environment.NewLine) +
             (DeepScan ? "Found by a deep search of the install folder; the path is remembered and searched again if it moves." + Environment.NewLine : "") + Message;
     }
 
-    internal static class NativeSourceReader
+    internal static partial class NativeSourceReader
     {
         internal const int MaxTextBytes = 4 * 1024 * 1024;
         private static readonly string Roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -97,6 +101,9 @@ namespace PlayniteAchievements.Providers.Local
         internal static string Detect(string root)
         {
             if (!Directory.Exists(root)) return null;
+            // Collection launchers own their folder: their games are never read as another source's.
+            if (IsEvac(root)) return "evac";
+            if (CogboxLocation(root) != null) return "cogbox";
             if (File.Exists(Path.Combine(root, "MarkerPatch.ini"))) return "markerpatch";
             if (File.Exists(Path.Combine(root, "MadnessPatch.ini")) || File.Exists(Path.Combine(root, "Binaries", "Win32", "MadnessPatch.ini"))) return "madnesspatch";
             if (File.Exists(Path.Combine(root, "Data", "Languages", "achieve_eng.lng"))) return "ladxhd";
@@ -105,7 +112,8 @@ namespace PlayniteAchievements.Providers.Local
             foreach (var entry in new[] { "dusklight:dusklight", "ghostship:Ghostship", "dkrr:DKR-R", "smb1r:SMB1R", "smb1r:SuperMarioBrosRemastered", "sms:SMS-Launcher", "sms:SMS Launcher",
                 "smas:SuperMarioAllStars", "rr64:RoadRash64Recompiled", "gdiffuser:G-Diffuser", "gdiffuser:G-Diffuser-JP",
                 "nectar2:pikmin2_pc", "nectar2:pikmin2_pc-usa", "nectar2:nectar2", "nectar2:nectar2-pal", "nectar:nectar", "nectar:nectar-pal",
-                "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation", "projectdream:ProjectDream" })
+                "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation", "projectdream:ProjectDream",
+                "protoachievements:prototypef", "meritline:larp" })
             {
                 var pair = entry.Split(':');
                 if (executables.Any(e => string.Equals(e, pair[1], StringComparison.OrdinalIgnoreCase) ||
@@ -116,12 +124,18 @@ namespace PlayniteAchievements.Providers.Local
             if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
                 File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
+            if (IsRehooked(root) || IsLantern(root)) return "ps4recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy")) &&
                 new[] { "run.py", "trophies.log", "trophies.tsv", "unlocked.txt" }.Any(n => File.Exists(Path.Combine(root, n)))) return "ps4recomp";
             // A PS3 port that has already run: its NPWRnnnnn.json sits in gamedata/ or user/trophies.
             if (!Directory.Exists(Path.Combine(root, "sce_sys")) && HasPs3Saves(root)) return "ps3recomp";
             if (Files(Path.Combine(root, "achievements"), "*.toml", 1).Any() || File.Exists(Path.Combine(root, "SaveData", "Achievements.json"))) return "x360recomp";
             if (executables.Any(e => NativeX360PortTable.All.Any(p => p.Exes.Any(x => string.Equals(Path.GetFileNameWithoutExtension(x), e, StringComparison.OrdinalIgnoreCase))))) return "x360recomp";
+            // XEXRecomp keeps hdd\achievements.bin beside its exe; a launcher's data folder holds the game in runtime.
+            if (executables.Length > 0 && File.Exists(Path.Combine(root, "hdd", "achievements.bin"))) return "x360recomp";
+            if (Directory.Exists(Path.Combine(root, "runtime")) && NativeX360PortTable.Find(root) != null) return "x360recomp";
+            // RecompLauncher's own achievements, for an install no console reader above reads from its files.
+            if (IsRecompLauncherInstall(root)) return "recomplauncher";
             // An earlier deep search (Inspect files) of this folder; never walks it here.
             return NativeDeepScan.CachedSource(root);
         }
@@ -201,12 +215,33 @@ namespace PlayniteAchievements.Providers.Local
                     var sms = Directory.Exists(Path.Combine(root, "SMS-Launcher-Portable")) ? Path.Combine(root, "SMS-Launcher-Portable") : Path.Combine(Roaming, "sms-launcher");
                     saves = new[] { Path.Combine(sms, r.Source == "sms" ? "achievements.txt" : "achievements-eclipse.txt") }; break;
                 case "ps3recomp":
-                    saves = Ps3Saves(root);
-                    schemas = Files(root, "TROPHY.TRP", 5); break;
+                    saves = Ps3Saves(root).ToList();
+                    schemas = Files(root, "TROPHY.TRP", 5).ToList();
+                    // No disc: the console set the runtime keeps beside its JSON or copies to dev_hdd0 (#263, #280).
+                    if (!schemas.Any()) schemas = Ps3SetDefinitions(root, saves); break;
+                case "protoachievements": saves = new[] { Path.Combine(root, "ProtoAchievementsDisplay.ini") }; break;
+                case "meritline": saves = MeritlineSaves(); break;
+                case "evac": ResolveEvac(r, c, context, out saves, out schemas); break;
+                case "cogbox": ResolveCogbox(r, c, context, out saves, out schemas); break;
+                case "recomplauncher":
+                    var launcherGame = RecompLauncherGame(root, c.CollectionGame, context?.GameName) ?? throw new InvalidDataException("RecompLauncher records no install with an achievement list in this folder.");
+                    r.CollectionId = launcherGame.Id;
+                    saves = new[] { Path.Combine(launcherGame.UserBase, "achievements", "store.json") };
+                    var listFile = RecompLauncherList(launcherGame.UserBase, launcherGame.Id);
+                    schemas = listFile != null ? new[] { listFile } : new string[0]; break;
                 // Ports from Achievement Watcher Next's recompPortTable.js (paths from each port's source).
                 case "xlln":
-                    var xlln = NativeXllnReader.Find(root) ?? throw new InvalidDataException("No xlive.dll with an <exe>.cfg naming a title was found in this folder.");
+                    var xlln = NativeXllnReader.Find(root) ?? throw new InvalidDataException("No xlive.dll with an <exe>.cfg or xlive_steamworks.json naming a title was found in this folder.");
                     r.TitleId = xlln.TitleId;
+                    if (xlln.Bridge)
+                    {
+                        // xlive-steamworks: the executable carrying the title's SPA, and one achievements.bin per profile.
+                        r.Port = "xlive-steamworks";
+                        schemas = new[] { NativeXllnReader.BridgeExecutable(root, xlln.TitleId) ?? throw new InvalidDataException("No executable beside " + NativeXllnReader.BridgeConfig + " carries the list of title " + xlln.TitleId + ".") };
+                        var bridgeStates = NativeXllnReader.BridgeStateFiles(xlln.StorageDir);
+                        saves = bridgeStates.Count > 0 ? bridgeStates.Take(1) : new[] { Path.Combine(xlln.StorageDir, "xlive", "achievements.bin") };
+                        r.ExtraSaves = bridgeStates.Skip(1).ToList(); break;
+                    }
                     schemas = new[] { xlln.Exe };
                     // One record list per profile; every profile is merged into one game.
                     var states = NativeXllnReader.StateFiles(root, xlln.TitleId);
@@ -229,7 +264,35 @@ namespace PlayniteAchievements.Providers.Local
                     schemas = Files(Path.Combine(root, "sce_sys", "trophy2"), "*.ucp", 0);
                     saves = Files(Path.Combine(root, "_Trophies"), "trophies_*.json", 2); break;
                 case "ps4recomp":
-                    schemas = Files(Path.Combine(root, "sce_sys", "trophy"), "*.trp", 0).Concat(Files(root, "TROP.XML", 4)).Concat(Files(root, "trophies.tsv", 1));
+                    if (IsRehooked(root))
+                    {
+                        // GOW3rehooked: trophy id lists in _rehooked_\saves beside eboot.bin, merged.
+                        r.Port = "rehooked";
+                        schemas = Files(Path.Combine(root, "sce_sys", "trophy"), "*.trp", 0);
+                        saves = FirstAndExtra(r, RehookedFiles(root)); break;
+                    }
+                    if (IsLantern(root))
+                    {
+                        // Lantern Engine: trophies.log and the progress files of the selected player profile.
+                        r.Port = "lantern";
+                        var lantern = LanternDirs(root);
+                        var set = DefaultTrophySet(lantern[0]);
+                        schemas = set != null ? new[] { set } : new string[0];
+                        saves = lantern[1].Length == 0 ? new string[0] : FirstAndExtra(r, new[] { "trophies.log", "trophies.json", "trophies.dat" }.Select(n => Path.Combine(lantern[1], n))); break;
+                    }
+                    schemas = Files(Path.Combine(root, "sce_sys", "trophy"), "*.trp", 0).Concat(Files(root, "TROP.XML", 4)).Concat(Files(root, "trophies.tsv", 1)).ToList();
+                    var uncharted = Regex.Match(c.CollectionGame ?? "", "^u([123])$");
+                    if (uncharted.Success)
+                    {
+                        // Each Uncharted game's own dump when the launcher names one (#266), else its list
+                        // in the Collection dump (service labels 1-3).
+                        var own = UnchartedOwnDump(root, c.CollectionGame);
+                        var slot = "trophy0" + uncharted.Groups[1].Value + ".trp";
+                        if (own != null) schemas = Files(Path.Combine(own, "sce_sys", "trophy"), "*.trp", 0).Where(f => Path.GetFileName(f).Equals(slot, StringComparison.OrdinalIgnoreCase) || Path.GetFileName(f).Equals("trophy00.trp", StringComparison.OrdinalIgnoreCase))
+                            .OrderBy(f => Path.GetFileName(f).Equals(slot, StringComparison.OrdinalIgnoreCase) ? 0 : 1).Take(1).ToList();
+                        else if (schemas.Count() > 1 && schemas.Any(f => Path.GetFileName(f).Equals(slot, StringComparison.OrdinalIgnoreCase)))
+                            schemas = schemas.Where(f => Path.GetFileName(f).Equals(slot, StringComparison.OrdinalIgnoreCase)).ToList();
+                    }
                     saves = new[] { "trophies.log", "unlocked.txt", "last_run.log" }.Select(n => Path.Combine(root, n)).Concat(Files(Path.Combine(root, "trophy"), "trophy*.txt", 0))
                         .Concat(Files(Path.Combine(root, "user"), "trophies.json", 3)).Concat(Files(Path.Combine(root, "user"), "trophies.dat", 3))
                         .Concat(Files(Path.Combine(root, "user"), "progress_user*.txt", 3)).Concat(Files(Path.Combine(root, "user", "trophies"), "CUSA*-user*.bin", 0)); break;
@@ -245,6 +308,14 @@ namespace PlayniteAchievements.Providers.Local
                             saves = existing.Take(1); r.ExtraSaves = existing.Skip(1).ToList();
                             schemas = new[] { Path.Combine(root, "SaveData", "Achievements.json"), Path.Combine(root, "achievements-schema.json") }; break;
                         }
+                    }
+                    var xexBin = Path.Combine(root, "hdd", "achievements.bin");
+                    if (File.Exists(xexBin))
+                    {
+                        // XEXRecomp: its title from assets\default.xex, the runtime's save folders or its log.
+                        r.X360Format = "xexrecomp"; r.TitleId = XexRecompTitle(root);
+                        saves = new[] { xexBin };
+                        schemas = new[] { Path.Combine(root, "SaveData", "Achievements.json"), Path.Combine(root, "achievements-schema.json") }; break;
                     }
                     saves = Files(Path.Combine(root, "achievements"), "*.toml", 1)
                         .Concat(Files(Path.Combine(root, "Achievements"), "*.tsv", 2))
@@ -272,7 +343,7 @@ namespace PlayniteAchievements.Providers.Local
                 var locations = context.Locations;
                 if (!locations.UseDefaultLocations)
                     saves = saves.Where(p => Path.GetFullPath(p).StartsWith(Path.GetFullPath(r.Root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrWhiteSpace(locations.SaveFolders)) saves = NativeLocationFiles.Saves(r, c, context);
+                if (!string.IsNullOrWhiteSpace(locations.SaveFolders)) { saves = NativeLocationFiles.Saves(r, c, context); r.ExtraSaves.Clear(); }
                 else if (r.Source == "kytyps5" && !string.IsNullOrWhiteSpace(locations.EmulatorFolders)) saves = NativeLocationFiles.Saves(r, c, context);
                 if (r.Source == "kytyps5" && (!string.IsNullOrWhiteSpace(c.UserId) || !string.IsNullOrWhiteSpace(locations.UserId)))
                     saves = saves.Where(f => NativeLocationFiles.KytyFile(f, r.Schema, NativeKytySettings.User(!string.IsNullOrWhiteSpace(c.UserId) ? c.UserId : locations.UserId)));
@@ -293,8 +364,15 @@ namespace PlayniteAchievements.Providers.Local
 
         private static List<NativeAchievement> LoadSchema(NativeSourceResult r, NativeSourceConfiguration c, string cache)
         {
+            if (r.Source == "recomplauncher" && string.IsNullOrWhiteSpace(c.SchemaPath))
+            {
+                var launcherRows = RecompLauncherSchema(RecompLauncherData, r.CollectionId, r.Schema);
+                if (string.IsNullOrWhiteSpace(r.Schema)) r.Schema = "Names the game sent to RecompLauncher (" + r.CollectionId + ")";
+                return launcherRows;
+            }
             if (!string.IsNullOrWhiteSpace(r.Schema))
             {
+                if (r.Source == "cogbox" && Path.GetFileName(r.Schema).Equals("catalog.txt", StringComparison.OrdinalIgnoreCase)) return CogboxCatalog(r.Schema, r.TitleId);
                 if (r.Source == "xlln") return NativeXllnReader.Schema(r.Schema, r.TitleId, cache);
                 var ext = Path.GetExtension(r.Schema).ToLowerInvariant();
                 if (ext == ".trp" || ext == ".ucp" || ext == ".xml" || ext == ".sfm" || ext == ".esfm") return NativeTrophyReader.Read(r.Schema, cache);
@@ -339,6 +417,8 @@ namespace PlayniteAchievements.Providers.Local
                 case "sanctuary": case "issn": case "issnfl": case "deadnation": return "https://m.exophase.com/psn/awards/m/";
                 // Not from AWN: Exophase's Apple Game Center list for Sonic Dream Team (#93).
                 case "projectdream": return "https://m.exophase.com/apple/awards/m/";
+                // AWN protoachievements.js: Exophase's pictures of the console trophies the mod copies.
+                case "protoachievements": return "https://m.exophase.com/psn/awards/m/";
                 default: return null;
             }
         }
@@ -355,6 +435,8 @@ namespace PlayniteAchievements.Providers.Local
             if (declared != null) folders.Add(declared);
             folders.Add(Path.Combine(root, "gamedata", "trophies"));
             folders.Add(Path.Combine(root, "user", "trophies"));
+            // A launcher port keeps its runtime's working folder in game\ (#280).
+            folders.Add(Path.Combine(root, "game", "gamedata", "trophies"));
             var found = folders.Distinct(StringComparer.OrdinalIgnoreCase).SelectMany(f => Files(f, "NPWR*.json", 0)).ToList();
             if (found.Count > 0) return found;
             return Files(root, "NPWR*.json", 3)
@@ -363,7 +445,7 @@ namespace PlayniteAchievements.Providers.Local
         }
 
         internal static bool HasPs3Saves(string root) =>
-            new[] { Path.Combine(root, "gamedata", "trophies"), Path.Combine(root, "user", "trophies") }.Any(f => Files(f, "NPWR*.json", 0).Any());
+            new[] { Path.Combine(root, "gamedata", "trophies"), Path.Combine(root, "user", "trophies"), Path.Combine(root, "game", "gamedata", "trophies") }.Any(f => Files(f, "NPWR*.json", 0).Any());
 
         // installer/launch.txt as data: cwd= and env=PS3_GAMEDATA_ROOT=; nothing is run.
         private static string Ps3LaunchTrophiesFolder(string root)
@@ -475,7 +557,7 @@ namespace PlayniteAchievements.Providers.Local
                     Description = (string)(t["description"] ?? t["Description"]) ?? "", Icon = icon,
                     Goal = (int?)(t["goal"] ?? t["max_progress"]), Points = (int?)(t["gamerscore"] ?? t["Gamerscore"]),
                     Percent = JsonPercent(t["globalPercent"] ?? t["percent"] ?? t["rarity"]),
-                    Hidden = t["hidden"]?.ToString() == "true" || t["hidden"]?.ToString() == "1" };
+                    Hidden = string.Equals(t["hidden"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase) || t["hidden"]?.ToString() == "1" };
             }).Where(a => !string.IsNullOrWhiteSpace(a.Id) && !string.IsNullOrWhiteSpace(a.Name)).GroupBy(a => a.Id).Select(g => g.First()).ToList();
         }
 
@@ -503,11 +585,47 @@ namespace PlayniteAchievements.Providers.Local
 
         internal static void ReadState(NativeSourceResult r)
         {
+            if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
+            if (r.Port == "rehooked")
+            {
+                // Whitespace-separated trophy ids, no times; the port skips any other token.
+                var ids = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
+                foreach (var file in new[] { r.Save }.Concat(r.ExtraSaves).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+                    foreach (var token in Regex.Split(Text(file), @"\s+").Where(v => Regex.IsMatch(v, @"^\d{1,4}$")))
+                        ids[int.Parse(token, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)] = null;
+                ApplyUnlocks(r, ids);
+                return;
+            }
+            if (r.Port == "evac-ps4")
+            {
+                var unlocks = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
+                foreach (var file in new[] { r.Save }.Concat(r.ExtraSaves).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+                    Merge(unlocks, ParseEvacUnlocks(Bytes(file, 64 * 128)) ?? throw new InvalidDataException("unlocks.bin is being written; retry after the game saves."));
+                ApplyUnlocks(r, unlocks);
+                return;
+            }
+            if (r.Port == "lantern")
+            {
+                var unlocks = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
+                Action<string, bool, DateTime?, int?> collect = (id, isUnlocked, time, progress) => { if (isUnlocked && id != null) Merge(unlocks, new Dictionary<string, DateTime?> { [id] = time }); };
+                foreach (var file in new[] { r.Save }.Concat(r.ExtraSaves).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    if (Path.GetExtension(file).Equals(".dat", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var flags = Bytes(file, 16);
+                        if (flags.Length != 16) throw new InvalidDataException("PS4 trophy flags must be exactly 16 bytes.");
+                        for (var id = 0; id < 128; id++) if ((flags[id / 8] & (1 << (id % 8))) != 0) collect(id.ToString(CultureInfo.InvariantCulture), true, null, null);
+                    }
+                    else ReadPs4(Text(file), collect, null, r.Root);
+                }
+                ApplyUnlocks(r, unlocks);
+                return;
+            }
             if (r.Source == "xlln")
             {
                 var unlocked = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
                 foreach (var file in new[] { r.Save }.Concat(r.ExtraSaves).Distinct(StringComparer.OrdinalIgnoreCase))
-                    foreach (var pair in NativeXllnReader.ParseState(File.ReadAllBytes(file)))
+                    foreach (var pair in r.Port == "xlive-steamworks" ? NativeXllnReader.ParseBridgeState(File.ReadAllBytes(file)) : NativeXllnReader.ParseState(File.ReadAllBytes(file)))
                         if (!unlocked.TryGetValue(pair.Key, out var known) || (pair.Value.HasValue && (!known.HasValue || pair.Value < known))) unlocked[pair.Key] = pair.Value ?? known;
                 foreach (var a in r.Achievements)
                 {
@@ -516,7 +634,8 @@ namespace PlayniteAchievements.Providers.Local
                 }
                 return;
             }
-            if (r.Source == "x360recomp" && (r.X360Format == "unleashed" || r.X360Format == "ini-earned" || r.ExtraSaves.Count > 0 || r.X360Port?.IdAliases.Count > 0))
+            if ((r.Source == "x360recomp" && (r.X360Format == "unleashed" || r.X360Format == "ini-earned" || r.X360Format == "xexrecomp" || r.ExtraSaves.Count > 0 || r.X360Port?.IdAliases.Count > 0)) ||
+                r.Source == "cogbox" || r.Port == "evac-xbox360")
             {
                 ReadX360Lists(r);
                 return;
@@ -655,6 +774,14 @@ namespace PlayniteAchievements.Providers.Local
                         set(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture), true, Unix(m.Groups[2].Value), null);
                     }
                     break;
+                case "protoachievements":
+                    foreach (var pair in ParseProtoAchievements(text)) set(pair.Key, pair.Value.Key, pair.Value.Value, null);
+                    break;
+                case "meritline":
+                    // Unlocked when it has a time, as the mod counts it; the percent is its progress out of 100.
+                    foreach (var pair in ParseMeritline(text, r.Achievements.Count))
+                        set(pair.Key.ToString(CultureInfo.InvariantCulture), pair.Value.Value > 0, Unix(pair.Value.Value.ToString(CultureInfo.InvariantCulture)), pair.Value.Key);
+                    break;
                 case "projectdream":
                     // One unlocked id per line, no dates. An id may carry a group prefix (arcadeFTUX.Day_Dreamer2).
                     var dreamIds = r.Achievements.Select(a => a.Id).ToList();
@@ -747,6 +874,10 @@ namespace PlayniteAchievements.Providers.Local
             }
         }
 
+        // Unix seconds, or milliseconds when the value is too large to be seconds.
+        internal static DateTime? UnixOrMilliseconds(string value) =>
+            long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && number > 41024448000L ? Unix((number / 1000).ToString(CultureInfo.InvariantCulture)) : Unix(value);
+
         internal static DateTime? Unix(string value)
         {
             if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds) && seconds >= 946684800 && seconds <= 4102444800)
@@ -786,6 +917,8 @@ namespace PlayniteAchievements.Providers.Local
                     if (new FileInfo(file).Length > 1024 * 1024) throw new InvalidDataException("ACH-DATA is too large.");
                     foreach (var pair in NativeX360PortTable.ParseUnleashed(File.ReadAllBytes(file), r.X360Port?.Records ?? 50)) collect(pair.Key, true, pair.Value, null);
                 }
+                else if (r.X360Format == "xexrecomp")
+                    foreach (var pair in ParseXexRecompBin(Bytes(file, 1024 * 1024))) collect(pair.Key, true, pair.Value, null);
                 else if (r.X360Format == "ini-earned")
                     foreach (var pair in NativeX360PortTable.ParseEarnedIni(Text(file))) collect(pair.Key, true, pair.Value, null);
                 else
@@ -846,20 +979,20 @@ namespace PlayniteAchievements.Providers.Local
             }
             var snapshot = Regex.IsMatch(text, @"^[A-Z0-9]{2,8}-TROPHIES 1\r?\nnpcommid NPWR\d{5}_\d{2}");
             var recognized = snapshot || text.TrimStart().StartsWith("#");
-            var shared = Regex.IsMatch((root ?? "") + "\n" + text, @"uncharted|prototype|big[23]-ps4_Shipping|prototype2_ps4f", RegexOptions.IgnoreCase);
+            var shared = Regex.IsMatch((root ?? "") + "\n" + text, @"uncharted|prototype|big[23]-ps4_Shipping|prototype2_ps4f|\(uc[123]\) ===", RegexOptions.IgnoreCase);
             var context = "";
             // Accept literal IDs or the explicit trophy-unlock event, never arbitrary numbers in logs.
             foreach (var raw in text.Split('\n'))
             {
                 var line = raw.Trim();
-                if (Regex.IsMatch(line, @"\b(?:Preparing |Switching to |The game started |Runtime: SystemService: load executable )|^Output: "))
+                if (Regex.IsMatch(line, @"\b(?:Preparing |Switching to |The game started |Runtime: SystemService: load executable )|^Output: |^=== .*\(uc[123]\) ===\s*$"))
                 {
                     var next = CollectionContext(line, collectionGame);
                     if (next.Length > 0) context = next;
                 }
                 if (Regex.IsMatch(line, @"^\d{1,4}$")) { recognized = true; set(line, true, null, null); continue; }
-                var pair = Regex.Match(line, @"^(\d{1,4})\s+(\d{9,12})$");
-                if (pair.Success) { recognized = true; set(pair.Groups[1].Value, true, Unix(pair.Groups[2].Value), null); continue; }
+                var pair = Regex.Match(line, @"^(\d{1,4})\s+(\d{9,13})$");
+                if (pair.Success) { recognized = true; set(pair.Groups[1].Value, true, UnixOrMilliseconds(pair.Groups[2].Value), null); continue; }
                 if (snapshot)
                 {
                     var row = Regex.Match(line, @"^unlocked (\d{1,4}) (\d{1,13})$");
@@ -883,6 +1016,9 @@ namespace PlayniteAchievements.Providers.Local
         }
         private static string CollectionContext(string line, string selected)
         {
+            // "=== <port> <version>: <title> (uc2) ===" heads each session of zorde23's Uncharted port (#266).
+            var header = Regex.Match(line, @"\(uc([123])\) ===\s*$");
+            if (header.Success) return "u" + header.Groups[1].Value;
             if (Regex.IsMatch(line, @"prototype2_ps4f", RegexOptions.IgnoreCase)) return "p2";
             if (Regex.IsMatch(line, @"big2(?:-ps4_Shipping\.elf|[\\/].*boot-linked\.bin)", RegexOptions.IgnoreCase)) return "u2";
             if (Regex.IsMatch(line, @"big3(?:-ps4_Shipping\.elf|[\\/].*boot-linked\.bin)", RegexOptions.IgnoreCase)) return "u3";

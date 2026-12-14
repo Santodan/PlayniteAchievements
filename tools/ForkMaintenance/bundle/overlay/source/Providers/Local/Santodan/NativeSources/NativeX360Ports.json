@@ -1,6 +1,6 @@
 {
   "source": "Achievement Watcher Next app/parser/x360Ports.js (Linux-only fields omitted)",
-  "commit": "f9903eb404f0eedf152144c576f197dcd96e2950",
+  "commit": "c189f7028bf8ffc6ea9c6a37ae6bc957342d0bd1",
   "ports": [
     {
       "name": "Unleashed Recompiled",
@@ -230,7 +230,8 @@
         "game/disc1",
         "game",
         "disc1"
-      ]
+      ],
+      "pointer": "game-path.txt"
     },
     {
       "name": "Super Street Fighter II Turbo HD Remix",
@@ -347,6 +348,10 @@
       "exes": [
         "armyoftworecomp.exe"
       ],
+      "companions": [
+        "armyoftwolauncher.exe",
+        "ao2_lobby_server.exe"
+      ],
       "layout": "documents",
       "app": "armyoftworecomp_tu2",
       "xexFolders": [
@@ -398,7 +403,8 @@
       "saveSetting": [
         "gow2.toml",
         "gow2_save_dir"
-      ]
+      ],
+      "pointer": "gow2_game_path.txt"
     },
     {
       "name": "NBA JAM: On Fire Edition",
@@ -505,7 +511,11 @@
       "exes": [
         "forza.exe"
       ],
-      "layout": "documents"
+      "layout": "reimagined",
+      "launcherHome": {
+        "folder": "ForzaReImagined",
+        "config": "launcher.json"
+      }
     },
     {
       "name": "2014 FIFA World Cup Brazil",
@@ -865,7 +875,8 @@
       "userFolder": "user_data/mua1",
       "xexFolders": [
         "game/mua1"
-      ]
+      ],
+      "bundle": true
     },
     {
       "name": "Marvel Ultimate Alliance: Gold Edition",
@@ -879,7 +890,8 @@
       "userFolder": "user_data/mua1_gold",
       "xexFolders": [
         "game/mua1-gold"
-      ]
+      ],
+      "bundle": true
     },
     {
       "name": "Marvel Ultimate Alliance 2",
@@ -893,7 +905,8 @@
       "userFolder": "user_data/mua2",
       "xexFolders": [
         "game/mua2"
-      ]
+      ],
+      "bundle": true
     },
     {
       "name": "Eternal Sonata: Reprise",

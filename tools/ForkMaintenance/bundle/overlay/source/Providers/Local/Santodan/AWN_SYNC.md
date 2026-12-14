@@ -6,8 +6,10 @@ compatibility. Compare against it on every upstream update (see the
 
 ## Last compared
 
-- AWN commit: `f9903eb404f0eedf152144c576f197dcd96e2950` (2026-11-22, version 3.12.8)
-- Compared on: 2026-11-29 during the v4.3.4 upstream update (unchanged since the last comparison; no new AWN commits)
+- AWN commit: `c189f7028bf8ffc6ea9c6a37ae6bc957342d0bd1` (2026-12-13, version 3.13.1)
+- Compared on: 2026-12-14, outside an upstream update (294 AWN commits since `f9903eb`, 3.12.8). Ported: the
+  sources and fixes listed below as `3.13`; the rest of those commits is AWN's own interface, accounts,
+  Linux, crack replacement, Game Health and write-side work.
 
 ## Coverage map (AWN source -> fork implementation)
 
@@ -24,6 +26,14 @@ compatibility. Compare against it on every upstream update (see the
 | `app/parser/steam.js` `mergeSiblingStats`, `statProgress.js` | `AwnCompat.cs` `GetAwnStatLinks`; `LocalSavesProvider.StatLinks.cs` `ApplyAwnStatProgressAsync`, `ResolveAwnStatLinksAsync` (appcache/GBE, saved cache, games-infos-datas `stats_thresholds`, keyless counter goals); `AwnStatLinkInference.cs` (`inferStatLinks` suffix rule plus a fork-only numbered-series rule, `stat_N` to `ACHIEVEMENT_N`, #97) |
 | `app/parser/x360Ports.js`, `x360RecompFormats.js` (unleashed, ini-earned), `reblueBonus.js` | `NativeSources/NativeX360PortTable.cs` + `NativeX360Ports.json` (regenerate the JSON by parsing the `PORTS` literal as text, never by running it) |
 | `app/parser/xlln.js`, `xllnSpa.js` | `NativeSources/NativeXllnReader.cs` (native source `xlln`) |
+| 3.13: `app/parser/protoachievements.js` + `assets/protoachievements.json`, `meritline.js` + `assets/meritline.json` (English catalog) | `NativeSources/NativeSourceReader.AwnPorts.cs` (`ParseProtoAchievements`, `MeritlineSaves`, `ParseMeritline`), bundled in `NativePortDefinitions.json` (sources `protoachievements`, `meritline`) |
+| 3.13: `x360RecompFormats.js` `parseXexRecompBin`, `x360RecompDiscovery.js` `xexRecompTarget`, `xex.js` `readTitleId`; `x360Ports.js` `reimagined` layout | `NativeSourceReader.AwnPorts.cs` (`ParseXexRecompBin`, `XexTitleId`, `XexRecompTitle`); `NativeX360PortTable.cs` (`reimagined`, runtime folder of a launcher home), `NativeX360Ports.json` regenerated |
+| 3.13: `ps4Recomp.js` (GOW3rehooked, Uncharted own dumps and `(ucN)` headers #266), `ps4RecompProgress.js` id lists, `ps4RecompLantern.js`, `ps4RecompLogs.js` | `NativeSourceReader.AwnPorts.cs` (`IsRehooked`, `RehookedFiles`, `IsLantern`, `LanternDirs`, `UnchartedOwnDump`); `NativeSourceReader.ReadPs4` / `CollectionContext` |
+| 3.13: `ps4RecompEvac.js`, `x360RecompCollections.js` (EVAC, COGBox) | `NativeSourceReader.AwnPorts.cs` (`EvacGames`, `ParseEvacUnlocks`, `SfoTitleId`, `CogboxEntries`, `CogboxCatalog`; sources `evac`, `cogbox`; game picked by the collection game or the Playnite name) |
+| 3.13: `recompAchievements.js`, `util/recompLauncher.js` | `NativeSourceReader.AwnPorts.cs` (`RecompLauncherGame`, `RecompLauncherSchema`, `RecompLauncherUnlocks`; source `recomplauncher`, detected last) |
+| 3.13: `xlln.js` xlive-steamworks bridge | `NativeXllnReader.cs` (`FindBridge`, `BridgeExecutable`, `BridgeStateFiles`, `ParseBridgeState`) |
+| 3.13: `ps3Recomp.js` `gamedataSets` (#263, #280) | `NativeSourceReader.AwnPorts.cs` `Ps3SetDefinitions`; `Ps3Saves` reads `game/gamedata/trophies` |
+| 3.13: `watchdog/util/achievementIndex.js` save spelling twins (#226) | `LocalSavesProvider.ApplyIniField`: a differently spelled twin never relocks an unlocked entry |
 | `app/parser/recompPortTable.js`, `recompPortFormats.js`, `app/assets/recomp-ports.json` | `NativeSources/NativeSourceReader.cs`, `NativeSourceConfiguration.cs`, `NativeLocationFiles.cs`, `NativePortDefinitions.json` (entries copied unchanged; notice in `THIRD-PARTY.txt`) |
 
 Ported sources keyed by another id: GOG (Nemirtingas Galaxy, UniverseLAN), Ubisoft (Goldberg Uplay
@@ -40,6 +50,12 @@ Ported recomp ports: dusklight, ghostship, sms, smseclipse, smb1r, dkrr, smas, r
 nectar, nectar2, fh2azimuth, sanctuary, issn, issnfl, deadnation.
 
 ## Deferred (not ported yet)
+
+- 3.13 items read elsewhere or not applicable: the RPCS3, Xenia and shadPS4 fixes (upstream's own providers),
+  RUNE achievement-list seeding and index order (written into saves), PS5 ports and the Xbox console imports,
+  EA/Ubisoft/PlayStation account sources, and the Watchdog late-unlock window (#273): the fork's in-game
+  notifier already accepts any unlock dated after the session started.
+- Meritline's other 13 catalog languages and Linux/Wine hosts; COGBox catalogue texts in other languages.
 
 - AWN's write side (setting up or repairing emulators, the anadius XML-to-ini bridge, Uplay R2
   schema generation, relocking): the fork only reads saves.

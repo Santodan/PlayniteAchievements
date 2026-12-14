@@ -37,10 +37,23 @@ in this repository and at the pinned URL above. GPL-3.0 is included alongside
 this notice. CC0: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 GPL-2.0: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
 
+Its "protoachievements" entry (Prototype, ProtoAchievements mod) is AWN's
+app/assets/protoachievements.json (the console trophies the mod copies, with
+Exophase icon ids), and its "meritline" entry (Grand Theft Auto VI, Meritline
+mod) is the English catalog of AWN's app/assets/meritline.json, itself taken from
+https://github.com/iamdopamine/Meritline/tree/60a3bb6b075bb1392059ceb80910058b892686c4
+(no license stated there); its icons load from that pinned commit at runtime. Both
+were taken at:
+https://github.com/Shirowwww/Achievement-Watcher-Next/tree/c189f7028bf8ffc6ea9c6a37ae6bc957342d0bd1/app/assets
+Prototype is a trademark of Activision; Grand Theft Auto is a trademark of
+Take-Two Interactive.
+
 NativeX360Ports.json is the Xbox 360 recompilation port table of Achievement
-Watcher Next's app/parser/x360Ports.js (Linux-only fields omitted), and
+Watcher Next's app/parser/x360Ports.js (Linux-only fields omitted), unchanged in
+content, taken at:
+https://github.com/Shirowwww/Achievement-Watcher-Next/tree/c189f7028bf8ffc6ea9c6a37ae6bc957342d0bd1/app
 AwnUplaySteam.json is its app/assets/uplay-steam.json Ubisoft-to-Steam pairing
-table, both unchanged in content, taken at:
+table, unchanged in content, taken at:
 https://github.com/Shirowwww/Achievement-Watcher-Next/tree/f9903eb404f0eedf152144c576f197dcd96e2950/app
 The re:Blue bonus achievement texts in NativeX360PortTable.cs come from
 zolaware/reblue src/engine/achievements/achievements.cpp (BSD-3-Clause,

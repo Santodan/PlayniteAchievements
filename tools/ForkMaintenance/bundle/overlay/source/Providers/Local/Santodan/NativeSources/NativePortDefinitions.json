@@ -5978,5 +5978,700 @@
                 "globalPercent": 1.59
             }
         ]
+    },
+    "protoachievements":  {
+        "source": "Achievement Watcher Next app/assets/protoachievements.json (Prototype's console trophies, as the ProtoAchievements mod copies them)",
+        "achievements": [
+            {
+                "name": "CROSSING_THE_T",
+                "displayName": "Crossing The T",
+                "description": "Complete the Hunter Boss Encounter.",
+                "hidden": true,
+                "icon": "30gdj8"
+            },
+            {
+                "name": "ERRAND_BOY",
+                "displayName": "Errand Boy",
+                "description": "Complete the Specialist Boss Fight.",
+                "hidden": true,
+                "icon": "7436g1"
+            },
+            {
+                "name": "CHILDREN_OF_BLACKLIGHT",
+                "displayName": "Children Of Blacklight",
+                "description": "Complete the Supreme Hunter Boss Battle.",
+                "hidden": true,
+                "icon": "53j16j"
+            },
+            {
+                "name": "ON_INSTINCT",
+                "displayName": "On Instinct",
+                "description": "Complete the Mother Boss Battle.",
+                "hidden": true,
+                "icon": "0de6b4"
+            },
+            {
+                "name": "ONE_THOUSAND_SUNS",
+                "displayName": "One Thousand Suns",
+                "description": "Complete the Supreme Hybrid Boss Battle.",
+                "hidden": true,
+                "icon": "867bb1"
+            },
+            {
+                "name": "REVENGE_REVISITED",
+                "displayName": "Revenge Revisited",
+                "description": "Complete Story Mode on hard difficulty.",
+                "icon": "e15jje"
+            },
+            {
+                "name": "ENDLESS_HUNGER",
+                "displayName": "Endless Hunger",
+                "description": "Consume 200 characters to boost your health.",
+                "icon": "41djje"
+            },
+            {
+                "name": "TRAIL_OF_CORPSES",
+                "displayName": "Trail Of Corpses",
+                "description": "Kill 53,596 infected.",
+                "icon": "651ee5"
+            },
+            {
+                "name": "WRECKING_YARD",
+                "displayName": "Wrecking Yard",
+                "description": "Destroy 2,000 vehicles.",
+                "icon": "b61bb4"
+            },
+            {
+                "name": "MISCONCEPTION",
+                "displayName": "Misconception",
+                "description": "Destroy 25 Infected Water Towers before they hatch.",
+                "icon": "g34887"
+            },
+            {
+                "name": "BRAIN_TRUST",
+                "displayName": "Brain Trust",
+                "description": "Complete all Consume Events.",
+                "icon": "d1edd4"
+            },
+            {
+                "name": "STREETWISE",
+                "displayName": "Streetwise",
+                "description": "Collect all Landmark collectibles scattered across New York City.",
+                "icon": "j5g888"
+            },
+            {
+                "name": "POLYMATH",
+                "displayName": "Polymath",
+                "description": "Collect all Hint Collectibles scattered across New York City.",
+                "icon": "106eed"
+            },
+            {
+                "name": "HALF_TRUTHS",
+                "displayName": "Half-Truths",
+                "description": "Complete a mission without causing a single Military Alert.",
+                "icon": "30gdd8"
+            },
+            {
+                "name": "MANKIND_IS_YOUR_MASK",
+                "displayName": "Mankind Is Your Mask",
+                "description": "Complete 3 missions without causing a single Military Alert.",
+                "icon": "743661"
+            },
+            {
+                "name": "THE_BUTCHER",
+                "displayName": "The Butcher",
+                "description": "Kill 50 characters in 5 seconds.",
+                "icon": "53j11j"
+            },
+            {
+                "name": "RETURN_FIRE",
+                "displayName": "Return Fire",
+                "description": "Catch any object tossed by a Hydra; and throw it back.",
+                "icon": "0de664"
+            },
+            {
+                "name": "GUNNING",
+                "displayName": "Gunning",
+                "description": "Destroy 20 Helicopters in a single Helicopter flight.",
+                "icon": "867bg1"
+            },
+            {
+                "name": "CLEANUP",
+                "displayName": "Cleanup",
+                "description": "Kill 15 characters with a single Whipfist attack.",
+                "icon": "e15j4e"
+            },
+            {
+                "name": "THE_FIRST_THREAD",
+                "displayName": "The First Thread",
+                "description": "Unlock the Web of Intrigue.",
+                "icon": "41dj3e"
+            },
+            {
+                "name": "SELF_DECEPTION",
+                "displayName": "Self-Deception",
+                "description": "Discover what happened to Alex Mercer through the Web of Intrigue.",
+                "icon": "651e65"
+            },
+            {
+                "name": "HOPE",
+                "displayName": "Hope",
+                "description": "Discover the truth behind Hope, Idaho through the Web of Intrigue.",
+                "hidden": true,
+                "icon": "b61b04"
+            },
+            {
+                "name": "ORIGIN",
+                "displayName": "Origin",
+                "description": "Discover the history of Elizabeth Greene through the Web of Intrigue.",
+                "hidden": true,
+                "icon": "g348e7"
+            },
+            {
+                "name": "WEB_OF_KNOWLEDGE",
+                "displayName": "Web Of Knowledge",
+                "description": "Acquire all nodes of the Web of Intrigue.",
+                "icon": "d1ed54"
+            },
+            {
+                "name": "ITS_HIM",
+                "displayName": "It's Him!",
+                "description": "Patsy 5 military personnel.",
+                "icon": "j5g8j8"
+            },
+            {
+                "name": "IN_PLAIN_SIGHT",
+                "displayName": "In Plain Sight",
+                "description": "Evade 10 strike teams.",
+                "icon": "106edd"
+            },
+            {
+                "name": "INFILTRATOR",
+                "displayName": "Infiltrator",
+                "description": "Infiltrate 10 Military Bases disguised as a Commander.",
+                "icon": "30gde8"
+            },
+            {
+                "name": "THREAT_ELEVATED",
+                "displayName": "Threat Elevated",
+                "description": "Destroy 25 strike teams.",
+                "icon": "7436e1"
+            },
+            {
+                "name": "REPOSSESSION",
+                "displayName": "Repossession",
+                "description": "Seize 50 vehicles from enemy hands.",
+                "icon": "53j14j"
+            },
+            {
+                "name": "SME",
+                "displayName": "SME",
+                "description": "Gain the ability to drive and fly all vehicles.",
+                "icon": "0de6g4"
+            },
+            {
+                "name": "SURFACE_TO_AIR",
+                "displayName": "Surface-To-Air",
+                "description": "Shoot down 50 helicopters while driving armor.",
+                "icon": "867b81"
+            },
+            {
+                "name": "EVOLUTIONARY_STEP",
+                "displayName": "Evolutionary Step",
+                "description": "Use the Upgrade Menu to acquire an Upgrade.",
+                "icon": "e15j7e"
+            },
+            {
+                "name": "UNNATURAL_SELECTION",
+                "displayName": "Unnatural Selection",
+                "description": "Acquire all available upgrades.",
+                "icon": "41dj8e"
+            },
+            {
+                "name": "THE_CLEANER",
+                "displayName": "The Cleaner",
+                "description": "Destroy 10 Military Bases or Infected Hives in New York City.",
+                "icon": "651e85"
+            },
+            {
+                "name": "IN_THE_WEB",
+                "displayName": "In The Web",
+                "description": "Consume 50 Web Targets.",
+                "icon": "b61bj4"
+            },
+            {
+                "name": "AU",
+                "displayName": "Au",
+                "description": "Achieve a rating of Gold or better in all Events.",
+                "icon": "g34867"
+            },
+            {
+                "name": "NICE_GUY",
+                "displayName": "Nice Guy",
+                "description": "Complete the game while consuming 10 Civilians or fewer.",
+                "icon": "d1ed34"
+            },
+            {
+                "name": "HARD_TO_KILL",
+                "displayName": "Hard To Kill",
+                "description": "Complete Story Mode in any difficulty without dying.",
+                "icon": "j5g8d8"
+            },
+            {
+                "name": "SPEED_BUMPS",
+                "displayName": "Speed Bumps",
+                "description": "Run over 500 characters in a single tank.",
+                "icon": "106e8d"
+            },
+            {
+                "name": "PT",
+                "displayName": "Pt",
+                "description": "Achieve a Platinum Medal in all Events.",
+                "icon": "30gd88"
+            },
+            {
+                "name": "PLATINUM_TROPHY",
+                "displayName": "Platinum Trophy",
+                "description": "Obtain all trophies.",
+                "icon": "106egd"
+            }
+        ]
+    },
+    "meritline":  {
+        "source": "Achievement Watcher Next app/assets/meritline.json, from https://github.com/iamdopamine/Meritline/tree/60a3bb6b075bb1392059ceb80910058b892686c4 (English catalog)",
+        "achievements": [
+            {
+                "name": "1",
+                "displayName": "Like paradise",
+                "description": "Complete the “Big Catch” mission.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/1.png"
+            },
+            {
+                "name": "2",
+                "displayName": "Paradise lost",
+                "description": "Complete Chapter 1.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/2.png"
+            },
+            {
+                "name": "3",
+                "displayName": "Sex, parties and drug money",
+                "description": "Complete Chapter 2.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/3.png"
+            },
+            {
+                "name": "4",
+                "displayName": "Vice City, baby!",
+                "description": "Complete Chapter 3.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/4.png"
+            },
+            {
+                "name": "5",
+                "displayName": "Top of the world, Mom",
+                "description": "Complete Chapter 4.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/5.png"
+            },
+            {
+                "name": "6",
+                "displayName": "Know when to quit",
+                "description": "Complete the final mission.",
+                "gamerscore": 50,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/6.png"
+            },
+            {
+                "name": "7",
+                "displayName": "Do you trust me?",
+                "description": "Complete the “Morning Exercise” mission.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/7.png"
+            },
+            {
+                "name": "8",
+                "displayName": "Break the bank",
+                "description": "Complete the “Cartel Heist” mission.",
+                "gamerscore": 25,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/8.png"
+            },
+            {
+                "name": "9",
+                "displayName": "Family matters",
+                "description": "Complete the “Adult Games” mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/9.png"
+            },
+            {
+                "name": "10",
+                "displayName": "Change the record",
+                "description": "Complete the “Main Attraction” mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/10.png"
+            },
+            {
+                "name": "11",
+                "displayName": "Preflight preparation",
+                "description": "Complete the airport confrontation mission.",
+                "gamerscore": 25,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/11.png"
+            },
+            {
+                "name": "12",
+                "displayName": "Snowstorm",
+                "description": "Complete the “Operation Animal Fury” mission.",
+                "gamerscore": 25,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/12.png"
+            },
+            {
+                "name": "13",
+                "displayName": "The long road",
+                "description": "Complete the game 100%.",
+                "gamerscore": 100,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/13.png"
+            },
+            {
+                "name": "14",
+                "displayName": "Stunt enthusiasts",
+                "description": "Perform 250 stunts.",
+                "gamerscore": 40,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/14.png"
+            },
+            {
+                "name": "15",
+                "displayName": "Wide interests",
+                "description": "Try every type of activity once.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/15.png"
+            },
+            {
+                "name": "16",
+                "displayName": "Marksman",
+                "description": "Earn gold in every shooting range challenge.",
+                "gamerscore": 40,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/16.png"
+            },
+            {
+                "name": "17",
+                "displayName": "Top Fun",
+                "description": "Win all Top Fun races.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/17.png"
+            },
+            {
+                "name": "18",
+                "displayName": "Money, not fame",
+                "description": "Win 20 different races.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/18.png"
+            },
+            {
+                "name": "19",
+                "displayName": "Hooked",
+                "description": "Beat Cal in the fishing competition.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/19.png"
+            },
+            {
+                "name": "20",
+                "displayName": "Skilled hands",
+                "description": "Complete an arcade game.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/20.png"
+            },
+            {
+                "name": "21",
+                "displayName": "Road to rehabilitation",
+                "description": "Complete Andy's final mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/21.png"
+            },
+            {
+                "name": "22",
+                "displayName": "We need a bigger boat",
+                "description": "Complete Kenton's final mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/22.png"
+            },
+            {
+                "name": "23",
+                "displayName": "Lone rider",
+                "description": "Complete Billy's final mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/23.png"
+            },
+            {
+                "name": "24",
+                "displayName": "Strangers and eccentrics",
+                "description": "Complete 8 mission chains for Leonida residents.",
+                "gamerscore": 30,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/24.png"
+            },
+            {
+                "name": "25",
+                "displayName": "Supply and demand",
+                "description": "Complete Randy's final mission.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/25.png"
+            },
+            {
+                "name": "26",
+                "displayName": "Round and round",
+                "description": "Complete Tyrone's final mission.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/26.png"
+            },
+            {
+                "name": "27",
+                "displayName": "More positivity",
+                "description": "Meditate at every meditation spot in Leonida.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/27.png"
+            },
+            {
+                "name": "28",
+                "displayName": "Fair game",
+                "description": "Hunt a unique animal for Bret.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/28.png"
+            },
+            {
+                "name": "29",
+                "displayName": "Hands off the deck",
+                "description": "Collect 3 sets of collectible cards.",
+                "gamerscore": 30,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/29.png"
+            },
+            {
+                "name": "30",
+                "displayName": "Probing",
+                "description": "Use the WAiNK app at 100 locations.",
+                "gamerscore": 30,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/30.png"
+            },
+            {
+                "name": "31",
+                "displayName": "Last but not least",
+                "description": "Complete 50 challenges.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/31.png"
+            },
+            {
+                "name": "32",
+                "displayName": "Hot couple",
+                "description": "Escape a four-star wanted level with your partner.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/32.png"
+            },
+            {
+                "name": "33",
+                "displayName": "Retail therapy",
+                "description": "Rob 3 stores in a row with your partner without losing your wanted level.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/33.png"
+            },
+            {
+                "name": "34",
+                "displayName": "Sharp eye",
+                "description": "Find 100 vehicles.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/34.png"
+            },
+            {
+                "name": "35",
+                "displayName": "Quick draw",
+                "description": "Take down 5 enemies during one use of combat focus.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/35.png"
+            },
+            {
+                "name": "36",
+                "displayName": "Catch me if you can",
+                "description": "Make an unplanned takeoff from the airport.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/36.png"
+            },
+            {
+                "name": "37",
+                "displayName": "Tank expert",
+                "description": "It's hot inside those Rhinos.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/37.png"
+            },
+            {
+                "name": "38",
+                "displayName": "Invisible",
+                "description": "Rob a jewelry store without being detected.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/38.png"
+            },
+            {
+                "name": "39",
+                "displayName": "Maximum withdrawal",
+                "description": "Rob 5 bank vaults and escape.",
+                "gamerscore": 40,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/39.png"
+            },
+            {
+                "name": "40",
+                "displayName": "Classic blitz",
+                "description": "Rob an armored van and escape.",
+                "gamerscore": 10,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/40.png"
+            },
+            {
+                "name": "41",
+                "displayName": "State of good vibes",
+                "description": "Visit every corner of Leonida.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/41.png"
+            },
+            {
+                "name": "42",
+                "displayName": "Pest control",
+                "description": "Rob every gang's hideout.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/42.png"
+            },
+            {
+                "name": "43",
+                "displayName": "In the beginning…",
+                "description": "Drink a cocktail overlooking Ocean Beach.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/43.png"
+            },
+            {
+                "name": "44",
+                "displayName": "Major renovation",
+                "description": "Drive out of a dealership through its window.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/44.png"
+            },
+            {
+                "name": "45",
+                "displayName": "Let's go bowling",
+                "description": "Clear the Colts' bowling club.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/45.png"
+            },
+            {
+                "name": "46",
+                "displayName": "Personal best",
+                "description": "A set for two.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/46.png"
+            },
+            {
+                "name": "47",
+                "displayName": "Judge by actions",
+                "description": "Decisions made (good and bad).",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/47.png"
+            },
+            {
+                "name": "48",
+                "displayName": "Just unlucky",
+                "description": "Attempt number two.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/48.png"
+            },
+            {
+                "name": "49",
+                "displayName": "The truth is out there",
+                "description": "What was that?",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/49.png"
+            },
+            {
+                "name": "50",
+                "displayName": "Bowling pins",
+                "description": "Hit pedestrians while driving past.",
+                "gamerscore": 5,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/50.png"
+            },
+            {
+                "name": "51",
+                "displayName": "Every penny counts",
+                "description": "Earn $250,000 laundering marked bills through contacts.",
+                "gamerscore": 20,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/51.png"
+            },
+            {
+                "name": "52",
+                "displayName": "Big spender",
+                "description": "Spend $100,000 in stores.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/52.png"
+            },
+            {
+                "name": "53",
+                "displayName": "Little boxes",
+                "description": "Buy every garage for sale.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/53.png"
+            },
+            {
+                "name": "54",
+                "displayName": "I'll be there soon",
+                "description": "Register 10 vehicles using the Scooter Bros app.",
+                "gamerscore": 15,
+                "goal": 100,
+                "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/54.png"
+            }
+        ]
     }
 }
