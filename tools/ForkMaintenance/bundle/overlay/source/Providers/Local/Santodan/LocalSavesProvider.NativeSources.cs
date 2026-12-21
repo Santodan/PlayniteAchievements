@@ -86,11 +86,15 @@ namespace PlayniteAchievements.Providers.Local
                 string.IsNullOrWhiteSpace(context.Locations.DefinitionFolders) && string.IsNullOrWhiteSpace(result.Schema))
             {
                 // A port-table match knows its title even when the list is not named after it (ACH-DATA).
-                var schema = await GetNativeXboxDefinitionsAsync(result.TitleId ?? result.Save, dataRoot).ConfigureAwait(false);
-                if (schema != null)
+                var download = await GetNativeXboxDefinitionsAsync(result.TitleId ?? result.Save, dataRoot).ConfigureAwait(false);
+                if (download.Path != null)
                 {
-                    config.SchemaPath = schema;
+                    config.SchemaPath = download.Path;
                     result = await Task.Run(() => NativeSourceReader.Read(install, config, cache, context: context)).ConfigureAwait(false);
+                }
+                else if (download.Failure != null)
+                {
+                    result.Message += Environment.NewLine + "Xbox 360 definitions were not downloaded: " + download.Failure;
                 }
             }
             Log("NATIVE SOURCE: game='" + game.Name + "' " + result.Description);
@@ -114,43 +118,58 @@ namespace PlayniteAchievements.Providers.Local
             return data;
         }
 
-        private async Task<string> GetNativeXboxDefinitionsAsync(string save, string dataRoot)
+        private async Task<(string Path, string Failure)> GetNativeXboxDefinitionsAsync(string save, string dataRoot)
         {
-            if (string.IsNullOrWhiteSpace(save) || string.IsNullOrWhiteSpace(dataRoot)) return null;
+            if (string.IsNullOrWhiteSpace(save) || string.IsNullOrWhiteSpace(dataRoot)) return (null, "the title ID is unknown (no unlock file was found).");
             var title = Path.GetFileNameWithoutExtension(save);
             if (!Regex.IsMatch(title, "^[0-9a-fA-F]{8}$")) title = Path.GetFileName(Path.GetDirectoryName(save));
-            if (!Regex.IsMatch(title ?? "", "^[0-9a-fA-F]{8}$")) return null;
+            if (!Regex.IsMatch(title ?? "", "^[0-9a-fA-F]{8}$")) return (null, "no title ID could be read from the unlock file's path.");
             title = title.ToUpperInvariant();
             var target = Path.Combine(dataRoot, "local_schema_cache", "native-xbox", title + ".json");
             if (File.Exists(target))
             {
-                try { if (NativeSourceReader.JsonSchema(JToken.Parse(NativeSourceReader.Text(target)), Path.GetDirectoryName(target)).Count > 0) return target; }
+                try { if (NativeSourceReader.JsonSchema(JToken.Parse(NativeSourceReader.Text(target)), Path.GetDirectoryName(target)).Count > 0) return (target, null); }
                 catch (Exception ex) { Log("NATIVE XBOX SCHEMA CACHE: " + ex.Message); }
             }
-            if (ProviderRegistry.Settings<LocalSettings>()?.DownloadNativeXboxDefinitions == false || !await CanUseLocalSchemaNetworkAsync().ConfigureAwait(false)) return null;
-            try
+            if (ProviderRegistry.Settings<LocalSettings>()?.DownloadNativeXboxDefinitions == false)
+                return (null, "there is no cached list for " + title + " and downloading is turned off.");
+            if (!await CanUseLocalSchemaNetworkAsync().ConfigureAwait(false))
+                return (null, "there is no cached list for " + title + " and the network is unavailable or this is an offline refresh.");
+
+            var failure = "";
+            // dbox.tools can take well over the usual few seconds, so allow a slow answer and one retry.
+            for (var attempt = 1; attempt <= 2; attempt++)
             {
-                using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = NativeSourceReader.MaxTextBytes })
+                try
                 {
-                    var response = JArray.Parse(await client.GetStringAsync("https://dbox.tools/api/achievements/v1/" + title).ConfigureAwait(false));
-                    var rows = new JArray();
-                    foreach (var entry in response.Take(2048))
+                    using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = NativeSourceReader.MaxTextBytes })
                     {
-                        if (!string.Equals((string)entry["title_id"], title, StringComparison.OrdinalIgnoreCase)) continue;
-                        var translations = entry["localizations"] as JArray;
-                        var text = translations?.FirstOrDefault(t => (string)t["locale"]?["locale"] == "en-US") ?? translations?.FirstOrDefault();
-                        if (text == null || entry["achievement_id"] == null) continue;
-                        rows.Add(new JObject { ["id"] = entry["achievement_id"], ["displayName"] = text["name"], ["description"] = text["description"], ["gamerscore"] = entry["gamerscore"], ["hidden"] = entry["is_secret"] });
+                        var response = JArray.Parse(await client.GetStringAsync("https://dbox.tools/api/achievements/v1/" + title).ConfigureAwait(false));
+                        var rows = new JArray();
+                        foreach (var entry in response.Take(2048))
+                        {
+                            if (!string.Equals((string)entry["title_id"], title, StringComparison.OrdinalIgnoreCase)) continue;
+                            var translations = entry["localizations"] as JArray;
+                            var text = translations?.FirstOrDefault(t => (string)t["locale"]?["locale"] == "en-US") ?? translations?.FirstOrDefault();
+                            if (text == null || entry["achievement_id"] == null) continue;
+                            rows.Add(new JObject { ["id"] = entry["achievement_id"], ["displayName"] = text["name"], ["description"] = text["description"], ["gamerscore"] = entry["gamerscore"], ["hidden"] = entry["is_secret"] });
+                        }
+                        if (NativeSourceReader.JsonSchema(rows, Path.GetDirectoryName(target)).Count == 0)
+                            return (null, "dbox.tools has no achievements for " + title + ".");
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                        try { File.WriteAllText(temporary, rows.ToString()); if (File.Exists(target)) File.Replace(temporary, target, null); else File.Move(temporary, target); }
+                        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+                        return (target, null);
                     }
-                    if (NativeSourceReader.JsonSchema(rows, Path.GetDirectoryName(target)).Count == 0) return null;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                    try { File.WriteAllText(temporary, rows.ToString()); if (File.Exists(target)) File.Replace(temporary, target, null); else File.Move(temporary, target); }
-                    finally { if (File.Exists(temporary)) File.Delete(temporary); }
-                    return target;
+                }
+                catch (Exception ex)
+                {
+                    failure = ex is OperationCanceledException ? "dbox.tools did not answer in time." : "dbox.tools request failed: " + ex.Message;
+                    Log("NATIVE XBOX SCHEMA: title=" + title + " attempt=" + attempt + ": " + failure);
                 }
             }
-            catch (Exception ex) { Log("NATIVE XBOX SCHEMA: " + ex.Message); return null; }
+            return (null, failure + " Refresh again later.");
         }
 
         // Return unknown so both monitors refresh native sources. This also sees the first save

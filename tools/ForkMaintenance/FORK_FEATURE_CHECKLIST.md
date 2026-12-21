@@ -1,5 +1,9 @@
 # Santodan fork feature checklist
 
+## Issue #93 follow-up fixes - 2026-12-21
+- Xbox 360 definitions from dbox.tools are waited for 30 seconds and tried twice; the
+  `NATIVE SOURCE:` log entry says why a list was not downloaded.
+
 ## Achievement Watcher Next compatibility - 2026-11-23
 
 - Local save handling follows Achievement Watcher Next (AWN) commit `f9903eb`

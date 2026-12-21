@@ -52,6 +52,8 @@ read the whole file.
   collection games picked by `CollectionGame` or the Playnite name; `NativeSourceResult.Port` marks the layout),
   `NativeSourcesSettingsView.cs`, `NativePortDefinitions.json`, icons and licenses).
   The user doc is `NATIVE_SOURCES_GUIDE.md`. Keep the license/attribution files.
+- Xbox 360 definition downloads (`GetNativeXboxDefinitionsAsync`, dbox.tools; 30 s, two tries) return
+  the failure reason, which is appended to the `NATIVE SOURCE:` log message. Inspect never downloads (#93).
 - PS3 Recomp saves (`NativeSourceReader.Ps3Saves`): the `installer/launch.txt` folder (`cwd=`,
   `env=PS3_GAMEDATA_ROOT=`), `gamedata/trophies`, `user/trophies`, then any `trophies` folder up to
   three levels down; `Ps3MatchingSet` keeps the TROPHY.TRP's NPWR set when several exist. Unlock

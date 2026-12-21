@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-21T10:29:58.4027409Z",
+    "generatedUtc":  "2026-12-21T22:56:04.6807755Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -15,7 +15,7 @@
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
-                                "sha256":  "E9AF924A7049174C227C781B2D0AFE8B48839F3FC8380514737241B2618F6D8D",
+                                "sha256":  "D7E2AD97C54CF36F502F39CB6A5DDBDF1FDC0CAC7FCBC3FA740FD31846101A6A",
                                 "fileCount":  3,
                                 "entryCount":  455
                             },
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "9EB848131B58D34E8FDE88EAC9E2F37CAAD386CF38321CA903E9EE4CF83A7EA2"
+                             "sha256":  "2C4BF9118164B728C4858CC9D9810157C28B6D845DA35A395995ED3C95A4DFE3"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -126,7 +126,7 @@
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
-                             "sha256":  "C56BD37F525A7D72C6041A56093EB53881B1F7FE55A71EBE6849AEFA0B681BBD"
+                             "sha256":  "AFBAC8209C418341C8B56E5BE5939192E9391362793273A12F3C68D940122A3C"
                          },
                          {
                              "path":  "opencode.json",
@@ -250,7 +250,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.NativeSources.cs",
-                             "sha256":  "3B0CD5EC5059A874411762399AF3FCE5C5694F010620ADB0E66AC63658731A54"
+                             "sha256":  "0A7F438901C0EAAB30AAB51D266AE437B30E04A61CB4ADA13C04CB71A866D2B2"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanDiscovery.cs",

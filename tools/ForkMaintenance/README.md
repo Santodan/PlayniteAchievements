@@ -1,5 +1,13 @@
 # Fork maintenance bundle
 
+## Issue #93 follow-up - 2026-12-21
+
+Each entry was refreshed against the unchanged v4.3.4 baseline (3aa335410848f621e50088e4c92acd2befd2d0e6) in its own commit. Preflight and actual replay passed for each. Live checks in Playnite are pending.
+
+### Xbox 360 definition downloads
+
+`GetNativeXboxDefinitionsAsync` returns the path or the failure reason, with a 30 s timeout and two attempts. The Release rebuild succeeded; the full test run had two failures (`DayCounts_...`, `HelperExe_...`).
+
 ## Exophase browser verification - 2026-12-21
 
 When Exophase returns a Cloudflare challenge during a manual single-game refresh,
