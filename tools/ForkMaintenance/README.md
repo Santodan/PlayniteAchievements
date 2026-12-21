@@ -16,6 +16,10 @@ Each entry was refreshed against the unchanged v4.3.4 baseline (3aa335410848f621
 
 `ExophaseBlockBreaker` in `ExophaseApiClient`. The pause also applies to manual refreshes, which then offer verification without loading the page first. The Release rebuild succeeded; test failures were limited to DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames, HelperExe_CarriesAFullVersionResourceAndManifest.
 
+### GameJolt revealed icons
+
+`GameJoltRevealedIcons` and `AchievementIconService.DiscardCachedIcons`, called from `RefreshRuntime` before icons are cached. The Release rebuild succeeded; test failures were limited to DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames, HelperExe_CarriesAFullVersionResourceAndManifest.
+
 ## Exophase browser verification - 2026-12-21
 
 When Exophase returns a Cloudflare challenge during a manual single-game refresh,

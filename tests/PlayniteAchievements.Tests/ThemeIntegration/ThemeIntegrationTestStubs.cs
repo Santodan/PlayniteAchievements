@@ -24,6 +24,8 @@ namespace PlayniteAchievements
 
         public PlayniteAchievementsSettings Settings { get; set; }
 
+        public string GetPluginUserDataPath() => null;
+
         public Services.Achievements.AchievementDataService AchievementDataService { get; set; }
 
         // Mirrors the real plugin property RefreshRuntime reads for the category path repoint.

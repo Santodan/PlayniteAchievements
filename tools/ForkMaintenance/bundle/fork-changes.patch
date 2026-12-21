@@ -7068,6 +7068,58 @@ index 4a9a6ed9a6879d613b63417e3a5c053c0a4af5d5..8b5bd08d3ed0a993c0d24f25e058951d
          private static int CompareWithTieBreakers(
              GameSummaryItem a,
              GameSummaryItem b,
+diff --git a/source/Services/Images/AchievementIconService.cs b/source/Services/Images/AchievementIconService.cs
+index faf48bcf92ee66b4960944e99c47936c1b203f36..1af4f554d2627b20592f75c84e7874486f2bf4f0 100644
+--- a/source/Services/Images/AchievementIconService.cs
++++ b/source/Services/Images/AchievementIconService.cs
+@@ -104,6 +104,47 @@ await PopulateAchievementIconCacheAsync(
+                 .ConfigureAwait(false);
+         }
+ 
++        /// <summary>
++        /// Deletes the cached icons of some of a game's achievements, so the next population
++        /// downloads them again. Deleting leaves files that share a hard link untouched.
++        /// </summary>
++        public void DiscardCachedIcons(GameAchievementData data, IReadOnlyCollection<string> apiNames)
++        {
++            if (data?.Achievements == null || apiNames == null || apiNames.Count == 0)
++            {
++                return;
++            }
++
++            var gameId = ResolveGameId(data);
++            var fileStems = AchievementIconCachePathBuilder.BuildFileStems(
++                data.Achievements.Select(achievement => achievement?.ApiName));
++            foreach (var apiName in apiNames)
++            {
++                if (!fileStems.TryGetValue(apiName.Trim(), out var fileStem))
++                {
++                    continue;
++                }
++
++                foreach (var variant in new[] { AchievementIconVariant.Unlocked, AchievementIconVariant.Locked })
++                {
++                    var path = _diskImageService.FindExistingAchievementIconCachePath(gameId, fileStem, variant);
++                    if (path == null)
++                    {
++                        continue;
++                    }
++
++                    try
++                    {
++                        File.Delete(path);
++                    }
++                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
++                    {
++                        _logger?.Debug(ex, $"Failed to delete the outdated icon '{path}'.");
++                    }
++                }
++            }
++        }
++
+         public async Task PopulateAchievementIconCacheAsync(
+             GameAchievementData data,
+             IReadOnlyDictionary<string, string> unlockedOverrides,
 diff --git a/source/Services/Images/DiskImageService.cs b/source/Services/Images/DiskImageService.cs
 index 0e999ee72bfc9932c39fac3154ca6666671d5b5c..b6c601882c55ef302d982b72dd95721bac06b4e5 100644
 --- a/source/Services/Images/DiskImageService.cs
@@ -16895,7 +16947,7 @@ index 6c1283114498c289a432a3374e1691922d3d03b7..7ef90f6666362e701470c568daba1b9b
              };
          }
 diff --git a/source/Services/Refresh/RefreshRuntime.cs b/source/Services/Refresh/RefreshRuntime.cs
-index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..708daa0630a00323c79bd4d9bedf162f7db365dc 100644
+index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..9f3e66b50bcb9efd414db1e45695db3a2451f972 100644
 --- a/source/Services/Refresh/RefreshRuntime.cs
 +++ b/source/Services/Refresh/RefreshRuntime.cs
 @@ -1,3 +1,4 @@
@@ -17161,7 +17213,28 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..708daa0630a00323c79bd4d9bedf162f
              if (preservedUnlocks > 0)
              {
                  _logger?.Debug(
-@@ -1730,7 +1786,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
+@@ -1676,6 +1732,20 @@ private async Task OnGameRefreshed(
+                 _logger?.Info($"Provider source for '{game?.Name}' changed from '{previous.ProviderGameKey ?? "(none)"}' to '{data.ProviderGameKey}'; overwriting cached achievement icons.");
+             }
+ 
++            var dataPath = data.ProviderKey == "GameJolt" ? PlayniteAchievementsPlugin.Instance?.GetPluginUserDataPath() : null;
++            if (!string.IsNullOrWhiteSpace(dataPath))
++            {
++                try
++                {
++                    _achievementIconService.DiscardCachedIcons(
++                        data, new GameJoltRevealedIcons(dataPath).Update(data.PlayniteGameId.Value, data.Achievements));
++                }
++                catch (Exception ex)
++                {
++                    _logger?.Debug(ex, $"Failed to check for revealed icons of '{game?.Name}'.");
++                }
++            }
++
+             // The platform's own icons are saved first, so its layer holds files whatever a metadata
+             // source shows over them.
+             await _achievementIconService.PopulateAchievementIconCacheAsync(
+@@ -1730,7 +1800,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
                  // refresh pipeline (or a provider) is retaining per-game payloads.
                  Common.LeakWatch.Track("ProviderPayload", data);
  
@@ -24109,7 +24182,7 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960ceab135a3 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..efb710b149cb190567083863ac7b0e28c0cba4ec 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 @@ -8,6 +8,38 @@
@@ -24224,17 +24297,18 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -466,6 +509,9 @@
+@@ -466,6 +509,10 @@
      <Compile Include="..\..\source\Providers\Steam\SteamWebAuthSession.cs" Link="Source\Providers\Steam\SteamWebAuthSession.cs" />
      <Compile Include="..\..\source\Providers\Steam\SteamWebApiTokenResolver.cs" Link="Source\Providers\Steam\SteamWebApiTokenResolver.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseApiClient.cs" Link="Source\Providers\Exophase\ExophaseApiClient.cs" />
 +    <Compile Include="..\..\source\Providers\Exophase\ExophaseBlockBreaker.cs" Link="Source\Providers\Exophase\ExophaseBlockBreaker.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\LocalRemovedGameArchive.cs" Link="Source\Providers\Local\LocalRemovedGameArchive.cs" />
++    <Compile Include="..\..\source\Services\Images\GameJoltRevealedIcons.cs" Link="Source\Services\Images\GameJoltRevealedIcons.cs" />
 +    <Compile Include="..\..\source\Providers\IInteractiveRefreshProvider.cs" Link="Source\Providers\IInteractiveRefreshProvider.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseGamePageParser.cs" Link="Source\Providers\Exophase\ExophaseGamePageParser.cs" />
      <Compile Include="..\..\source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" Link="Source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" />
      <Compile Include="..\..\source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" Link="Source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" />
-@@ -638,6 +684,7 @@
+@@ -638,6 +685,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -24242,7 +24316,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -647,6 +694,7 @@
+@@ -647,6 +695,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -24250,7 +24324,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -672,6 +720,7 @@
+@@ -672,6 +721,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -24258,7 +24332,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -756,6 +805,8 @@
+@@ -756,6 +806,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -24267,7 +24341,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -827,11 +878,13 @@
+@@ -827,11 +879,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -24281,7 +24355,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -846,6 +899,7 @@
+@@ -846,6 +900,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -24289,7 +24363,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960c
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -941,10 +995,16 @@
+@@ -941,10 +996,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />
@@ -25626,10 +25700,19 @@ index e1ac2ea9f7cacfc83c73abf95945a788a28e8c6f..706da1a38bb9dfa27a666eca4171a446
          public void DynamicBindings_ExposeOptionsAndWritableKeysForComboBoxes()
          {
 diff --git a/tests/PlayniteAchievements.Tests/ThemeIntegration/ThemeIntegrationTestStubs.cs b/tests/PlayniteAchievements.Tests/ThemeIntegration/ThemeIntegrationTestStubs.cs
-index 7814f6a230a7c4864e66ae78ff1ba05478380f6e..d2cc40a54e56aa03a94fa0f7aa44baccc36216f9 100644
+index 7814f6a230a7c4864e66ae78ff1ba05478380f6e..0ea3e5e9f10787dc24bbf951cb6d23fc1f780945 100644
 --- a/tests/PlayniteAchievements.Tests/ThemeIntegration/ThemeIntegrationTestStubs.cs
 +++ b/tests/PlayniteAchievements.Tests/ThemeIntegration/ThemeIntegrationTestStubs.cs
-@@ -31,16 +31,14 @@ public static void NotifySettingsSaved(bool settingsWindow = false) =>
+@@ -24,6 +24,8 @@ public static void NotifySettingsSaved(bool settingsWindow = false) =>
+ 
+         public PlayniteAchievementsSettings Settings { get; set; }
+ 
++        public string GetPluginUserDataPath() => null;
++
+         public Services.Achievements.AchievementDataService AchievementDataService { get; set; }
+ 
+         // Mirrors the real plugin property RefreshRuntime reads for the category path repoint.
+@@ -31,16 +33,14 @@ public static void NotifySettingsSaved(bool settingsWindow = false) =>
  
          public Services.GameCustomData.GameCustomDataStore GameCustomDataStore { get; set; }
  
@@ -25648,7 +25731,7 @@ index 7814f6a230a7c4864e66ae78ff1ba05478380f6e..d2cc40a54e56aa03a94fa0f7aa44bacc
          public IPlayniteAPI PlayniteApi { get; set; }
  
          public void SavePluginSettings(PlayniteAchievementsSettings settings)
-@@ -272,7 +270,8 @@ public sealed class GameAchievementData
+@@ -272,7 +272,8 @@ public sealed class GameAchievementData
          public string ProviderPlatformKey { get; set; }
  
          public string EffectiveProviderKey =>
@@ -25658,7 +25741,7 @@ index 7814f6a230a7c4864e66ae78ff1ba05478380f6e..d2cc40a54e56aa03a94fa0f7aa44bacc
                  ? ProviderPlatformKey
                  : ProviderKey;
  
-@@ -455,6 +454,8 @@ public AppearanceSettingsSnapshot Clone()
+@@ -455,6 +456,8 @@ public AppearanceSettingsSnapshot Clone()
  
          public string SortingName { get; set; }
  

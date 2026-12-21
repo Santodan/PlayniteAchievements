@@ -511,6 +511,7 @@
     <Compile Include="..\..\source\Providers\Exophase\ExophaseApiClient.cs" Link="Source\Providers\Exophase\ExophaseApiClient.cs" />
     <Compile Include="..\..\source\Providers\Exophase\ExophaseBlockBreaker.cs" Link="Source\Providers\Exophase\ExophaseBlockBreaker.cs" />
     <Compile Include="..\..\source\Providers\Local\Santodan\LocalRemovedGameArchive.cs" Link="Source\Providers\Local\LocalRemovedGameArchive.cs" />
+    <Compile Include="..\..\source\Services\Images\GameJoltRevealedIcons.cs" Link="Source\Services\Images\GameJoltRevealedIcons.cs" />
     <Compile Include="..\..\source\Providers\IInteractiveRefreshProvider.cs" Link="Source\Providers\IInteractiveRefreshProvider.cs" />
     <Compile Include="..\..\source\Providers\Exophase\ExophaseGamePageParser.cs" Link="Source\Providers\Exophase\ExophaseGamePageParser.cs" />
     <Compile Include="..\..\source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" Link="Source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" />

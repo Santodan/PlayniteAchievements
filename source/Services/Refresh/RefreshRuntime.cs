@@ -1732,6 +1732,20 @@ namespace PlayniteAchievements.Services.Refresh
                 _logger?.Info($"Provider source for '{game?.Name}' changed from '{previous.ProviderGameKey ?? "(none)"}' to '{data.ProviderGameKey}'; overwriting cached achievement icons.");
             }
 
+            var dataPath = data.ProviderKey == "GameJolt" ? PlayniteAchievementsPlugin.Instance?.GetPluginUserDataPath() : null;
+            if (!string.IsNullOrWhiteSpace(dataPath))
+            {
+                try
+                {
+                    _achievementIconService.DiscardCachedIcons(
+                        data, new GameJoltRevealedIcons(dataPath).Update(data.PlayniteGameId.Value, data.Achievements));
+                }
+                catch (Exception ex)
+                {
+                    _logger?.Debug(ex, $"Failed to check for revealed icons of '{game?.Name}'.");
+                }
+            }
+
             // The platform's own icons are saved first, so its layer holds files whatever a metadata
             // source shows over them.
             await _achievementIconService.PopulateAchievementIconCacheAsync(

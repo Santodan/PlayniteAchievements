@@ -1,6 +1,9 @@
 # Santodan fork feature checklist
 
 ## Issue #93 follow-up fixes - 2026-12-21
+- A GameJolt hidden trophy's cached placeholder icon is replaced after it is unlocked.
+
+## Issue #93 follow-up fixes - 2026-12-21
 - After 3 Cloudflare-challenged pages in a row, Exophase pages are skipped for 10 minutes
   and one warning is logged. A successful page resets the count.
 

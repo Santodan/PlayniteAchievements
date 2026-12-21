@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using PlayniteAchievements.Models.Achievements;
 using PlayniteAchievements.Providers.Exophase;
 using PlayniteAchievements.Providers.Local;
+using PlayniteAchievements.Services.Images;
 
 namespace PlayniteAchievements.Tests.Providers
 {
@@ -72,6 +73,20 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.IsFalse(LocalRemovedGameArchive.IsSameGame(entry, "Black", @"D:\Other", new[] { "pc" }));
             Assert.IsTrue(LocalRemovedGameArchive.IsSameGame(entry, "Black", @"d:\black", new[] { "pc" }));
             Assert.IsTrue(LocalRemovedGameArchive.IsSameGame(entry, "BLACK", null, new[] { "PS2" }));
+        }
+
+        [TestMethod]
+        public void GameJoltIcons_AreStaleWhenTheAddressChanges_OrAnUnrecordedHiddenTrophyIsUnlocked()
+        {
+            var game = Guid.NewGuid();
+            var store = new GameJoltRevealedIcons(_root);
+            var secret = new AchievementDetail { ApiName = "1", Hidden = true, Unlocked = true, UnlockedIconPath = "https://x/placeholder.png" };
+            var locked = new AchievementDetail { ApiName = "2", Hidden = true, UnlockedIconPath = "https://x/placeholder.png" };
+
+            CollectionAssert.AreEqual(new[] { "1" }, store.Update(game, new[] { secret, locked }));
+            Assert.AreEqual(0, store.Update(game, new[] { secret, locked }).Count);
+            locked.UnlockedIconPath = "https://x/real.png";
+            CollectionAssert.AreEqual(new[] { "2" }, store.Update(game, new[] { secret, locked }));
         }
 
         [TestMethod]

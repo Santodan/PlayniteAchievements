@@ -104,6 +104,47 @@ namespace PlayniteAchievements.Services.Images
                 .ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Deletes the cached icons of some of a game's achievements, so the next population
+        /// downloads them again. Deleting leaves files that share a hard link untouched.
+        /// </summary>
+        public void DiscardCachedIcons(GameAchievementData data, IReadOnlyCollection<string> apiNames)
+        {
+            if (data?.Achievements == null || apiNames == null || apiNames.Count == 0)
+            {
+                return;
+            }
+
+            var gameId = ResolveGameId(data);
+            var fileStems = AchievementIconCachePathBuilder.BuildFileStems(
+                data.Achievements.Select(achievement => achievement?.ApiName));
+            foreach (var apiName in apiNames)
+            {
+                if (!fileStems.TryGetValue(apiName.Trim(), out var fileStem))
+                {
+                    continue;
+                }
+
+                foreach (var variant in new[] { AchievementIconVariant.Unlocked, AchievementIconVariant.Locked })
+                {
+                    var path = _diskImageService.FindExistingAchievementIconCachePath(gameId, fileStem, variant);
+                    if (path == null)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        File.Delete(path);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        _logger?.Debug(ex, $"Failed to delete the outdated icon '{path}'.");
+                    }
+                }
+            }
+        }
+
         public async Task PopulateAchievementIconCacheAsync(
             GameAchievementData data,
             IReadOnlyDictionary<string, string> unlockedOverrides,
