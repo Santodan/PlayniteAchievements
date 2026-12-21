@@ -550,6 +550,12 @@ namespace PlayniteAchievements.Providers.Exophase
                 return null;
             }
 
+            // The pause was already logged once; only callers that report a block need to hear of it.
+            if (BlockBreaker.IsOpen && !reportBlockedPage)
+            {
+                return null;
+            }
+
             try
             {
                 var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages).ConfigureAwait(false);
@@ -597,7 +603,8 @@ namespace PlayniteAchievements.Providers.Exophase
         /// </summary>
         internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(achievementUrl))
+            // While paused the page counts as not read, like any other failed load.
+            if (string.IsNullOrWhiteSpace(achievementUrl) || BlockBreaker.IsOpen)
             {
                 return null;
             }
@@ -727,6 +734,9 @@ namespace PlayniteAchievements.Providers.Exophase
             }, ct).ConfigureAwait(false);
         }
 
+        // Shared by every client, since the block applies to the whole address.
+        private static readonly ExophaseBlockBreaker BlockBreaker = new ExophaseBlockBreaker();
+
         // Plain text on the award pages' origin: a public client's view opens it when it is not
         // already on that origin, then reads award pages with in-page fetches from there.
         private const string PublicOrigin = "https://www.exophase.com/";
@@ -798,6 +808,11 @@ namespace PlayniteAchievements.Providers.Exophase
             bool waitForImages = false,
             System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null)
         {
+            if (BlockBreaker.IsOpen)
+            {
+                throw new AwardPageBlockedException(url);
+            }
+
             // Load cookies before creating the WebView. Reuses the per-refresh cache when a cookie
             // session is active; otherwise loads the snapshot for this call.
             var (snapshotLoaded, snapshotCookies) = AcquireFetchCookies();
@@ -903,8 +918,17 @@ namespace PlayniteAchievements.Providers.Exophase
 
             if (IsAwardPageChallenge(html))
             {
+                if (BlockBreaker.RecordChallenge())
+                {
+                    _logger?.Warn("[Exophase] Blocked by Cloudflare: " + ExophaseBlockBreaker.Threshold +
+                        " pages in a row were challenged, so Exophase pages are skipped for " +
+                        ExophaseBlockBreaker.Cooldown.TotalMinutes + " minutes. Refresh a single Exophase game manually to verify.");
+                }
+
                 throw new AwardPageBlockedException(url);
             }
+
+            BlockBreaker.RecordSuccess();
 
             // Warm Exophase's CDN before callers download award thumbnails over HTTP.
             // Award images carry the real CDN URL only in data-normal (src is empty or a

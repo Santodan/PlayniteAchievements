@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-21T22:58:16.4681873Z",
+    "generatedUtc":  "2026-12-21T23:00:10.6560544Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,7 +11,7 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "D5EE18071DFBD11B6FA4C4C38D3BC298F0D8D012166FEF4221E7919F74414C21"
+                  "sha256":  "6C4AF3051A7E4D5042E0DEC6D49A4836C558CEA70E50F4BD2F4BEFDF9025E4EF"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
@@ -22,7 +22,7 @@
     "overlayFiles":  [
                          {
                              "path":  ".agents/skills/santodan-fork-context/references/source-map.md",
-                             "sha256":  "1166EE77B9A007FC345EFFC47719D0268DDA8AF4F63FF0EDC830D5C5F9CC3210"
+                             "sha256":  "CA0AEA07F0A502AF802D2AB42EE74F34B6AC76DA573DF3D9C74EBF10E7E3FE99"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-context/SKILL.md",
@@ -159,6 +159,10 @@
                          {
                              "path":  "source/PlayniteAchievementsPlugin.SantodanPerformance.cs",
                              "sha256":  "83910C618B0C139067ECCE57666F7DEEAF741749A71BC2B4E9F30BBD4636786E"
+                         },
+                         {
+                             "path":  "source/Providers/Exophase/ExophaseBlockBreaker.cs",
+                             "sha256":  "3A96A90DF6209A4E89B1228D64308C350913A4AB676AD49330F75C9CAFF2FC7F"
                          },
                          {
                              "path":  "source/Providers/IInteractiveRefreshProvider.cs",
@@ -806,7 +810,7 @@
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/LocalIssue93Tests.cs",
-                             "sha256":  "7B4922CF9505E4D55937989161D49CEBFBC286BFCD889F2D4F6A6DF691B96AD0"
+                             "sha256":  "4E2DFD0C212B9551E59C8EE32D2DCC63A28A8DD69C368228C52E6E42D27E56E1"
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/LocalOfflineSchemaCacheTests.cs",

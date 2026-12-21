@@ -1841,7 +1841,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..9b9828273d549e47a164dc350e2357aa
  
          public override void OnLibraryUpdated(OnLibraryUpdatedEventArgs args)
 diff --git a/source/Providers/Exophase/ExophaseApiClient.cs b/source/Providers/Exophase/ExophaseApiClient.cs
-index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace460eae715 100644
+index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee687e1be1 100644
 --- a/source/Providers/Exophase/ExophaseApiClient.cs
 +++ b/source/Providers/Exophase/ExophaseApiClient.cs
 @@ -11,6 +11,8 @@
@@ -1895,7 +1895,20 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
          {
              if (string.IsNullOrWhiteSpace(achievementUrl))
              {
-@@ -555,7 +574,7 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+@@ -531,6 +550,12 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+                 return null;
+             }
+ 
++            // The pause was already logged once; only callers that report a block need to hear of it.
++            if (BlockBreaker.IsOpen && !reportBlockedPage)
++            {
++                return null;
++            }
++
+             try
+             {
+                 var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages).ConfigureAwait(false);
+@@ -555,7 +580,7 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
              {
                  throw;
              }
@@ -1904,7 +1917,39 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
              {
                  _logger?.Error(ex, $"[Exophase] Failed to fetch achievements from {achievementUrl}");
                  return null;
-@@ -811,7 +830,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+@@ -578,7 +603,8 @@ internal sealed class AchievementFetchResult
+         /// </summary>
+         internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl, CancellationToken ct)
+         {
+-            if (string.IsNullOrWhiteSpace(achievementUrl))
++            // While paused the page counts as not read, like any other failed load.
++            if (string.IsNullOrWhiteSpace(achievementUrl) || BlockBreaker.IsOpen)
+             {
+                 return null;
+             }
+@@ -708,6 +734,9 @@ internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl
+             }, ct).ConfigureAwait(false);
+         }
+ 
++        // Shared by every client, since the block applies to the whole address.
++        private static readonly ExophaseBlockBreaker BlockBreaker = new ExophaseBlockBreaker();
++
+         // Plain text on the award pages' origin: a public client's view opens it when it is not
+         // already on that origin, then reads award pages with in-page fetches from there.
+         private const string PublicOrigin = "https://www.exophase.com/";
+@@ -779,6 +808,11 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+             bool waitForImages = false,
+             System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null)
+         {
++            if (BlockBreaker.IsOpen)
++            {
++                throw new AwardPageBlockedException(url);
++            }
++
+             // Load cookies before creating the WebView. Reuses the per-refresh cache when a cookie
+             // session is active; otherwise loads the snapshot for this call.
+             var (snapshotLoaded, snapshotCookies) = AcquireFetchCookies();
+@@ -811,7 +845,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
              {
                  throw;
              }
@@ -1913,7 +1958,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
              {
                  _logger?.Error(ex, "[Exophase] Failed to fetch HTML via WebView");
                  return null;
-@@ -820,7 +839,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+@@ -820,7 +854,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
  
          /// <summary>
          /// Loads an award page in <paramref name="view"/> and returns its source once its list (and,
@@ -1922,7 +1967,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
          /// </summary>
          private async Task<string> ReadAwardPageAsync(
              IWebView view,
-@@ -835,6 +854,12 @@ private async Task<string> ReadAwardPageAsync(
+@@ -835,6 +869,12 @@ private async Task<string> ReadAwardPageAsync(
                  httpStatus.Value = await GetHttpStatusAsync(view).ConfigureAwait(false);
              }
  
@@ -1935,7 +1980,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
              // A client without a cookie store reads public pages, which never carry unlock
              // data, so it takes the page as loaded instead of waiting for unlocks to appear.
              var waitForUnlocks = _cookieSnapshotStore != null;
-@@ -857,7 +882,7 @@ await PollAsync(
+@@ -857,7 +897,7 @@ await PollAsync(
                      AchievementDomReadyPollDelayMs,
                      ct).ConfigureAwait(false);
              }
@@ -1944,7 +1989,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
              {
                  // A missing page has no rows to wait for.
                  await WaitForAwardRowsAsync(view, url, ct).ConfigureAwait(false);
-@@ -876,13 +901,9 @@ await PollAsync(
+@@ -876,15 +916,20 @@ await PollAsync(
                  return null;
              }
  
@@ -1956,11 +2001,22 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
              {
 -                _logger?.Warn("[Exophase] Cloudflare challenge detected on achievement page");
 -                return null;
++                if (BlockBreaker.RecordChallenge())
++                {
++                    _logger?.Warn("[Exophase] Blocked by Cloudflare: " + ExophaseBlockBreaker.Threshold +
++                        " pages in a row were challenged, so Exophase pages are skipped for " +
++                        ExophaseBlockBreaker.Cooldown.TotalMinutes + " minutes. Refresh a single Exophase game manually to verify.");
++                }
++
 +                throw new AwardPageBlockedException(url);
              }
  
++            BlockBreaker.RecordSuccess();
++
              // Warm Exophase's CDN before callers download award thumbnails over HTTP.
-@@ -908,6 +929,120 @@ await PollAsync(
+             // Award images carry the real CDN URL only in data-normal (src is empty or a
+             // placeholder) and the offscreen page never scrolls, so the browser would never
+@@ -908,6 +953,120 @@ await PollAsync(
              return html;
          }
  
@@ -2081,7 +2137,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace4
          /// <summary>
          /// Waits for a public page's award list to finish rendering: none when the page has no
          /// list (a guessed page that does not exist), otherwise until the row count holds for two
-@@ -1336,6 +1471,28 @@ private static async Task<int> GetDocumentImageCountAsync(IWebView view)
+@@ -1336,6 +1495,28 @@ private static async Task<int> GetDocumentImageCountAsync(IWebView view)
              return -1;
          }
  
@@ -24053,7 +24109,7 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303ddff73e7 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..acc9d908fb3d949eb5d957353b53960ceab135a3 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 @@ -8,6 +8,38 @@
@@ -24168,16 +24224,17 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -466,6 +509,8 @@
+@@ -466,6 +509,9 @@
      <Compile Include="..\..\source\Providers\Steam\SteamWebAuthSession.cs" Link="Source\Providers\Steam\SteamWebAuthSession.cs" />
      <Compile Include="..\..\source\Providers\Steam\SteamWebApiTokenResolver.cs" Link="Source\Providers\Steam\SteamWebApiTokenResolver.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseApiClient.cs" Link="Source\Providers\Exophase\ExophaseApiClient.cs" />
++    <Compile Include="..\..\source\Providers\Exophase\ExophaseBlockBreaker.cs" Link="Source\Providers\Exophase\ExophaseBlockBreaker.cs" />
 +    <Compile Include="..\..\source\Providers\Local\Santodan\LocalRemovedGameArchive.cs" Link="Source\Providers\Local\LocalRemovedGameArchive.cs" />
 +    <Compile Include="..\..\source\Providers\IInteractiveRefreshProvider.cs" Link="Source\Providers\IInteractiveRefreshProvider.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseGamePageParser.cs" Link="Source\Providers\Exophase\ExophaseGamePageParser.cs" />
      <Compile Include="..\..\source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" Link="Source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" />
      <Compile Include="..\..\source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" Link="Source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" />
-@@ -638,6 +683,7 @@
+@@ -638,6 +684,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -24185,7 +24242,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -647,6 +693,7 @@
+@@ -647,6 +694,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -24193,7 +24250,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -672,6 +719,7 @@
+@@ -672,6 +720,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -24201,7 +24258,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -756,6 +804,8 @@
+@@ -756,6 +805,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -24210,7 +24267,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -827,11 +877,13 @@
+@@ -827,11 +878,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -24224,7 +24281,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -846,6 +898,7 @@
+@@ -846,6 +899,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -24232,7 +24289,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -941,10 +994,16 @@
+@@ -941,10 +995,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />

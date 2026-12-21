@@ -1,6 +1,10 @@
 # Santodan fork feature checklist
 
 ## Issue #93 follow-up fixes - 2026-12-21
+- After 3 Cloudflare-challenged pages in a row, Exophase pages are skipped for 10 minutes
+  and one warning is logged. A successful page resets the count.
+
+## Issue #93 follow-up fixes - 2026-12-21
 - A removed game's Local overrides and unlocks are restored when the same game is added again;
   orphaned overrides are archived at startup. Unlock restore follows cached-unlock protection.
 

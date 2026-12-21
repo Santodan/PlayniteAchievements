@@ -4,6 +4,7 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json.Linq;
 using PlayniteAchievements.Models.Achievements;
+using PlayniteAchievements.Providers.Exophase;
 using PlayniteAchievements.Providers.Local;
 
 namespace PlayniteAchievements.Tests.Providers
@@ -71,6 +72,22 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.IsFalse(LocalRemovedGameArchive.IsSameGame(entry, "Black", @"D:\Other", new[] { "pc" }));
             Assert.IsTrue(LocalRemovedGameArchive.IsSameGame(entry, "Black", @"d:\black", new[] { "pc" }));
             Assert.IsTrue(LocalRemovedGameArchive.IsSameGame(entry, "BLACK", null, new[] { "PS2" }));
+        }
+
+        [TestMethod]
+        public void ExophaseBreaker_PausesAfterRepeatedChallenges()
+        {
+            var now = new DateTime(2026, 1, 1);
+            var breaker = new ExophaseBlockBreaker(() => now);
+            Assert.IsFalse(breaker.RecordChallenge());
+            Assert.IsFalse(breaker.RecordChallenge());
+            Assert.IsFalse(breaker.IsOpen);
+            Assert.IsTrue(breaker.RecordChallenge());
+            Assert.IsTrue(breaker.IsOpen);
+            now += ExophaseBlockBreaker.Cooldown;
+            Assert.IsFalse(breaker.IsOpen);
+            breaker.RecordSuccess();
+            Assert.IsFalse(breaker.RecordChallenge());
         }
     }
 }
