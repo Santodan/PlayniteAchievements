@@ -98,7 +98,7 @@ namespace PlayniteAchievements.Providers.Local
             }
         }
 
-        internal static string Detect(string root)
+        internal static string Detect(string root, ICollection<string> disabled = null)
         {
             if (!Directory.Exists(root)) return null;
             // Collection launchers own their folder: their games are never read as another source's.
@@ -135,7 +135,7 @@ namespace PlayniteAchievements.Providers.Local
             if (executables.Length > 0 && File.Exists(Path.Combine(root, "hdd", "achievements.bin"))) return "x360recomp";
             if (Directory.Exists(Path.Combine(root, "runtime")) && NativeX360PortTable.Find(root) != null) return "x360recomp";
             // RecompLauncher's own achievements, for an install no console reader above reads from its files.
-            if (IsRecompLauncherInstall(root)) return "recomplauncher";
+            if (disabled?.Contains("recomplauncher") != true && IsRecompLauncherInstall(root)) return "recomplauncher";
             // An earlier deep search (Inspect files) of this folder; never walks it here.
             return NativeDeepScan.CachedSource(root);
         }

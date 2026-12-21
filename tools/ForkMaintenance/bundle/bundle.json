@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-21T23:02:02.6985521Z",
+    "generatedUtc":  "2026-12-21T23:03:57.0937996Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "E746C3854CD1D9EDD22295F3112A815F23BAC7F6CC01D81D739771E4D16F8E82"
+                             "sha256":  "1C89BBB723FF7C9C8DFAF81C0400128B9370D0A5189931EC93BC03A8E54644FB"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -126,7 +126,7 @@
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
-                             "sha256":  "AFBAC8209C418341C8B56E5BE5939192E9391362793273A12F3C68D940122A3C"
+                             "sha256":  "B0B38428DF9EEC7D9272C44D93DBCDED42713A2BFC07E050E3F18B7B95FD01FF"
                          },
                          {
                              "path":  "opencode.json",
@@ -258,7 +258,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.NativeSources.cs",
-                             "sha256":  "0A7F438901C0EAAB30AAB51D266AE437B30E04A61CB4ADA13C04CB71A866D2B2"
+                             "sha256":  "F4477008FE219745E5D00D401A69FE82FDB2CA9BBA9ECB5A88AB173164E4FD93"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.RemovedGames.cs",
@@ -386,7 +386,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/NativeSources/NativeSourceReader.cs",
-                             "sha256":  "34E9E200638D0B1869EF7ACDDBE19F63DEDD53950EFD5CF3CA17CECA8A987730"
+                             "sha256":  "20FB135B45416529ED2408F46E7DCAA48BD111C288B5A84835FA63C3D727A91E"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/NativeSources/NativeSourcesSettingsView.cs",

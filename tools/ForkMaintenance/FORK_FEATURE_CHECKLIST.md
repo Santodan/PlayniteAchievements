@@ -1,6 +1,10 @@
 # Santodan fork feature checklist
 
 ## Issue #93 follow-up fixes - 2026-12-21
+- A disabled RecompLauncher source is not detected automatically, and Inspect reads nothing
+  from any disabled source.
+
+## Issue #93 follow-up fixes - 2026-12-21
 - A GameJolt hidden trophy's cached placeholder icon is replaced after it is unlocked.
 
 ## Issue #93 follow-up fixes - 2026-12-21

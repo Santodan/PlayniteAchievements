@@ -26,7 +26,7 @@ namespace PlayniteAchievements.Providers.Local
             install = ResolveNativeInstall(game, config, settings);
             var source = config?.Source;
             if (source == "disabled") return false;
-            if (string.IsNullOrWhiteSpace(source) || source == "auto") source = NativeSourceReader.Detect(string.IsNullOrWhiteSpace(config?.InstallPath) ? install : ExpandNativePath(game, config.InstallPath));
+            if (string.IsNullOrWhiteSpace(source) || source == "auto") source = NativeSourceReader.Detect(string.IsNullOrWhiteSpace(config?.InstallPath) ? install : ExpandNativePath(game, config.InstallPath), settings?.DisabledNativeSources);
             if (string.IsNullOrWhiteSpace(source) || settings?.DisabledNativeSources?.Contains(source) == true) return false;
             config = new NativeSourceConfiguration
             {
@@ -53,7 +53,7 @@ namespace PlayniteAchievements.Providers.Local
             EnsureNativeDeepScanCache();
             var install = ResolveNativeInstall(game, config, settings);
             var root = string.IsNullOrWhiteSpace(config.InstallPath) ? install : config.InstallPath;
-            var source = config.Source == "auto" ? NativeSourceReader.Detect(root) : config.Source;
+            var source = config.Source == "auto" ? NativeSourceReader.Detect(root, settings?.DisabledNativeSources) : config.Source;
             var deepDetected = false;
             if (string.IsNullOrWhiteSpace(source) && config.Source == "auto")
             {
@@ -62,9 +62,12 @@ namespace PlayniteAchievements.Providers.Local
                 source = NativeDeepScan.Detect(root);
                 deepDetected = source != null;
             }
+            // A disabled source reads nothing, so its files are not listed as if they were in use.
+            if (!string.IsNullOrWhiteSpace(source) && settings?.DisabledNativeSources?.Contains(source) == true)
+                return (NativeSourceCatalog.Find(source)?.Name ?? source) + " is disabled in Santodan-Fork → Platforms, so nothing is read from it.";
             var context = CreateNativeReadContext(game, source, settings);
             var result = NativeSourceReader.Read(install, config, null, context: context);
-            var enabled = settings?.NativeSourcesEnabled != false && settings?.DisabledNativeSources?.Contains(result.Source) != true;
+            var enabled = settings?.NativeSourcesEnabled != false;
             return (enabled ? "" : "This source is disabled in Santodan-Fork → Platforms.\n") +
                 (deepDetected ? "Source detected by a deep search of the install folder.\n" : "") + result.Description +
                 "\nConfigured save folders: " + (string.IsNullOrWhiteSpace(context.Locations.SaveFolders) ? "Automatic" : context.Locations.SaveFolders) +

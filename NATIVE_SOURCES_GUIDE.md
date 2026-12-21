@@ -75,6 +75,8 @@ A successful change of native source, save/profile, definition file or collectio
 | Grand Theft Auto VI (Meritline mod) | Detected from `larp.exe`; `%LOCALAPPDATA%/victory/Achievements/progress.txt`, or the folder AmericasLauncher's runner gives it (`VICTORY_ACH_DIR` in `launch-options.json` or `bin/launch.ps1`); the newest is read. Each row is `<id> <percent> <unix>`: unlocked with a time, otherwise progress in percent. | Bundled list of 54 (English), pictures from the mod's repository. |
 | Sonic Dream Team (Project Dream) | Detected from `ProjectDream.exe`; `<install>/PCSaveData/achievements.txt`, one unlocked id per line with no dates. An id may carry a group prefix (`arcadeFTUX.Day_Dreamer2` matches `Day_Dreamer2`). | Bundled list of all 46 achievements (English names and descriptions from the game's strings, v1.10.1), with Exophase icons and a rarity snapshot (`globalPercent`) from its Apple Game Center list. An `achievements-schema.json` in the install folder, or a JSON definitions file selected in Local Overrides, replaces it: `{"achievements":[{"name":"Deflated_Ego","displayName":"...","description":"...","icon":"..."}]}`. |
 
+A disabled source is never picked by automatic detection, and **Inspect files** reports it as disabled without reading it. Achievements cached before it was disabled stay until the game's data is cleared.
+
 If the dbox.tools list cannot be downloaded, **Inspect files** does not show why (it never downloads); the `NATIVE SOURCE:` entry in `extensions.log` does. A slow answer is waited for 30 seconds and tried twice.
 
 ## Icons and rarity from Exophase
