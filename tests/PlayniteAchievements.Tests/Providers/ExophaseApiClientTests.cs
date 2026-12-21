@@ -7,6 +7,16 @@ namespace PlayniteAchievements.Providers.Tests
     [TestClass]
     public class ExophaseApiClientTests
     {
+        [DataTestMethod]
+        [DataRow("<title>Grand Theft Auto VI</title><ul class='achievement'><li>Cloudflare</li></ul>", false)]
+        [DataRow("<title>Grand Theft Auto VI</title><script src='/cdn-cgi/challenge-platform/example'></script>", false)]
+        [DataRow("<title>Just a moment...</title><script src='/cdn-cgi/challenge-platform/example'></script>", true)]
+        [DataRow("<form id='challenge-form'></form><script src='/cdn-cgi/challenge-platform/example'></script>", true)]
+        public void IsAwardPageChallenge_RequiresChallengePageMarkup(string html, bool expected)
+        {
+            Assert.AreEqual(expected, ExophaseApiClient.IsAwardPageChallenge(html));
+        }
+
         [TestMethod]
         public void ResolveAchievementIconUrl_BlizzardAwardImage_UsesDataNormalAtOriginalSize()
         {

@@ -500,7 +500,8 @@ namespace PlayniteAchievements.Services.Refresh
                 {
                     PlayniteGameIds = targetGameIds,
                     IncludeUnplayedGames = true,
-                    BypassExclusions = true
+                    BypassExclusions = true,
+                    IgnoreProviderRoutingOverrides = options.IgnoreProviderRoutingOverrides
                 }
             };
         }

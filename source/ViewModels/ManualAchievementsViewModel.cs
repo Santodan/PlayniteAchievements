@@ -641,6 +641,7 @@ namespace PlayniteAchievements.ViewModels
             return new RefreshRequest
             {
                 Mode = RefreshModeType.Custom,
+                SurfaceUserNotices = true,
                 Options = RefreshOptions.FromCustom(new CustomRefreshOptions
                 {
                     ProviderKeys = new[] { "Manual" },

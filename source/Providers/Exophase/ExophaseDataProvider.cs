@@ -19,7 +19,7 @@ namespace PlayniteAchievements.Providers.Exophase
     /// Full data provider for Exophase achievement tracking.
     /// Supports automatic game claiming by platform and per-game overrides.
     /// </summary>
-    internal sealed class ExophaseDataProvider : DataProviderBase<ExophaseSettings>, IDataProvider, IProfileLinkProvider, IAchievementPageLinkProvider, IProviderOverride, IEnglishTitleSource
+    internal sealed class ExophaseDataProvider : DataProviderBase<ExophaseSettings>, IDataProvider, IProfileLinkProvider, IAchievementPageLinkProvider, IProviderOverride, IEnglishTitleSource, IInteractiveRefreshProvider
     {
         // Optional value: an empty slug means auto-detect via game-name/platform search.
         public ProviderOverrideDescriptor OverrideDescriptor { get; } = ProviderOverrideDescriptor.Text(
@@ -285,11 +285,26 @@ namespace PlayniteAchievements.Providers.Exophase
         /// <summary>
         /// Refreshes achievement data for games claimed by this provider.
         /// </summary>
-        public async Task<RebuildPayload> RefreshAsync(
+        public Task<RebuildPayload> RefreshAsync(
             IReadOnlyList<Game> gamesToRefresh,
             Action<Game> onGameStarting,
             Func<Game, GameAchievementData, Task> onGameCompleted,
             CancellationToken cancel)
+            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: false);
+
+        Task<RebuildPayload> IInteractiveRefreshProvider.RefreshInteractivelyAsync(
+            IReadOnlyList<Game> gamesToRefresh,
+            Action<Game> onGameStarting,
+            Func<Game, GameAchievementData, Task> onGameCompleted,
+            CancellationToken cancel)
+            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: true);
+
+        private async Task<RebuildPayload> RefreshAsync(
+            IReadOnlyList<Game> gamesToRefresh,
+            Action<Game> onGameStarting,
+            Func<Game, GameAchievementData, Task> onGameCompleted,
+            CancellationToken cancel,
+            bool allowVerification)
         {
             _logger?.Info($"[Exophase] === RefreshAsync START ===");
             _logger?.Info($"[Exophase] Games to refresh: {gamesToRefresh?.Count ?? 0}");
@@ -355,7 +370,7 @@ namespace PlayniteAchievements.Providers.Exophase
 
                 try
                 {
-                    var data = await RefreshGameAsync(game, language, cancel).ConfigureAwait(false);
+                    var data = await RefreshGameAsync(game, language, cancel, allowVerification).ConfigureAwait(false);
 
                     if (data != null)
                     {
@@ -393,7 +408,10 @@ namespace PlayniteAchievements.Providers.Exophase
                 catch (Exception ex)
                 {
                     _logger?.Error(ex, $"[Exophase] Failed to refresh game '{game.Name}' ({game.Id})");
-                    summary.GamesWithoutAchievements++;
+                    if (!(ex is ExophaseApiClient.AwardPageBlockedException))
+                    {
+                        summary.GamesWithoutAchievements++;
+                    }
 
                     if (onGameCompleted != null)
                     {
@@ -418,7 +436,7 @@ namespace PlayniteAchievements.Providers.Exophase
         /// <summary>
         /// Refreshes achievement data for a single game.
         /// </summary>
-        private async Task<GameAchievementData> RefreshGameAsync(Game game, string language, CancellationToken cancel)
+        private async Task<GameAchievementData> RefreshGameAsync(Game game, string language, CancellationToken cancel, bool allowVerification)
         {
             _logger?.Info($"[Exophase] === RefreshGameAsync START for '{game.Name}' (ID: {game.Id}) ===");
             if (GameCustomDataLookup.IsExophaseIncluded(game.Id, ProviderSettings))
@@ -456,9 +474,9 @@ namespace PlayniteAchievements.Providers.Exophase
             // Warm the CDN for award thumbnails (waitForImages) so the subsequent icon downloads for
             // this non-provider-owned game hit 200 instead of the initial cold-CDN 404. Thanks to the
             // stable per-game icon cache this warm cost is paid once per game rather than every refresh.
-            var achievements = await _apiClient
-                .FetchAchievementsAsync(achievementUrl, acceptLanguage, cancel, waitForImages: true)
-                .ConfigureAwait(false);
+            var achievements = await _apiClient.FetchAchievementsAsync(
+                achievementUrl, acceptLanguage, cancel, waitForImages: true,
+                reportBlockedPage: true, allowVerification: allowVerification).ConfigureAwait(false);
 
             if (achievements == null || achievements.Count == 0)
             {

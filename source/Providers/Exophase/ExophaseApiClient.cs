@@ -11,6 +11,8 @@ using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Threading;
 using HtmlAgilityPack;
 
 namespace PlayniteAchievements.Providers.Exophase
@@ -506,11 +508,27 @@ namespace PlayniteAchievements.Providers.Exophase
             string achievementUrl,
             string acceptLanguage,
             CancellationToken ct,
-            bool waitForImages = false)
+            bool waitForImages = false,
+            bool reportBlockedPage = false,
+            bool allowVerification = false)
         {
-            var fetched = await FetchAchievementsWithHtmlAsync(achievementUrl, acceptLanguage, ct, waitForImages)
-                .ConfigureAwait(false);
-            return fetched?.Achievements;
+            try
+            {
+                var fetched = await FetchAchievementsWithHtmlAsync(
+                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification)
+                    .ConfigureAwait(false);
+                return fetched?.Achievements;
+            }
+            catch (AwardPageBlockedException) when (allowVerification)
+            {
+                var achievements = await VerifyAwardPageInteractivelyAsync(achievementUrl, ct).ConfigureAwait(false);
+                if (achievements == null)
+                {
+                    throw;
+                }
+
+                return achievements;
+            }
         }
 
         /// <summary>
@@ -523,7 +541,8 @@ namespace PlayniteAchievements.Providers.Exophase
             string achievementUrl,
             string acceptLanguage,
             CancellationToken ct,
-            bool waitForImages = false)
+            bool waitForImages = false,
+            bool reportBlockedPage = false)
         {
             if (string.IsNullOrWhiteSpace(achievementUrl))
             {
@@ -555,7 +574,7 @@ namespace PlayniteAchievements.Providers.Exophase
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!reportBlockedPage || !(ex is AwardPageBlockedException))
             {
                 _logger?.Error(ex, $"[Exophase] Failed to fetch achievements from {achievementUrl}");
                 return null;
@@ -811,7 +830,7 @@ namespace PlayniteAchievements.Providers.Exophase
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is AwardPageBlockedException))
             {
                 _logger?.Error(ex, "[Exophase] Failed to fetch HTML via WebView");
                 return null;
@@ -820,7 +839,7 @@ namespace PlayniteAchievements.Providers.Exophase
 
         /// <summary>
         /// Loads an award page in <paramref name="view"/> and returns its source once its list (and,
-        /// for a signed-in client, its unlocks) has rendered; null for an empty or challenge page.
+        /// for a signed-in client, its unlocks) has rendered. Returns null for empty HTML.
         /// </summary>
         private async Task<string> ReadAwardPageAsync(
             IWebView view,
@@ -835,6 +854,12 @@ namespace PlayniteAchievements.Providers.Exophase
                 httpStatus.Value = await GetHttpStatusAsync(view).ConfigureAwait(false);
             }
 
+            return await ReadLoadedAwardPageAsync(view, url, waitForImages, httpStatus?.Value, ct).ConfigureAwait(false);
+        }
+
+        private async Task<string> ReadLoadedAwardPageAsync(
+            IWebView view, string url, bool waitForImages, int? httpStatus, CancellationToken ct)
+        {
             // A client without a cookie store reads public pages, which never carry unlock
             // data, so it takes the page as loaded instead of waiting for unlocks to appear.
             var waitForUnlocks = _cookieSnapshotStore != null;
@@ -857,7 +882,7 @@ namespace PlayniteAchievements.Providers.Exophase
                     AchievementDomReadyPollDelayMs,
                     ct).ConfigureAwait(false);
             }
-            else if (httpStatus?.Value != 404)
+            else if (httpStatus != 404)
             {
                 // A missing page has no rows to wait for.
                 await WaitForAwardRowsAsync(view, url, ct).ConfigureAwait(false);
@@ -876,13 +901,9 @@ namespace PlayniteAchievements.Providers.Exophase
                 return null;
             }
 
-            // Check if we got a Cloudflare challenge page
-            if (html.Contains("Just a moment") ||
-                html.Contains("Cloudflare") ||
-                html.Contains("Verifying you are human"))
+            if (IsAwardPageChallenge(html))
             {
-                _logger?.Warn("[Exophase] Cloudflare challenge detected on achievement page");
-                return null;
+                throw new AwardPageBlockedException(url);
             }
 
             // Warm Exophase's CDN before callers download award thumbnails over HTTP.
@@ -906,6 +927,120 @@ namespace PlayniteAchievements.Providers.Exophase
             }
 
             return html;
+        }
+
+        private Task<List<AchievementDetail>> VerifyAwardPageInteractivelyAsync(string url, CancellationToken cancel)
+        {
+            return _playniteApi.MainView.UIDispatcher
+                .InvokeAsync(() => OpenAwardVerificationDialogAsync(new Uri(url), cancel))
+                .Task.Unwrap();
+        }
+
+        private async Task<List<AchievementDetail>> OpenAwardVerificationDialogAsync(Uri page, CancellationToken cancel)
+        {
+            cancel.ThrowIfCancellationRequested();
+            var answer = _playniteApi.Dialogs.ShowMessage(
+                ResourceProvider.GetString("LOCPlayAch_Exophase_VerificationPrompt"),
+                ResourceProvider.GetString("LOCPlayAch_Exophase_VerificationTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            cancel.ThrowIfCancellationRequested();
+            if (answer != MessageBoxResult.Yes)
+            {
+                return null;
+            }
+
+            var dispatcher = _playniteApi.MainView.UIDispatcher;
+            using (var view = _playniteApi.WebViews.CreateView(900, 750))
+            using (var closed = CancellationTokenSource.CreateLinkedTokenSource(cancel))
+            {
+                bool dialogOpen = true;
+                var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher)
+                {
+                    Interval = TimeSpan.FromSeconds(1)
+                };
+                List<AchievementDetail> result = null;
+                Task pendingRead = Task.CompletedTask;
+
+                bool IsRequestedPage() =>
+                    Uri.TryCreate(view.GetCurrentAddress(), UriKind.Absolute, out var current) &&
+                    Uri.Compare(page, current, UriComponents.SchemeAndServer | UriComponents.Path,
+                        UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0;
+
+                async Task TryReadPageAsync()
+                {
+                    try
+                    {
+                        if (!IsRequestedPage() || await CountAwardRowsAsync(view) <= 0 || !dialogOpen)
+                        {
+                            return;
+                        }
+
+                        var html = await ReadLoadedAwardPageAsync(view, page.AbsoluteUri,
+                            waitForImages: true, httpStatus: null, ct: closed.Token);
+                        if (!dialogOpen || !IsRequestedPage())
+                        {
+                            return;
+                        }
+
+                        var achievements = ParseAchievementsHtml(html);
+                        if (achievements?.Count > 0)
+                        {
+                            result = achievements;
+                            view.Close();
+                        }
+                    }
+                    catch (AwardPageBlockedException)
+                    {
+                        // The site is still showing verification. Leave the dialog open.
+                    }
+                    catch (OperationCanceledException) when (closed.IsCancellationRequested)
+                    {
+                    }
+                    catch (Exception ex)
+                    {
+                        if (dialogOpen)
+                        {
+                            _logger?.Debug(ex, "[Exophase] Could not read the open verification page.");
+                        }
+                    }
+                }
+
+                timer.Tick += (_, __) =>
+                {
+                    if (pendingRead.IsCompleted && result == null)
+                    {
+                        pendingRead = TryReadPageAsync();
+                    }
+                };
+
+                using (cancel.Register(() => dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (dialogOpen)
+                    {
+                        view.Close();
+                    }
+                }))))
+                {
+                    try
+                    {
+                        cancel.ThrowIfCancellationRequested();
+                        view.Navigate(page.AbsoluteUri);
+                        timer.Start();
+                        view.OpenDialog();
+                    }
+                    finally
+                    {
+                        dialogOpen = false;
+                        timer.Stop();
+                        closed.Cancel();
+                        await pendingRead;
+                    }
+                }
+
+                cancel.ThrowIfCancellationRequested();
+                return result;
+            }
         }
 
         /// <summary>
@@ -1334,6 +1469,28 @@ namespace PlayniteAchievements.Providers.Exophase
             }
 
             return -1;
+        }
+
+        internal sealed class AwardPageBlockedException : Exception
+        {
+            public AwardPageBlockedException(string url)
+                : base($"Exophase returned a Cloudflare challenge for {url}. The achievement list could not be loaded.")
+            {
+            }
+        }
+
+        internal static bool IsAwardPageChallenge(string html)
+        {
+            if (string.IsNullOrEmpty(html) ||
+                html.IndexOf("/cdn-cgi/challenge-platform/", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return false;
+            }
+
+            return Regex.IsMatch(html, @"<title\b[^>]*>\s*Just a moment(?:\.{3}|…)?\s*</title\s*>",
+                       RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
+                   Regex.IsMatch(html, @"<form\b[^>]*\s+id\s*=\s*[""']challenge-form[""']",
+                       RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
         private static bool ContainsAchievementMarkup(string html)

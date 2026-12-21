@@ -39,6 +39,11 @@ namespace PlayniteAchievements.Models
         /// Default is false (exclusions are respected).
         /// </summary>
         public bool BypassExclusions { get; set; } = false;
+
+        /// <summary>
+        /// Resolve targets within the requested provider scope without applying saved routing overrides.
+        /// </summary>
+        internal bool IgnoreProviderRoutingOverrides { get; set; }
     }
 
     public class UserUnlockedAchievements

@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-14T18:09:37.5798153Z",
+    "generatedUtc":  "2026-12-21T10:29:58.4027409Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,18 +11,18 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "74E853409447D3259CC3A07BA438FC93F2B226B142F88D9BF797EB30B1AC8DCD"
+                  "sha256":  "E4173E438F2E22B7390F951CB5578DDAD9765F1F36684FEDDC5708B6F1EBCC86"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
-                                "sha256":  "151DD3A9FF78FB9363E57EC0B22250F8C1C5E5EA1D5344F60750FAC4610F1F16",
+                                "sha256":  "E9AF924A7049174C227C781B2D0AFE8B48839F3FC8380514737241B2618F6D8D",
                                 "fileCount":  3,
-                                "entryCount":  453
+                                "entryCount":  455
                             },
     "overlayFiles":  [
                          {
                              "path":  ".agents/skills/santodan-fork-context/references/source-map.md",
-                             "sha256":  "7B743F2FF26A01D3806D0E98874B9D53CBDEBBC379241121F8B7E1CEC8EAB1AE"
+                             "sha256":  "1166EE77B9A007FC345EFFC47719D0268DDA8AF4F63FF0EDC830D5C5F9CC3210"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-context/SKILL.md",
@@ -55,6 +55,10 @@
                          {
                              "path":  ".agents/skills/santodan-fork-upstream-update/SKILL.md",
                              "sha256":  "516B0B20C083D0D2A7D5CC1F27D368A5C47E241C62FDAD004457F72C0BB88BD1"
+                         },
+                         {
+                             "path":  ".harper-dictionary.txt",
+                             "sha256":  "161ABA314B3F2A4A86DF2D63BB8AD34FC4D30E18846A368043DCD502FA005ECF"
                          },
                          {
                              "path":  "ACHIEVEMENT_NOTIFICATIONS_GUIDE.md",
@@ -155,6 +159,10 @@
                          {
                              "path":  "source/PlayniteAchievementsPlugin.SantodanPerformance.cs",
                              "sha256":  "83910C618B0C139067ECCE57666F7DEEAF741749A71BC2B4E9F30BBD4636786E"
+                         },
+                         {
+                             "path":  "source/Providers/IInteractiveRefreshProvider.cs",
+                             "sha256":  "5963675C5CF2A83D24BCE2F7F14BBCF4CE665679CE551CA63FD3F2928FA21F6B"
                          },
                          {
                              "path":  "source/Providers/ImportedGameMetadata/ImportedGameMetadataApplier.cs",

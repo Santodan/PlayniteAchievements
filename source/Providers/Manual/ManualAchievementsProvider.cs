@@ -21,7 +21,7 @@ namespace PlayniteAchievements.Providers.Manual
     /// Data provider for manually linked achievements.
     /// Implements IDataProvider to integrate with the achievement refresh system.
     /// </summary>
-    public sealed class ManualAchievementsProvider : DataProviderBase<ManualSettings>, IDataProvider, IRefreshAuthContextReceiver, IEnglishTitleSource
+    public sealed class ManualAchievementsProvider : DataProviderBase<ManualSettings>, IDataProvider, IRefreshAuthContextReceiver, IEnglishTitleSource, IInteractiveRefreshProvider
     {
         private readonly ILogger _logger;
         private readonly PlayniteAchievementsSettings _settings;
@@ -75,11 +75,26 @@ namespace PlayniteAchievements.Providers.Manual
         /// Refreshes achievement data for all games with manual links.
         /// Fetches schema from the source and applies stored unlock times.
         /// </summary>
-        public async Task<RebuildPayload> RefreshAsync(
+        public Task<RebuildPayload> RefreshAsync(
             IReadOnlyList<Game> gamesToRefresh,
             Action<Game> onGameStarting,
             Func<Game, GameAchievementData, Task> onGameCompleted,
             CancellationToken cancel)
+            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: false);
+
+        Task<RebuildPayload> IInteractiveRefreshProvider.RefreshInteractivelyAsync(
+            IReadOnlyList<Game> gamesToRefresh,
+            Action<Game> onGameStarting,
+            Func<Game, GameAchievementData, Task> onGameCompleted,
+            CancellationToken cancel)
+            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: true);
+
+        private async Task<RebuildPayload> RefreshAsync(
+            IReadOnlyList<Game> gamesToRefresh,
+            Action<Game> onGameStarting,
+            Func<Game, GameAchievementData, Task> onGameCompleted,
+            CancellationToken cancel,
+            bool allowVerification)
         {
             if (gamesToRefresh == null || gamesToRefresh.Count == 0)
             {
@@ -107,7 +122,7 @@ namespace PlayniteAchievements.Providers.Manual
                         return ProviderRefreshExecutor.ProviderGameResult.Skipped();
                     }
 
-                    var data = await BuildGameAchievementDataAsync(game, link, language, token).ConfigureAwait(false);
+                    var data = await BuildGameAchievementDataAsync(game, link, language, token, allowVerification).ConfigureAwait(false);
                     return new ProviderRefreshExecutor.ProviderGameResult
                     {
                         Data = data
@@ -132,7 +147,8 @@ namespace PlayniteAchievements.Providers.Manual
             Game game,
             ManualAchievementLink link,
             string language,
-            CancellationToken cancel)
+            CancellationToken cancel,
+            bool allowVerification)
         {
             if (link == null || string.IsNullOrWhiteSpace(link.SourceGameId))
             {
@@ -153,7 +169,9 @@ namespace PlayniteAchievements.Providers.Manual
             var providerPlatformKey = ManualDisplayPlatformResolver.Resolve(source, link);
 
             // Fetch achievements directly as AchievementDetail list
-            var achievements = await source.GetAchievementsAsync(link.SourceGameId, language, cancel);
+            var achievements = source is ExophaseManualSource exophase
+                ? await exophase.GetAchievementsForRefreshAsync(link.SourceGameId, language, cancel, allowVerification).ConfigureAwait(false)
+                : await source.GetAchievementsAsync(link.SourceGameId, language, cancel).ConfigureAwait(false);
             if (achievements == null || achievements.Count == 0)
             {
                 _logger?.Debug($"No achievements found for manual link: source={link.SourceKey}, gameId={link.SourceGameId}");

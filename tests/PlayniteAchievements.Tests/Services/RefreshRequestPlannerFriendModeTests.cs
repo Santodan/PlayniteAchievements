@@ -24,6 +24,40 @@ namespace PlayniteAchievements.Services.Tests
     [TestClass]
     public class RefreshRequestPlannerFriendModeTests
     {
+        [TestMethod]
+        public void Resolve_ManualLinkRefresh_UsesManualTargetsDespiteSavedProviderPreference()
+        {
+            var game = new Game { Id = Guid.NewGuid(), Name = "Existing game" };
+            var api = new FakePlayniteApi(new[] { game });
+            var settings = new PlayniteAchievementsSettings();
+            settings.Persisted.PreferredProviderOverrides[game.Id] = "Exophase";
+            var resolver = new TargetSelectionResolver(
+                api, settings, new FakeCacheManager(), logger: null, refreshOrder: new[] { "Manual" });
+            var planner = new RefreshRequestPlanner(api, settings, logger: null, resolver);
+            var manualProvider = new FakeProvider("Manual", friendsProvider: null);
+            var providers = new IDataProvider[] { manualProvider };
+            var request = new RefreshRequest
+            {
+                Mode = RefreshModeType.Custom,
+                Options = RefreshOptions.FromCustom(new CustomRefreshOptions
+                {
+                    ProviderKeys = new[] { "Manual" },
+                    Scope = CustomGameScope.Explicit,
+                    IncludeGameIds = new[] { game.Id },
+                    RespectUserExclusions = false,
+                    IgnoreProviderRoutingOverrides = true
+                })
+            };
+
+            var resolved = planner.Resolve(request, providers);
+            var targets = resolver.GetRefreshTargets(resolved.CurrentUserOptions, providers);
+
+            Assert.IsTrue(resolved.ShouldExecute);
+            Assert.AreSame(manualProvider, targets.Single().Provider);
+            Assert.AreEqual(game.Id, targets.Single().Game.Id);
+            Assert.AreEqual("Exophase", settings.Persisted.PreferredProviderOverrides[game.Id]);
+        }
+
         [DataTestMethod]
         [DataRow(RefreshModeType.FriendsRecent, FriendRefreshScope.Recent)]
         [DataRow(RefreshModeType.FriendsFull, FriendRefreshScope.Full)]

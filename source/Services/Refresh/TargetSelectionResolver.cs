@@ -403,7 +403,8 @@ namespace PlayniteAchievements.Services.Refresh
                     continue;
                 }
 
-                var provider = ResolveProviderForGame(game, providers, targetSelectionCache);
+                var provider = ResolveProviderForGame(
+                    game, providers, targetSelectionCache, options.IgnoreProviderRoutingOverrides);
                 if (provider == null)
                 {
                     skippedNoProvider++;

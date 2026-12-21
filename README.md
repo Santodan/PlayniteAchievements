@@ -117,6 +117,8 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+- Fixed `Exophase` Cloudflare challenge issue
+
 ## 2026-12-14 - v4.3.4.2
 
 - Fixed the multiple Local save folders notification opening the `Editor` tab in `Manage Achievements` instead of the `Local Saves & Schema`

@@ -219,6 +219,16 @@
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Error_NotifySubscribers\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eFailed to notify subscribers.\u003c/sys:String\u003e"
                         },
                         {
+                            "key":  "LOCPlayAch_Exophase_VerificationPrompt",
+                            "baseXml":  null,
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Exophase_VerificationPrompt\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eExophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh?\u003c/sys:String\u003e"
+                        },
+                        {
+                            "key":  "LOCPlayAch_Exophase_VerificationTitle",
+                            "baseXml":  null,
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Exophase_VerificationTitle\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eVerify on Exophase\u003c/sys:String\u003e"
+                        },
+                        {
                             "key":  "LOCPlayAch_Filter_Complete",
                             "baseXml":  null,
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Filter_Complete\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eComplete\u003c/sys:String\u003e"
@@ -1181,12 +1191,12 @@
                         {
                             "key":  "LOCPlayAch_Menu_LocalAppId_DialogHintDetected",
                             "baseXml":  null,
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalAppId_DialogHintDetected\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eEnter the Steam App ID to use for Local achievements detection.\nAuto-detected App ID: {0}\u003c/sys:String\u003e"
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalAppId_DialogHintDetected\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eEnter the Steam App ID to use for Local achievements detection.\r\nAuto-detected App ID: {0}\u003c/sys:String\u003e"
                         },
                         {
                             "key":  "LOCPlayAch_Menu_LocalAppId_DialogHintOverride",
                             "baseXml":  null,
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalAppId_DialogHintOverride\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eEnter the Steam App ID to use for Local achievements detection.\nCurrent forced App ID: {0}\u003c/sys:String\u003e"
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalAppId_DialogHintOverride\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eEnter the Steam App ID to use for Local achievements detection.\r\nCurrent forced App ID: {0}\u003c/sys:String\u003e"
                         },
                         {
                             "key":  "LOCPlayAch_Menu_LocalAppId_DialogTitle",
@@ -1241,7 +1251,7 @@
                         {
                             "key":  "LOCPlayAch_Menu_LocalExpectedJson_OverwriteConfirm",
                             "baseXml":  null,
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalExpectedJson_OverwriteConfirm\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eReplace the existing achievements.json for \"{0}\"?\n\nThis resets all local earned states in that file to locked.\u003c/sys:String\u003e"
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalExpectedJson_OverwriteConfirm\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eReplace the existing achievements.json for \"{0}\"?\r\n\r\nThis resets all local earned states in that file to locked.\u003c/sys:String\u003e"
                         },
                         {
                             "key":  "LOCPlayAch_Menu_LocalExpectedJson_Progress",
@@ -1256,7 +1266,7 @@
                         {
                             "key":  "LOCPlayAch_Menu_LocalExpectedJson_Success",
                             "baseXml":  null,
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalExpectedJson_Success\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eCreated expected achievements.json for \"{0}\" at:\n{1}\u003c/sys:String\u003e"
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Menu_LocalExpectedJson_Success\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eCreated expected achievements.json for \"{0}\" at:\r\n{1}\u003c/sys:String\u003e"
                         },
                         {
                             "key":  "LOCPlayAch_Menu_LocalExpectedJson_UnknownError",

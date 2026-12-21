@@ -1,5 +1,32 @@
 # Fork maintenance bundle
 
+## Exophase browser verification - 2026-12-21
+
+When Exophase returns a Cloudflare challenge during a manual single-game refresh,
+**Verify on Exophase** opens the achievement URL in Playnite's visible browser.
+The user completes the site's verification, and the refresh reads the achievements
+from that same browser. Background refreshes stay silent. A blocked or dismissed
+request preserves cached achievements and is recorded as a failed refresh.
+
+The bundle retains the v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`).
+Preflight and actual replay passed. The replayed Exophase changes and localization
+matched the working source, and protected file hashes matched before and after
+replay. The Release rebuild and 35 Exophase client tests passed for the implementation.
+Danny confirmed live verification and refresh for GTA VI on Xbox Series in Playnite.
+
+Editor **Choose List** also uses verification when it refreshes a manually linked
+Exophase list. The Manual provider fetches definitions and applies its stored
+unlock state. The updated bundle passed preflight and replay on the same baseline.
+The Release rebuild succeeded and 299 Exophase/Manual tests passed, with the known
+`DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames` failure in the
+broader run. Live verification through **Choose List** has not been confirmed.
+
+When replacing a game's existing list, the Manual refresh carries
+`IgnoreProviderRoutingOverrides` from request planning through target selection.
+This lets the selected list reach Exophase verification even when the game has a
+saved provider override. The Release rebuild and 92 focused tests passed,
+including the regression for an existing provider preference.
+
 ## Local unlocked count recount - 2026-12-09
 
 Preserve the Local recount in `SqlNadoCacheStore.SaveCurrentUserGameData`: after earned rows are kept

@@ -110,7 +110,15 @@ namespace PlayniteAchievements.Providers.Manual
         public Task<ManualGameSearchResult> DescribeGameAsync(string sourceGameId, string language, CancellationToken ct) =>
             Task.FromResult<ManualGameSearchResult>(null);
 
-        public async Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGameId, string language, CancellationToken ct)
+        public Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGameId, string language, CancellationToken ct)
+            => GetAchievementsAsync(sourceGameId, language, ct, reportBlockedPage: false, allowVerification: false);
+
+        internal Task<List<AchievementDetail>> GetAchievementsForRefreshAsync(
+            string sourceGameId, string language, CancellationToken ct, bool allowVerification)
+            => GetAchievementsAsync(sourceGameId, language, ct, reportBlockedPage: true, allowVerification: allowVerification);
+
+        private async Task<List<AchievementDetail>> GetAchievementsAsync(
+            string sourceGameId, string language, CancellationToken ct, bool reportBlockedPage, bool allowVerification)
         {
             if (string.IsNullOrWhiteSpace(sourceGameId))
             {
@@ -134,10 +142,11 @@ namespace PlayniteAchievements.Providers.Manual
                 var achievements = await _apiClient.FetchAchievementsAsync(
                     ExophaseGamePageParser.LocalizeAwardPageUrl(achievementUrl, languageCode),
                     null,
-                    ct).ConfigureAwait(false);
+                    ct, reportBlockedPage: reportBlockedPage, allowVerification: allowVerification).ConfigureAwait(false);
                 if (languageCode != null && !(achievements?.Count > 0))
                 {
-                    achievements = await _apiClient.FetchAchievementsAsync(achievementUrl, null, ct).ConfigureAwait(false);
+                    achievements = await _apiClient.FetchAchievementsAsync(achievementUrl, null, ct,
+                        reportBlockedPage: reportBlockedPage, allowVerification: allowVerification).ConfigureAwait(false);
                 }
 
                 if (achievements == null || achievements.Count == 0)
@@ -165,7 +174,7 @@ namespace PlayniteAchievements.Providers.Manual
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is ExophaseApiClient.AwardPageBlockedException))
             {
                 _logger?.Error(ex, $"Failed to fetch Exophase achievements from slug: {sourceGameId}");
                 return null;

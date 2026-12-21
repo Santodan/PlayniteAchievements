@@ -5,6 +5,8 @@
     <!-- 01 Plugin Titles -->
     <!-- ================================================================= -->
     <sys:String x:Key="LOCPlayAch_Title_PluginName">Playnite Achievements</sys:String>
+    <sys:String x:Key="LOCPlayAch_Exophase_VerificationTitle">Verify on Exophase</sys:String>
+    <sys:String x:Key="LOCPlayAch_Exophase_VerificationPrompt">Exophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh?</sys:String>
     <sys:String x:Key="LOCPlayAch_Title_Refresh">Playnite Achievements Refresh</sys:String>
 
     <!-- ================================================================= -->

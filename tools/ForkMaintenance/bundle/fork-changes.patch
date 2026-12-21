@@ -522,6 +522,22 @@ index 4fed9ff01ec8b3712b7e40aad38e7f1b7f6a0ded..371603d9e12cbf922ed37be6e859b5d2
          /// <summary>
          /// The data areas the game's own platform supplied at the last refresh. Null until the
          /// first refresh that records it.
+diff --git a/source/Models/CacheModels.cs b/source/Models/CacheModels.cs
+index 46404e37b9aea4b21c5ec02e581ced575e795937..aaac676ee997ec3e34dc12aa72cd3609e599d370 100644
+--- a/source/Models/CacheModels.cs
++++ b/source/Models/CacheModels.cs
+@@ -39,6 +39,11 @@ public sealed class CacheRefreshOptions
+         /// Default is false (exclusions are respected).
+         /// </summary>
+         public bool BypassExclusions { get; set; } = false;
++
++        /// <summary>
++        /// Resolve targets within the requested provider scope without applying saved routing overrides.
++        /// </summary>
++        internal bool IgnoreProviderRoutingOverrides { get; set; }
+     }
+ 
+     public class UserUnlockedAchievements
 diff --git a/source/Models/CustomRefreshOptions.cs b/source/Models/CustomRefreshOptions.cs
 index 59b7b7537399790a4c5631c3dd57549b1d6d81bc..6c61525b1b4578b33504b9e71a965619d14454bb 100644
 --- a/source/Models/CustomRefreshOptions.cs
@@ -1803,6 +1819,360 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
                      _ = TriggerRemovedGameCleanupAsync(game);
                  }
              }
+diff --git a/source/Providers/Exophase/ExophaseApiClient.cs b/source/Providers/Exophase/ExophaseApiClient.cs
+index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace460eae715 100644
+--- a/source/Providers/Exophase/ExophaseApiClient.cs
++++ b/source/Providers/Exophase/ExophaseApiClient.cs
+@@ -11,6 +11,8 @@
+ using System.Text.RegularExpressions;
+ using System.Threading;
+ using System.Threading.Tasks;
++using System.Windows;
++using System.Windows.Threading;
+ using HtmlAgilityPack;
+ 
+ namespace PlayniteAchievements.Providers.Exophase
+@@ -506,11 +508,27 @@ public async Task<List<AchievementDetail>> FetchAchievementsAsync(
+             string achievementUrl,
+             string acceptLanguage,
+             CancellationToken ct,
+-            bool waitForImages = false)
++            bool waitForImages = false,
++            bool reportBlockedPage = false,
++            bool allowVerification = false)
+         {
+-            var fetched = await FetchAchievementsWithHtmlAsync(achievementUrl, acceptLanguage, ct, waitForImages)
+-                .ConfigureAwait(false);
+-            return fetched?.Achievements;
++            try
++            {
++                var fetched = await FetchAchievementsWithHtmlAsync(
++                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification)
++                    .ConfigureAwait(false);
++                return fetched?.Achievements;
++            }
++            catch (AwardPageBlockedException) when (allowVerification)
++            {
++                var achievements = await VerifyAwardPageInteractivelyAsync(achievementUrl, ct).ConfigureAwait(false);
++                if (achievements == null)
++                {
++                    throw;
++                }
++
++                return achievements;
++            }
+         }
+ 
+         /// <summary>
+@@ -523,7 +541,8 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+             string achievementUrl,
+             string acceptLanguage,
+             CancellationToken ct,
+-            bool waitForImages = false)
++            bool waitForImages = false,
++            bool reportBlockedPage = false)
+         {
+             if (string.IsNullOrWhiteSpace(achievementUrl))
+             {
+@@ -555,7 +574,7 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+             {
+                 throw;
+             }
+-            catch (Exception ex)
++            catch (Exception ex) when (!reportBlockedPage || !(ex is AwardPageBlockedException))
+             {
+                 _logger?.Error(ex, $"[Exophase] Failed to fetch achievements from {achievementUrl}");
+                 return null;
+@@ -811,7 +830,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+             {
+                 throw;
+             }
+-            catch (Exception ex)
++            catch (Exception ex) when (!(ex is AwardPageBlockedException))
+             {
+                 _logger?.Error(ex, "[Exophase] Failed to fetch HTML via WebView");
+                 return null;
+@@ -820,7 +839,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+ 
+         /// <summary>
+         /// Loads an award page in <paramref name="view"/> and returns its source once its list (and,
+-        /// for a signed-in client, its unlocks) has rendered; null for an empty or challenge page.
++        /// for a signed-in client, its unlocks) has rendered. Returns null for empty HTML.
+         /// </summary>
+         private async Task<string> ReadAwardPageAsync(
+             IWebView view,
+@@ -835,6 +854,12 @@ private async Task<string> ReadAwardPageAsync(
+                 httpStatus.Value = await GetHttpStatusAsync(view).ConfigureAwait(false);
+             }
+ 
++            return await ReadLoadedAwardPageAsync(view, url, waitForImages, httpStatus?.Value, ct).ConfigureAwait(false);
++        }
++
++        private async Task<string> ReadLoadedAwardPageAsync(
++            IWebView view, string url, bool waitForImages, int? httpStatus, CancellationToken ct)
++        {
+             // A client without a cookie store reads public pages, which never carry unlock
+             // data, so it takes the page as loaded instead of waiting for unlocks to appear.
+             var waitForUnlocks = _cookieSnapshotStore != null;
+@@ -857,7 +882,7 @@ await PollAsync(
+                     AchievementDomReadyPollDelayMs,
+                     ct).ConfigureAwait(false);
+             }
+-            else if (httpStatus?.Value != 404)
++            else if (httpStatus != 404)
+             {
+                 // A missing page has no rows to wait for.
+                 await WaitForAwardRowsAsync(view, url, ct).ConfigureAwait(false);
+@@ -876,13 +901,9 @@ await PollAsync(
+                 return null;
+             }
+ 
+-            // Check if we got a Cloudflare challenge page
+-            if (html.Contains("Just a moment") ||
+-                html.Contains("Cloudflare") ||
+-                html.Contains("Verifying you are human"))
++            if (IsAwardPageChallenge(html))
+             {
+-                _logger?.Warn("[Exophase] Cloudflare challenge detected on achievement page");
+-                return null;
++                throw new AwardPageBlockedException(url);
+             }
+ 
+             // Warm Exophase's CDN before callers download award thumbnails over HTTP.
+@@ -908,6 +929,120 @@ await PollAsync(
+             return html;
+         }
+ 
++        private Task<List<AchievementDetail>> VerifyAwardPageInteractivelyAsync(string url, CancellationToken cancel)
++        {
++            return _playniteApi.MainView.UIDispatcher
++                .InvokeAsync(() => OpenAwardVerificationDialogAsync(new Uri(url), cancel))
++                .Task.Unwrap();
++        }
++
++        private async Task<List<AchievementDetail>> OpenAwardVerificationDialogAsync(Uri page, CancellationToken cancel)
++        {
++            cancel.ThrowIfCancellationRequested();
++            var answer = _playniteApi.Dialogs.ShowMessage(
++                ResourceProvider.GetString("LOCPlayAch_Exophase_VerificationPrompt"),
++                ResourceProvider.GetString("LOCPlayAch_Exophase_VerificationTitle"),
++                MessageBoxButton.YesNo,
++                MessageBoxImage.Question);
++            cancel.ThrowIfCancellationRequested();
++            if (answer != MessageBoxResult.Yes)
++            {
++                return null;
++            }
++
++            var dispatcher = _playniteApi.MainView.UIDispatcher;
++            using (var view = _playniteApi.WebViews.CreateView(900, 750))
++            using (var closed = CancellationTokenSource.CreateLinkedTokenSource(cancel))
++            {
++                bool dialogOpen = true;
++                var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher)
++                {
++                    Interval = TimeSpan.FromSeconds(1)
++                };
++                List<AchievementDetail> result = null;
++                Task pendingRead = Task.CompletedTask;
++
++                bool IsRequestedPage() =>
++                    Uri.TryCreate(view.GetCurrentAddress(), UriKind.Absolute, out var current) &&
++                    Uri.Compare(page, current, UriComponents.SchemeAndServer | UriComponents.Path,
++                        UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0;
++
++                async Task TryReadPageAsync()
++                {
++                    try
++                    {
++                        if (!IsRequestedPage() || await CountAwardRowsAsync(view) <= 0 || !dialogOpen)
++                        {
++                            return;
++                        }
++
++                        var html = await ReadLoadedAwardPageAsync(view, page.AbsoluteUri,
++                            waitForImages: true, httpStatus: null, ct: closed.Token);
++                        if (!dialogOpen || !IsRequestedPage())
++                        {
++                            return;
++                        }
++
++                        var achievements = ParseAchievementsHtml(html);
++                        if (achievements?.Count > 0)
++                        {
++                            result = achievements;
++                            view.Close();
++                        }
++                    }
++                    catch (AwardPageBlockedException)
++                    {
++                        // The site is still showing verification. Leave the dialog open.
++                    }
++                    catch (OperationCanceledException) when (closed.IsCancellationRequested)
++                    {
++                    }
++                    catch (Exception ex)
++                    {
++                        if (dialogOpen)
++                        {
++                            _logger?.Debug(ex, "[Exophase] Could not read the open verification page.");
++                        }
++                    }
++                }
++
++                timer.Tick += (_, __) =>
++                {
++                    if (pendingRead.IsCompleted && result == null)
++                    {
++                        pendingRead = TryReadPageAsync();
++                    }
++                };
++
++                using (cancel.Register(() => dispatcher.BeginInvoke(new Action(() =>
++                {
++                    if (dialogOpen)
++                    {
++                        view.Close();
++                    }
++                }))))
++                {
++                    try
++                    {
++                        cancel.ThrowIfCancellationRequested();
++                        view.Navigate(page.AbsoluteUri);
++                        timer.Start();
++                        view.OpenDialog();
++                    }
++                    finally
++                    {
++                        dialogOpen = false;
++                        timer.Stop();
++                        closed.Cancel();
++                        await pendingRead;
++                    }
++                }
++
++                cancel.ThrowIfCancellationRequested();
++                return result;
++            }
++        }
++
+         /// <summary>
+         /// Waits for a public page's award list to finish rendering: none when the page has no
+         /// list (a guessed page that does not exist), otherwise until the row count holds for two
+@@ -1336,6 +1471,28 @@ private static async Task<int> GetDocumentImageCountAsync(IWebView view)
+             return -1;
+         }
+ 
++        internal sealed class AwardPageBlockedException : Exception
++        {
++            public AwardPageBlockedException(string url)
++                : base($"Exophase returned a Cloudflare challenge for {url}. The achievement list could not be loaded.")
++            {
++            }
++        }
++
++        internal static bool IsAwardPageChallenge(string html)
++        {
++            if (string.IsNullOrEmpty(html) ||
++                html.IndexOf("/cdn-cgi/challenge-platform/", StringComparison.OrdinalIgnoreCase) < 0)
++            {
++                return false;
++            }
++
++            return Regex.IsMatch(html, @"<title\b[^>]*>\s*Just a moment(?:\.{3}|…)?\s*</title\s*>",
++                       RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
++                   Regex.IsMatch(html, @"<form\b[^>]*\s+id\s*=\s*[""']challenge-form[""']",
++                       RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
++        }
++
+         private static bool ContainsAchievementMarkup(string html)
+         {
+             if (string.IsNullOrWhiteSpace(html))
+diff --git a/source/Providers/Exophase/ExophaseDataProvider.cs b/source/Providers/Exophase/ExophaseDataProvider.cs
+index 9e749147de48e99b4910b35c1fd1a70a1cfafb42..e0affbfa87d48572b692b603f70a801b2ef2ac57 100644
+--- a/source/Providers/Exophase/ExophaseDataProvider.cs
++++ b/source/Providers/Exophase/ExophaseDataProvider.cs
+@@ -19,7 +19,7 @@ namespace PlayniteAchievements.Providers.Exophase
+     /// Full data provider for Exophase achievement tracking.
+     /// Supports automatic game claiming by platform and per-game overrides.
+     /// </summary>
+-    internal sealed class ExophaseDataProvider : DataProviderBase<ExophaseSettings>, IDataProvider, IProfileLinkProvider, IAchievementPageLinkProvider, IProviderOverride, IEnglishTitleSource
++    internal sealed class ExophaseDataProvider : DataProviderBase<ExophaseSettings>, IDataProvider, IProfileLinkProvider, IAchievementPageLinkProvider, IProviderOverride, IEnglishTitleSource, IInteractiveRefreshProvider
+     {
+         // Optional value: an empty slug means auto-detect via game-name/platform search.
+         public ProviderOverrideDescriptor OverrideDescriptor { get; } = ProviderOverrideDescriptor.Text(
+@@ -285,11 +285,26 @@ Task<IList<AchievementDetail>> IEnglishTitleSource.GetEnglishTitlesAsync(Game ga
+         /// <summary>
+         /// Refreshes achievement data for games claimed by this provider.
+         /// </summary>
+-        public async Task<RebuildPayload> RefreshAsync(
++        public Task<RebuildPayload> RefreshAsync(
+             IReadOnlyList<Game> gamesToRefresh,
+             Action<Game> onGameStarting,
+             Func<Game, GameAchievementData, Task> onGameCompleted,
+             CancellationToken cancel)
++            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: false);
++
++        Task<RebuildPayload> IInteractiveRefreshProvider.RefreshInteractivelyAsync(
++            IReadOnlyList<Game> gamesToRefresh,
++            Action<Game> onGameStarting,
++            Func<Game, GameAchievementData, Task> onGameCompleted,
++            CancellationToken cancel)
++            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: true);
++
++        private async Task<RebuildPayload> RefreshAsync(
++            IReadOnlyList<Game> gamesToRefresh,
++            Action<Game> onGameStarting,
++            Func<Game, GameAchievementData, Task> onGameCompleted,
++            CancellationToken cancel,
++            bool allowVerification)
+         {
+             _logger?.Info($"[Exophase] === RefreshAsync START ===");
+             _logger?.Info($"[Exophase] Games to refresh: {gamesToRefresh?.Count ?? 0}");
+@@ -355,7 +370,7 @@ public async Task<RebuildPayload> RefreshAsync(
+ 
+                 try
+                 {
+-                    var data = await RefreshGameAsync(game, language, cancel).ConfigureAwait(false);
++                    var data = await RefreshGameAsync(game, language, cancel, allowVerification).ConfigureAwait(false);
+ 
+                     if (data != null)
+                     {
+@@ -393,7 +408,10 @@ public async Task<RebuildPayload> RefreshAsync(
+                 catch (Exception ex)
+                 {
+                     _logger?.Error(ex, $"[Exophase] Failed to refresh game '{game.Name}' ({game.Id})");
+-                    summary.GamesWithoutAchievements++;
++                    if (!(ex is ExophaseApiClient.AwardPageBlockedException))
++                    {
++                        summary.GamesWithoutAchievements++;
++                    }
+ 
+                     if (onGameCompleted != null)
+                     {
+@@ -418,7 +436,7 @@ public async Task<RebuildPayload> RefreshAsync(
+         /// <summary>
+         /// Refreshes achievement data for a single game.
+         /// </summary>
+-        private async Task<GameAchievementData> RefreshGameAsync(Game game, string language, CancellationToken cancel)
++        private async Task<GameAchievementData> RefreshGameAsync(Game game, string language, CancellationToken cancel, bool allowVerification)
+         {
+             _logger?.Info($"[Exophase] === RefreshGameAsync START for '{game.Name}' (ID: {game.Id}) ===");
+             if (GameCustomDataLookup.IsExophaseIncluded(game.Id, ProviderSettings))
+@@ -456,9 +474,9 @@ private async Task<GameAchievementData> RefreshGameAsync(Game game, string langu
+             // Warm the CDN for award thumbnails (waitForImages) so the subsequent icon downloads for
+             // this non-provider-owned game hit 200 instead of the initial cold-CDN 404. Thanks to the
+             // stable per-game icon cache this warm cost is paid once per game rather than every refresh.
+-            var achievements = await _apiClient
+-                .FetchAchievementsAsync(achievementUrl, acceptLanguage, cancel, waitForImages: true)
+-                .ConfigureAwait(false);
++            var achievements = await _apiClient.FetchAchievementsAsync(
++                achievementUrl, acceptLanguage, cancel, waitForImages: true,
++                reportBlockedPage: true, allowVerification: allowVerification).ConfigureAwait(false);
+ 
+             if (achievements == null || achievements.Count == 0)
+             {
 diff --git a/source/Providers/Exophase/ExophaseSettings.cs b/source/Providers/Exophase/ExophaseSettings.cs
 index d5059c992b35a17e3a2d9fcae13ff06fbd234905..d883a1a67809d38eef884322bea908452b11f3ee 100644
 --- a/source/Providers/Exophase/ExophaseSettings.cs
@@ -1832,6 +2202,121 @@ index d5059c992b35a17e3a2d9fcae13ff06fbd234905..d883a1a67809d38eef884322bea90845
          /// <summary>
          /// Exophase user ID (username).
          /// </summary>
+diff --git a/source/Providers/Manual/ExophaseManualSource.cs b/source/Providers/Manual/ExophaseManualSource.cs
+index 3a63b4e3315f33e521eded4189b24684cf174f76..819cc1644b7395b4c0755480b1a38dee3ab6ed16 100644
+--- a/source/Providers/Manual/ExophaseManualSource.cs
++++ b/source/Providers/Manual/ExophaseManualSource.cs
+@@ -110,7 +110,15 @@ public async Task<List<ManualGameSearchResult>> SearchGamesAsync(string query, s
+         public Task<ManualGameSearchResult> DescribeGameAsync(string sourceGameId, string language, CancellationToken ct) =>
+             Task.FromResult<ManualGameSearchResult>(null);
+ 
+-        public async Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGameId, string language, CancellationToken ct)
++        public Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGameId, string language, CancellationToken ct)
++            => GetAchievementsAsync(sourceGameId, language, ct, reportBlockedPage: false, allowVerification: false);
++
++        internal Task<List<AchievementDetail>> GetAchievementsForRefreshAsync(
++            string sourceGameId, string language, CancellationToken ct, bool allowVerification)
++            => GetAchievementsAsync(sourceGameId, language, ct, reportBlockedPage: true, allowVerification: allowVerification);
++
++        private async Task<List<AchievementDetail>> GetAchievementsAsync(
++            string sourceGameId, string language, CancellationToken ct, bool reportBlockedPage, bool allowVerification)
+         {
+             if (string.IsNullOrWhiteSpace(sourceGameId))
+             {
+@@ -134,10 +142,11 @@ public async Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGam
+                 var achievements = await _apiClient.FetchAchievementsAsync(
+                     ExophaseGamePageParser.LocalizeAwardPageUrl(achievementUrl, languageCode),
+                     null,
+-                    ct).ConfigureAwait(false);
++                    ct, reportBlockedPage: reportBlockedPage, allowVerification: allowVerification).ConfigureAwait(false);
+                 if (languageCode != null && !(achievements?.Count > 0))
+                 {
+-                    achievements = await _apiClient.FetchAchievementsAsync(achievementUrl, null, ct).ConfigureAwait(false);
++                    achievements = await _apiClient.FetchAchievementsAsync(achievementUrl, null, ct,
++                        reportBlockedPage: reportBlockedPage, allowVerification: allowVerification).ConfigureAwait(false);
+                 }
+ 
+                 if (achievements == null || achievements.Count == 0)
+@@ -165,7 +174,7 @@ public async Task<List<AchievementDetail>> GetAchievementsAsync(string sourceGam
+             {
+                 throw;
+             }
+-            catch (Exception ex)
++            catch (Exception ex) when (!(ex is ExophaseApiClient.AwardPageBlockedException))
+             {
+                 _logger?.Error(ex, $"Failed to fetch Exophase achievements from slug: {sourceGameId}");
+                 return null;
+diff --git a/source/Providers/Manual/ManualAchievementsProvider.cs b/source/Providers/Manual/ManualAchievementsProvider.cs
+index e1eee9d28b9ed91d8af53bdae3c85c6786f9f8e9..14f0fff7309420d1f25ae14467cf0e6154e019b2 100644
+--- a/source/Providers/Manual/ManualAchievementsProvider.cs
++++ b/source/Providers/Manual/ManualAchievementsProvider.cs
+@@ -21,7 +21,7 @@ namespace PlayniteAchievements.Providers.Manual
+     /// Data provider for manually linked achievements.
+     /// Implements IDataProvider to integrate with the achievement refresh system.
+     /// </summary>
+-    public sealed class ManualAchievementsProvider : DataProviderBase<ManualSettings>, IDataProvider, IRefreshAuthContextReceiver, IEnglishTitleSource
++    public sealed class ManualAchievementsProvider : DataProviderBase<ManualSettings>, IDataProvider, IRefreshAuthContextReceiver, IEnglishTitleSource, IInteractiveRefreshProvider
+     {
+         private readonly ILogger _logger;
+         private readonly PlayniteAchievementsSettings _settings;
+@@ -75,11 +75,26 @@ public bool IsCapable(Game game)
+         /// Refreshes achievement data for all games with manual links.
+         /// Fetches schema from the source and applies stored unlock times.
+         /// </summary>
+-        public async Task<RebuildPayload> RefreshAsync(
++        public Task<RebuildPayload> RefreshAsync(
+             IReadOnlyList<Game> gamesToRefresh,
+             Action<Game> onGameStarting,
+             Func<Game, GameAchievementData, Task> onGameCompleted,
+             CancellationToken cancel)
++            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: false);
++
++        Task<RebuildPayload> IInteractiveRefreshProvider.RefreshInteractivelyAsync(
++            IReadOnlyList<Game> gamesToRefresh,
++            Action<Game> onGameStarting,
++            Func<Game, GameAchievementData, Task> onGameCompleted,
++            CancellationToken cancel)
++            => RefreshAsync(gamesToRefresh, onGameStarting, onGameCompleted, cancel, allowVerification: true);
++
++        private async Task<RebuildPayload> RefreshAsync(
++            IReadOnlyList<Game> gamesToRefresh,
++            Action<Game> onGameStarting,
++            Func<Game, GameAchievementData, Task> onGameCompleted,
++            CancellationToken cancel,
++            bool allowVerification)
+         {
+             if (gamesToRefresh == null || gamesToRefresh.Count == 0)
+             {
+@@ -107,7 +122,7 @@ public async Task<RebuildPayload> RefreshAsync(
+                         return ProviderRefreshExecutor.ProviderGameResult.Skipped();
+                     }
+ 
+-                    var data = await BuildGameAchievementDataAsync(game, link, language, token).ConfigureAwait(false);
++                    var data = await BuildGameAchievementDataAsync(game, link, language, token, allowVerification).ConfigureAwait(false);
+                     return new ProviderRefreshExecutor.ProviderGameResult
+                     {
+                         Data = data
+@@ -132,7 +147,8 @@ private async Task<GameAchievementData> BuildGameAchievementDataAsync(
+             Game game,
+             ManualAchievementLink link,
+             string language,
+-            CancellationToken cancel)
++            CancellationToken cancel,
++            bool allowVerification)
+         {
+             if (link == null || string.IsNullOrWhiteSpace(link.SourceGameId))
+             {
+@@ -153,7 +169,9 @@ private async Task<GameAchievementData> BuildGameAchievementDataAsync(
+             var providerPlatformKey = ManualDisplayPlatformResolver.Resolve(source, link);
+ 
+             // Fetch achievements directly as AchievementDetail list
+-            var achievements = await source.GetAchievementsAsync(link.SourceGameId, language, cancel);
++            var achievements = source is ExophaseManualSource exophase
++                ? await exophase.GetAchievementsForRefreshAsync(link.SourceGameId, language, cancel, allowVerification).ConfigureAwait(false)
++                : await source.GetAchievementsAsync(link.SourceGameId, language, cancel).ConfigureAwait(false);
+             if (achievements == null || achievements.Count == 0)
+             {
+                 _logger?.Debug($"No achievements found for manual link: source={link.SourceKey}, gameId={link.SourceGameId}");
 diff --git a/source/Providers/Metadata/SteamHunters/SteamHuntersApiClient.cs b/source/Providers/Metadata/SteamHunters/SteamHuntersApiClient.cs
 index 5991ae0054210279fd6292db4ad5f6e17c4de0dd..1ed9c71a916877718818eea455c5f574da8d70c8 100644
 --- a/source/Providers/Metadata/SteamHunters/SteamHuntersApiClient.cs
@@ -16306,7 +16791,7 @@ index 3c984192684a36d21de17607719b9c0bed17b1e8..2efc30353bfd17cfac08db44b076f5b5
                  reason = $"payload reports no unlocks (cached unlocked={previousUnlocked})";
                  return true;
 diff --git a/source/Services/Refresh/RefreshRequestPlanner.cs b/source/Services/Refresh/RefreshRequestPlanner.cs
-index 6c1283114498c289a432a3374e1691922d3d03b7..51205e07482b9e98328df7b5317157de2ff9b2ec 100644
+index 6c1283114498c289a432a3374e1691922d3d03b7..7ef90f6666362e701470c568daba1b9b26154458 100644
 --- a/source/Services/Refresh/RefreshRequestPlanner.cs
 +++ b/source/Services/Refresh/RefreshRequestPlanner.cs
 @@ -463,7 +463,11 @@ private CurrentOptionResult ResolveCurrentOptions(
@@ -16322,8 +16807,18 @@ index 6c1283114498c289a432a3374e1691922d3d03b7..51205e07482b9e98328df7b5317157de
                  {
                      targetGameIds.Add(game.Id);
                  }
+@@ -496,7 +500,8 @@ private CurrentOptionResult ResolveCurrentOptions(
+                 {
+                     PlayniteGameIds = targetGameIds,
+                     IncludeUnplayedGames = true,
+-                    BypassExclusions = true
++                    BypassExclusions = true,
++                    IgnoreProviderRoutingOverrides = options.IgnoreProviderRoutingOverrides
+                 }
+             };
+         }
 diff --git a/source/Services/Refresh/RefreshRuntime.cs b/source/Services/Refresh/RefreshRuntime.cs
-index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce400029e6b65a 100644
+index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..708daa0630a00323c79bd4d9bedf162f7db365dc 100644
 --- a/source/Services/Refresh/RefreshRuntime.cs
 +++ b/source/Services/Refresh/RefreshRuntime.cs
 @@ -1,3 +1,4 @@
@@ -16433,7 +16928,37 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
  
              return result;
          }
-@@ -1067,8 +1090,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+@@ -999,7 +1022,8 @@ private async Task<RebuildPayload> RefreshAsync(
+             IReadOnlyList<IDataProvider> providerScope = null,
+             bool? runProvidersInParallelOverride = null,
+             TargetSelectionCache targetSelectionCache = null,
+-            bool preferCachedDefinitions = false)
++            bool preferCachedDefinitions = false,
++            bool allowInteractiveRefresh = false)
+         {
+             var providers = providerScope == null
+                 ? MaterializeProviderScope(await GetAuthenticatedProvidersAsync(cancel).ConfigureAwait(false))
+@@ -1027,7 +1051,8 @@ private async Task<RebuildPayload> RefreshAsync(
+                 forceIconRefresh,
+                 runProvidersInParallelOverride,
+                 initializeProgress: true,
+-                preferCachedDefinitions: preferCachedDefinitions).ConfigureAwait(false);
++                preferCachedDefinitions: preferCachedDefinitions,
++                allowInteractiveRefresh: allowInteractiveRefresh).ConfigureAwait(false);
+         }
+ 
+         private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+@@ -1040,7 +1065,8 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+             bool forceIconRefresh = false,
+             bool? runProvidersInParallelOverride = null,
+             bool initializeProgress = true,
+-            bool preferCachedDefinitions = false)
++            bool preferCachedDefinitions = false,
++            bool allowInteractiveRefresh = false)
+         {
+             var plans = providerPlans?
+                 .Where(plan => plan?.Provider != null && plan.Games?.Count > 0)
+@@ -1067,22 +1093,28 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
  
              var runProvidersInParallel = runProvidersInParallelOverride ?? (_settings?.Persisted?.EnableParallelProviderRefresh ?? true);
              var timer = Stopwatch.StartNew();
@@ -16447,7 +16972,13 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
              IReadOnlyList<ProviderRefreshExecutor.ProviderExecutionResult> providerResults;
              using (var metadataRun = MetadataOverlay?.BeginRun(keepStored: preferCachedDefinitions))
              {
-@@ -1081,8 +1107,11 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlansAsync(
+                 providerResults = await ProviderRefreshExecutor.ExecuteProvidersAsync(
+                     plans,
+                     runProvidersInParallel,
+-                    plan => ExecuteCurrentProviderPlanAsync(plan, progressScope, forceIconRefresh, metadataRun, cancel),
++                    plan => ExecuteCurrentProviderPlanAsync(plan, progressScope, forceIconRefresh, metadataRun, cancel, allowInteractiveRefresh),
+                     cancel).ConfigureAwait(false);
+             }
  
              var payload = CreateCurrentRefreshPayload(providerResults);
              timer.Stop();
@@ -16461,7 +16992,68 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
              return payload;
          }
  
-@@ -1634,7 +1663,16 @@ private async Task OnGameRefreshed(
+@@ -1091,7 +1123,8 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlanAsync(
+             RefreshProgressScope progressScope,
+             bool forceIconRefresh,
+             Metadata.MetadataOverlayRun metadataRun,
+-            CancellationToken cancel)
++            CancellationToken cancel,
++            bool allowInteractiveRefresh = false)
+         {
+             if (plan?.Provider == null || plan.Games == null || plan.Games.Count == 0)
+             {
+@@ -1113,6 +1146,12 @@ private async Task<RebuildPayload> ExecuteCurrentProviderPlanAsync(
+                     cancel,
+                     (provider, refreshedGame, refreshedData, scope, token) =>
+                         OnGameRefreshed(provider, refreshedGame, refreshedData, scope, forceIconRefresh, metadataRun, token));
++                if (allowInteractiveRefresh && plan.Games.Count == 1 && plan.Provider is IInteractiveRefreshProvider interactiveProvider)
++                {
++                    return await interactiveProvider.RefreshInteractivelyAsync(plan.Games, onGameStarting, onGameCompleted, cancel)
++                        .ConfigureAwait(false);
++                }
++
+                 return await plan.Provider.RefreshAsync(plan.Games, onGameStarting, onGameCompleted, cancel).ConfigureAwait(false);
+             }
+             finally
+@@ -1335,6 +1374,7 @@ private async Task<RebuildPayload> ExecuteRefreshPlanAsync(
+             var friendOptions = resolved.FriendOptions;
+             var forceIconRefresh = resolved.Options?.ForceIconRefresh == true;
+             var preferCachedDefinitions = resolved.Options?.PreferCachedDefinitions == true;
++            var allowInteractiveRefresh = resolved.SurfaceUserNotices;
+ 
+             if (currentOptions == null)
+             {
+@@ -1358,7 +1398,8 @@ private async Task<RebuildPayload> ExecuteRefreshPlanAsync(
+                     resolved.CurrentProviderScope,
+                     resolved.RunProvidersInParallelOverride,
+                     targetSelectionCache,
+-                    preferCachedDefinitions).ConfigureAwait(false);
++                    preferCachedDefinitions,
++                    allowInteractiveRefresh).ConfigureAwait(false);
+             }
+ 
+             var currentProviders = MaterializeProviderScope(resolved.CurrentProviderScope);
+@@ -1396,7 +1437,8 @@ private async Task<RebuildPayload> ExecuteRefreshPlanAsync(
+                     resolved.CurrentProviderScope,
+                     resolved.RunProvidersInParallelOverride,
+                     targetSelectionCache,
+-                    preferCachedDefinitions).ConfigureAwait(false);
++                    preferCachedDefinitions,
++                    allowInteractiveRefresh).ConfigureAwait(false);
+             }
+ 
+             if (!hasCurrentWork)
+@@ -1492,7 +1534,8 @@ void ReportFriendProgress(string message, int current, int total)
+                                     progressScope,
+                                     forceIconRefresh,
+                                     metadataRun,
+-                                    cancel).ConfigureAwait(false);
++                                    cancel,
++                                    allowInteractiveRefresh).ConfigureAwait(false);
+                                 FriendRefreshCoordinator.Merge(providerPayload, currentPayload);
+                                 FriendRefreshCoordinator.MarkAuthFailure(providerPayload, provider.ProviderKey, currentPayload?.AuthRequired == true);
+                             }
+@@ -1634,7 +1677,16 @@ private async Task OnGameRefreshed(
              // achievement overwrites an unlocked one. A payload that is empty or reports no unlocks
              // for a game that already has some would erase them, so keep the cached data and let a
              // later refresh supply a complete result.
@@ -16479,7 +17071,7 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
              {
                  var incomingTotal = data.Achievements?.Count ?? 0;
                  var incomingUnlockedCount = data.Achievements?.Count(a => a != null && a.Unlocked) ?? 0;
-@@ -1655,7 +1693,11 @@ private async Task OnGameRefreshed(
+@@ -1655,7 +1707,11 @@ private async Task OnGameRefreshed(
              // Restore unlocks the payload reports as locked before anything downstream reads it: the
              // payload is what lands in the memory cache and what the unlocked aggregate is counted
              // from, so correcting it here keeps the memory cache, the rows, and the count in step.
@@ -16492,7 +17084,7 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
              if (preservedUnlocks > 0)
              {
                  _logger?.Debug(
-@@ -1730,7 +1772,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
+@@ -1730,7 +1786,7 @@ await _achievementIconService.PopulateAchievementIconCacheAsync(
                  // refresh pipeline (or a provider) is retaining per-game payloads.
                  Common.LeakWatch.Track("ProviderPayload", data);
  
@@ -16502,7 +17094,7 @@ index e504ad00503e1241f88d67fd4f5a2e83f4e9edf4..e8b9c2677825ec62691ff6d9e4ce4000
                  {
                      var errorCode = writeResult?.ErrorCode ?? "unknown";
 diff --git a/source/Services/Refresh/TargetSelectionResolver.cs b/source/Services/Refresh/TargetSelectionResolver.cs
-index f010cbd31d3b0d9a4d97164584a800fa53b47481..1a33a9e918b455a3bbc70f125bb9096fc69e1323 100644
+index f010cbd31d3b0d9a4d97164584a800fa53b47481..c7f80ee7eb19b18c636ffe0a00d67fc7cd4910eb 100644
 --- a/source/Services/Refresh/TargetSelectionResolver.cs
 +++ b/source/Services/Refresh/TargetSelectionResolver.cs
 @@ -1,8 +1,10 @@
@@ -16620,7 +17212,17 @@ index f010cbd31d3b0d9a4d97164584a800fa53b47481..1a33a9e918b455a3bbc70f125bb9096f
                  foreach (var provider in candidates)
                  {
                      if (markedKeys.Contains(provider.ProviderKey))
-@@ -365,8 +434,11 @@ public List<ResolvedRefreshTarget> GetRefreshTargets(
+@@ -334,7 +403,8 @@ public List<ResolvedRefreshTarget> GetRefreshTargets(
+                     continue;
+                 }
+ 
+-                var provider = ResolveProviderForGame(game, providers, targetSelectionCache);
++                var provider = ResolveProviderForGame(
++                    game, providers, targetSelectionCache, options.IgnoreProviderRoutingOverrides);
+                 if (provider == null)
+                 {
+                     skippedNoProvider++;
+@@ -365,8 +435,11 @@ public List<ResolvedRefreshTarget> GetRefreshTargets(
              }
  
              timer.Stop();
@@ -19171,10 +19773,18 @@ index dea6602a65f7e68ad2d6db992716c9550d885323..f4db4000c9a193a334d8727727e2ca99
                  HasText(data.XeniaTitleIdOverride) ||
                  HasText(data.ShadPS4MatchIdOverride) ||
 diff --git a/source/ViewModels/ManualAchievementsViewModel.cs b/source/ViewModels/ManualAchievementsViewModel.cs
-index 392bf955a95cc89fc34caa06b447a25c9825cdca..ab3ec7d7c393aa99bd7ee26b12bb373e7b2f95f1 100644
+index 392bf955a95cc89fc34caa06b447a25c9825cdca..06481edfd8a0b3bdad5c231f7c084dc226c533ed 100644
 --- a/source/ViewModels/ManualAchievementsViewModel.cs
 +++ b/source/ViewModels/ManualAchievementsViewModel.cs
-@@ -649,6 +649,7 @@ private RefreshRequest BuildManualProviderRefreshRequest()
+@@ -641,6 +641,7 @@ private RefreshRequest BuildManualProviderRefreshRequest()
+             return new RefreshRequest
+             {
+                 Mode = RefreshModeType.Custom,
++                SurfaceUserNotices = true,
+                 Options = RefreshOptions.FromCustom(new CustomRefreshOptions
+                 {
+                     ProviderKeys = new[] { "Manual" },
+@@ -649,6 +650,7 @@ private RefreshRequest BuildManualProviderRefreshRequest()
                      IncludeUnplayedOverride = true,
                      RespectUserExclusions = false,
                      ForceBypassExclusionsForExplicitIncludes = true,
@@ -23422,7 +24032,7 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e763cdb3a61 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed1965a50174b 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 @@ -8,6 +8,38 @@
@@ -23537,7 +24147,15 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -638,6 +681,7 @@
+@@ -466,6 +509,7 @@
+     <Compile Include="..\..\source\Providers\Steam\SteamWebAuthSession.cs" Link="Source\Providers\Steam\SteamWebAuthSession.cs" />
+     <Compile Include="..\..\source\Providers\Steam\SteamWebApiTokenResolver.cs" Link="Source\Providers\Steam\SteamWebApiTokenResolver.cs" />
+     <Compile Include="..\..\source\Providers\Exophase\ExophaseApiClient.cs" Link="Source\Providers\Exophase\ExophaseApiClient.cs" />
++    <Compile Include="..\..\source\Providers\IInteractiveRefreshProvider.cs" Link="Source\Providers\IInteractiveRefreshProvider.cs" />
+     <Compile Include="..\..\source\Providers\Exophase\ExophaseGamePageParser.cs" Link="Source\Providers\Exophase\ExophaseGamePageParser.cs" />
+     <Compile Include="..\..\source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" Link="Source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" />
+     <Compile Include="..\..\source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" Link="Source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" />
+@@ -638,6 +682,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -23545,7 +24163,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -647,6 +691,7 @@
+@@ -647,6 +692,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -23553,7 +24171,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -672,6 +717,7 @@
+@@ -672,6 +718,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -23561,7 +24179,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -756,6 +802,8 @@
+@@ -756,6 +803,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -23570,7 +24188,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -827,11 +875,13 @@
+@@ -827,11 +876,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -23584,7 +24202,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -846,6 +896,7 @@
+@@ -846,6 +897,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -23592,7 +24210,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..09588e8176ea5098a8918cd023ab0e76
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -941,10 +992,16 @@
+@@ -941,10 +993,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />
@@ -23622,6 +24240,27 @@ index 2190e79f5c1539099b9a570a5836fb7f0f832533..fd94770945c99934f6338e5633fbea90
              var handler = ScriptedHandler.Serving(
                  (foreverIndexUrl, HttpStatusCode.OK, "application/json",
                      @"{""achievements"":""/forever/dynamic/achievements.a.json"",""achievementsrarity"":""/forever/dynamic/achievementsrarity.hash.json""}"),
+diff --git a/tests/PlayniteAchievements.Tests/Providers/ExophaseApiClientTests.cs b/tests/PlayniteAchievements.Tests/Providers/ExophaseApiClientTests.cs
+index f35e524e697ccb49ac05b44cc06e034a62fffe04..c2640b82b4fbb494d039ae77412bb810db8729a6 100644
+--- a/tests/PlayniteAchievements.Tests/Providers/ExophaseApiClientTests.cs
++++ b/tests/PlayniteAchievements.Tests/Providers/ExophaseApiClientTests.cs
+@@ -7,6 +7,16 @@ namespace PlayniteAchievements.Providers.Tests
+     [TestClass]
+     public class ExophaseApiClientTests
+     {
++        [DataTestMethod]
++        [DataRow("<title>Grand Theft Auto VI</title><ul class='achievement'><li>Cloudflare</li></ul>", false)]
++        [DataRow("<title>Grand Theft Auto VI</title><script src='/cdn-cgi/challenge-platform/example'></script>", false)]
++        [DataRow("<title>Just a moment...</title><script src='/cdn-cgi/challenge-platform/example'></script>", true)]
++        [DataRow("<form id='challenge-form'></form><script src='/cdn-cgi/challenge-platform/example'></script>", true)]
++        public void IsAwardPageChallenge_RequiresChallengePageMarkup(string html, bool expected)
++        {
++            Assert.AreEqual(expected, ExophaseApiClient.IsAwardPageChallenge(html));
++        }
++
+         [TestMethod]
+         public void ResolveAchievementIconUrl_BlizzardAwardImage_UsesDataNormalAtOriginalSize()
+         {
 diff --git a/tests/PlayniteAchievements.Tests/Services/AchievementOverrideMigrationTests.cs b/tests/PlayniteAchievements.Tests/Services/AchievementOverrideMigrationTests.cs
 index 899a65baa421b9e416e91041dcc68c1536f3e86e..90e0b997911016b32896134e924de7d14d0d820e 100644
 --- a/tests/PlayniteAchievements.Tests/Services/AchievementOverrideMigrationTests.cs
@@ -24005,10 +24644,51 @@ index 3560ccc1e3f9f3dd05f3420222889dddc21b931b..d5a4b753189b957b3eebe50a75480aa1
          public void PackageImageEntryNames_NeverContainDotDot()
          {
 diff --git a/tests/PlayniteAchievements.Tests/Services/RefreshRequestPlannerFriendModeTests.cs b/tests/PlayniteAchievements.Tests/Services/RefreshRequestPlannerFriendModeTests.cs
-index bfa782c59f6c26c450801781c7661d6308745d73..3334ba40274d61d6b0f02e19d9cf76421bc1d2f1 100644
+index bfa782c59f6c26c450801781c7661d6308745d73..0b73d630ef8597b27409bb09e36786fc1a4c2893 100644
 --- a/tests/PlayniteAchievements.Tests/Services/RefreshRequestPlannerFriendModeTests.cs
 +++ b/tests/PlayniteAchievements.Tests/Services/RefreshRequestPlannerFriendModeTests.cs
-@@ -726,7 +726,7 @@ public void EnsureDiskCacheOrClearMemory() { }
+@@ -24,6 +24,40 @@ namespace PlayniteAchievements.Services.Tests
+     [TestClass]
+     public class RefreshRequestPlannerFriendModeTests
+     {
++        [TestMethod]
++        public void Resolve_ManualLinkRefresh_UsesManualTargetsDespiteSavedProviderPreference()
++        {
++            var game = new Game { Id = Guid.NewGuid(), Name = "Existing game" };
++            var api = new FakePlayniteApi(new[] { game });
++            var settings = new PlayniteAchievementsSettings();
++            settings.Persisted.PreferredProviderOverrides[game.Id] = "Exophase";
++            var resolver = new TargetSelectionResolver(
++                api, settings, new FakeCacheManager(), logger: null, refreshOrder: new[] { "Manual" });
++            var planner = new RefreshRequestPlanner(api, settings, logger: null, resolver);
++            var manualProvider = new FakeProvider("Manual", friendsProvider: null);
++            var providers = new IDataProvider[] { manualProvider };
++            var request = new RefreshRequest
++            {
++                Mode = RefreshModeType.Custom,
++                Options = RefreshOptions.FromCustom(new CustomRefreshOptions
++                {
++                    ProviderKeys = new[] { "Manual" },
++                    Scope = CustomGameScope.Explicit,
++                    IncludeGameIds = new[] { game.Id },
++                    RespectUserExclusions = false,
++                    IgnoreProviderRoutingOverrides = true
++                })
++            };
++
++            var resolved = planner.Resolve(request, providers);
++            var targets = resolver.GetRefreshTargets(resolved.CurrentUserOptions, providers);
++
++            Assert.IsTrue(resolved.ShouldExecute);
++            Assert.AreSame(manualProvider, targets.Single().Provider);
++            Assert.AreEqual(game.Id, targets.Single().Game.Id);
++            Assert.AreEqual("Exophase", settings.Persisted.PreferredProviderOverrides[game.Id]);
++        }
++
+         [DataTestMethod]
+         [DataRow(RefreshModeType.FriendsRecent, FriendRefreshScope.Recent)]
+         [DataRow(RefreshModeType.FriendsFull, FriendRefreshScope.Full)]
+@@ -726,7 +760,7 @@ public void EnsureDiskCacheOrClearMemory() { }
              public DateTime? GetMostRecentLastUpdatedUtc() => null;
              public List<string> GetCachedGameIds() => new List<string>();
              public GameAchievementData LoadGameData(string key) => null;
