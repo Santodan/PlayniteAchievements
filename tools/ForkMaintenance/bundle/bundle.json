@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-21T23:03:57.0937996Z",
+    "generatedUtc":  "2026-12-21T23:07:32.2032517Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,7 +11,7 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "943869C404049FAFE1BEB488D66CBC485BD1D5C65682922F927A29A9DCB87F9C"
+                  "sha256":  "D627821FBEA6246495AB88D5B528B27523E36BB70E490B3CCB0B6A4203E7594A"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
@@ -22,7 +22,7 @@
     "overlayFiles":  [
                          {
                              "path":  ".agents/skills/santodan-fork-context/references/source-map.md",
-                             "sha256":  "344FE3472DA8DEEBE181453DB52DA896EF9170BC3258B09370475B4ECE3E69C1"
+                             "sha256":  "E5F500E191EB3E3F3AC7F0EF309643351DE6B2E5C9D4B61CD96E47B084D2E1CB"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-context/SKILL.md",
@@ -34,7 +34,7 @@
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-local-provider/SKILL.md",
-                             "sha256":  "1C89BBB723FF7C9C8DFAF81C0400128B9370D0A5189931EC93BC03A8E54644FB"
+                             "sha256":  "448978E861CA89694AE40589597F05395207E28636A91207609F3F4435AC3D92"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-maintenance/SKILL.md",
@@ -126,7 +126,7 @@
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
-                             "sha256":  "B0B38428DF9EEC7D9272C44D93DBCDED42713A2BFC07E050E3F18B7B95FD01FF"
+                             "sha256":  "8447113721F891C2EECED2E8A1A4CBE22B99539471603D064B3A5E2EA76FE3AA"
                          },
                          {
                              "path":  "opencode.json",
@@ -162,7 +162,7 @@
                          },
                          {
                              "path":  "source/Providers/Exophase/ExophaseBlockBreaker.cs",
-                             "sha256":  "3A96A90DF6209A4E89B1228D64308C350913A4AB676AD49330F75C9CAFF2FC7F"
+                             "sha256":  "901FBD4BDB3E7F8C9289615E88005152D292932C50EECAB2CC63B3459ADD8853"
                          },
                          {
                              "path":  "source/Providers/IInteractiveRefreshProvider.cs",
@@ -242,7 +242,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalRemovedGameArchive.cs",
-                             "sha256":  "D6ACEA1B84024EC5C39B351B4EF085142B7E95C1CCAEF904C1339DDB1F55870E"
+                             "sha256":  "DE55FACAF2EA433D3F01A6E8DBB078BBF0D21FC8079DCF14DDFBFB07C03CD593"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.AwnCompat.cs",
@@ -262,7 +262,7 @@
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.RemovedGames.cs",
-                             "sha256":  "82AFDFB189D89F839D86D1751348186C47D1591881ADD131CD3542733A8C3B53"
+                             "sha256":  "34CD2274FBFE6D6649E68149510EA96F06A5E11E23D780B3FEBFC96DD86788BC"
                          },
                          {
                              "path":  "source/Providers/Local/Santodan/LocalSavesProvider.SantodanDiscovery.cs",
@@ -530,7 +530,7 @@
                          },
                          {
                              "path":  "source/Services/Images/GameJoltRevealedIcons.cs",
-                             "sha256":  "43EFB62C74B574119E12D1A4A8B568AAC08B4277B5F1E594E12A7E6DCB744192"
+                             "sha256":  "DD6DE6492B9BC12BA26773B7C30B1177629E0482F8957A68AEE2ECE0A959F8DB"
                          },
                          {
                              "path":  "source/Services/InGameMonitoring/InGameSessionUnlocks.cs",
@@ -814,7 +814,7 @@
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/LocalIssue93Tests.cs",
-                             "sha256":  "20FC8E6FB759F4829C0E8A76B0D246F0ABD573AC0F4BC33DAFE971715FC17C82"
+                             "sha256":  "F8BBFA1955714C7310A5037CBB7EE0AB0E0129E3C0831F722CD6205EDC008DB7"
                          },
                          {
                              "path":  "tests/PlayniteAchievements.Tests/Providers/LocalOfflineSchemaCacheTests.cs",

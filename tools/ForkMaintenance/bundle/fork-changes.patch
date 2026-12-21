@@ -1841,7 +1841,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..9b9828273d549e47a164dc350e2357aa
  
          public override void OnLibraryUpdated(OnLibraryUpdatedEventArgs args)
 diff --git a/source/Providers/Exophase/ExophaseApiClient.cs b/source/Providers/Exophase/ExophaseApiClient.cs
-index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee687e1be1 100644
+index a86fcbca1db89d311b9c664592d313b28d89cc9e..067221057b0a29d1f00f31151afd87797acaa61a 100644
 --- a/source/Providers/Exophase/ExophaseApiClient.cs
 +++ b/source/Providers/Exophase/ExophaseApiClient.cs
 @@ -11,6 +11,8 @@
@@ -1853,7 +1853,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
  using HtmlAgilityPack;
  
  namespace PlayniteAchievements.Providers.Exophase
-@@ -506,11 +508,27 @@ public async Task<List<AchievementDetail>> FetchAchievementsAsync(
+@@ -506,11 +508,30 @@ public async Task<List<AchievementDetail>> FetchAchievementsAsync(
              string achievementUrl,
              string acceptLanguage,
              CancellationToken ct,
@@ -1868,7 +1868,8 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
 +            try
 +            {
 +                var fetched = await FetchAchievementsWithHtmlAsync(
-+                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification)
++                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification,
++                    ignorePause: allowVerification)
 +                    .ConfigureAwait(false);
 +                return fetched?.Achievements;
 +            }
@@ -1880,35 +1881,43 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
 +                    throw;
 +                }
 +
++                // The user passed the check, so other pages can be tried again.
++                BlockBreaker.RecordSuccess();
 +                return achievements;
 +            }
          }
  
          /// <summary>
-@@ -523,7 +541,8 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+@@ -523,7 +544,9 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
              string achievementUrl,
              string acceptLanguage,
              CancellationToken ct,
 -            bool waitForImages = false)
 +            bool waitForImages = false,
-+            bool reportBlockedPage = false)
++            bool reportBlockedPage = false,
++            bool ignorePause = false)
          {
              if (string.IsNullOrWhiteSpace(achievementUrl))
              {
-@@ -531,6 +550,12 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+@@ -531,9 +554,16 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
                  return null;
              }
  
 +            // The pause was already logged once; only callers that report a block need to hear of it.
-+            if (BlockBreaker.IsOpen && !reportBlockedPage)
++            if (!ignorePause && BlockBreaker.IsOpen && !reportBlockedPage)
 +            {
 +                return null;
 +            }
 +
              try
              {
-                 var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages).ConfigureAwait(false);
-@@ -555,7 +580,7 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
+-                var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages).ConfigureAwait(false);
++                var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages, ignorePause: ignorePause)
++                    .ConfigureAwait(false);
+ 
+                 if (string.IsNullOrWhiteSpace(html))
+                 {
+@@ -555,7 +585,7 @@ internal async Task<AchievementFetchResult> FetchAchievementsWithHtmlAsync(
              {
                  throw;
              }
@@ -1917,7 +1926,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              {
                  _logger?.Error(ex, $"[Exophase] Failed to fetch achievements from {achievementUrl}");
                  return null;
-@@ -578,7 +603,8 @@ internal sealed class AchievementFetchResult
+@@ -578,7 +608,8 @@ internal sealed class AchievementFetchResult
          /// </summary>
          internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl, CancellationToken ct)
          {
@@ -1927,7 +1936,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              {
                  return null;
              }
-@@ -708,6 +734,9 @@ internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl
+@@ -708,6 +739,9 @@ internal async Task<ExophaseAwardPage> FetchAwardPageAsync(string achievementUrl
              }, ct).ConfigureAwait(false);
          }
  
@@ -1937,11 +1946,15 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
          // Plain text on the award pages' origin: a public client's view opens it when it is not
          // already on that origin, then reads award pages with in-page fetches from there.
          private const string PublicOrigin = "https://www.exophase.com/";
-@@ -779,6 +808,11 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+@@ -777,8 +811,14 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+             string url,
+             CancellationToken ct,
              bool waitForImages = false,
-             System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null)
+-            System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null)
++            System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null,
++            bool ignorePause = false)
          {
-+            if (BlockBreaker.IsOpen)
++            if (!ignorePause && BlockBreaker.IsOpen)
 +            {
 +                throw new AwardPageBlockedException(url);
 +            }
@@ -1949,7 +1962,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              // Load cookies before creating the WebView. Reuses the per-refresh cache when a cookie
              // session is active; otherwise loads the snapshot for this call.
              var (snapshotLoaded, snapshotCookies) = AcquireFetchCookies();
-@@ -811,7 +845,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+@@ -811,7 +851,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
              {
                  throw;
              }
@@ -1958,7 +1971,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              {
                  _logger?.Error(ex, "[Exophase] Failed to fetch HTML via WebView");
                  return null;
-@@ -820,7 +854,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
+@@ -820,7 +860,7 @@ private async Task<string> FetchHtmlViaWebViewAsync(
  
          /// <summary>
          /// Loads an award page in <paramref name="view"/> and returns its source once its list (and,
@@ -1967,7 +1980,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
          /// </summary>
          private async Task<string> ReadAwardPageAsync(
              IWebView view,
-@@ -835,6 +869,12 @@ private async Task<string> ReadAwardPageAsync(
+@@ -835,6 +875,12 @@ private async Task<string> ReadAwardPageAsync(
                  httpStatus.Value = await GetHttpStatusAsync(view).ConfigureAwait(false);
              }
  
@@ -1980,7 +1993,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              // A client without a cookie store reads public pages, which never carry unlock
              // data, so it takes the page as loaded instead of waiting for unlocks to appear.
              var waitForUnlocks = _cookieSnapshotStore != null;
-@@ -857,7 +897,7 @@ await PollAsync(
+@@ -857,7 +903,7 @@ await PollAsync(
                      AchievementDomReadyPollDelayMs,
                      ct).ConfigureAwait(false);
              }
@@ -1989,7 +2002,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              {
                  // A missing page has no rows to wait for.
                  await WaitForAwardRowsAsync(view, url, ct).ConfigureAwait(false);
-@@ -876,15 +916,20 @@ await PollAsync(
+@@ -876,15 +922,20 @@ await PollAsync(
                  return null;
              }
  
@@ -2016,7 +2029,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
              // Warm Exophase's CDN before callers download award thumbnails over HTTP.
              // Award images carry the real CDN URL only in data-normal (src is empty or a
              // placeholder) and the offscreen page never scrolls, so the browser would never
-@@ -908,6 +953,120 @@ await PollAsync(
+@@ -908,6 +959,120 @@ await PollAsync(
              return html;
          }
  
@@ -2137,7 +2150,7 @@ index a86fcbca1db89d311b9c664592d313b28d89cc9e..4c75cdf9fee249abe5cdd217b83a95ee
          /// <summary>
          /// Waits for a public page's award list to finish rendering: none when the page has no
          /// list (a guessed page that does not exist), otherwise until the row count holds for two
-@@ -1336,6 +1495,28 @@ private static async Task<int> GetDocumentImageCountAsync(IWebView view)
+@@ -1336,6 +1501,28 @@ private static async Task<int> GetDocumentImageCountAsync(IWebView view)
              return -1;
          }
  

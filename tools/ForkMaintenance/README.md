@@ -16,6 +16,11 @@ Each entry was refreshed against the unchanged v4.3.4 baseline (3aa335410848f621
 
 `ExophaseBlockBreaker` in `ExophaseApiClient`. The pause also applies to manual refreshes, which then offer verification without loading the page first. The Release rebuild succeeded; test failures were limited to DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames, HelperExe_CarriesAFullVersionResourceAndManifest.
 
+Later the same day, manual refreshes were changed to ignore the pause: they load the page first and offer
+verification only if it is still challenged, and passing verification ends the pause. Preflight and replay
+passed and the Release rebuild succeeded. Test failures: DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames,
+BundledToastTemplate_LoadsThroughTheRuntimeXamlParser and HelperExe_CarriesAFullVersionResourceAndManifest.
+
 ### GameJolt revealed icons
 
 `GameJoltRevealedIcons` and `AchievementIconService.DiscardCachedIcons`, called from `RefreshRuntime` before icons are cached. The Release rebuild succeeded; test failures were limited to DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames, HelperExe_CarriesAFullVersionResourceAndManifest.

@@ -515,7 +515,8 @@ namespace PlayniteAchievements.Providers.Exophase
             try
             {
                 var fetched = await FetchAchievementsWithHtmlAsync(
-                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification)
+                    achievementUrl, acceptLanguage, ct, waitForImages, reportBlockedPage || allowVerification,
+                    ignorePause: allowVerification)
                     .ConfigureAwait(false);
                 return fetched?.Achievements;
             }
@@ -527,6 +528,8 @@ namespace PlayniteAchievements.Providers.Exophase
                     throw;
                 }
 
+                // The user passed the check, so other pages can be tried again.
+                BlockBreaker.RecordSuccess();
                 return achievements;
             }
         }
@@ -542,7 +545,8 @@ namespace PlayniteAchievements.Providers.Exophase
             string acceptLanguage,
             CancellationToken ct,
             bool waitForImages = false,
-            bool reportBlockedPage = false)
+            bool reportBlockedPage = false,
+            bool ignorePause = false)
         {
             if (string.IsNullOrWhiteSpace(achievementUrl))
             {
@@ -551,14 +555,15 @@ namespace PlayniteAchievements.Providers.Exophase
             }
 
             // The pause was already logged once; only callers that report a block need to hear of it.
-            if (BlockBreaker.IsOpen && !reportBlockedPage)
+            if (!ignorePause && BlockBreaker.IsOpen && !reportBlockedPage)
             {
                 return null;
             }
 
             try
             {
-                var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages).ConfigureAwait(false);
+                var html = await FetchHtmlViaWebViewAsync(achievementUrl, ct, waitForImages, ignorePause: ignorePause)
+                    .ConfigureAwait(false);
 
                 if (string.IsNullOrWhiteSpace(html))
                 {
@@ -806,9 +811,10 @@ namespace PlayniteAchievements.Providers.Exophase
             string url,
             CancellationToken ct,
             bool waitForImages = false,
-            System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null)
+            System.Runtime.CompilerServices.StrongBox<int?> httpStatus = null,
+            bool ignorePause = false)
         {
-            if (BlockBreaker.IsOpen)
+            if (!ignorePause && BlockBreaker.IsOpen)
             {
                 throw new AwardPageBlockedException(url);
             }
