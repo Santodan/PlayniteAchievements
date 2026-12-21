@@ -345,6 +345,14 @@ namespace PlayniteAchievements.Providers.Local
 
         public async Task<GameAchievementData> GetAchievementsAsync(Game game, RefreshRequest request)
         {
+            RestoreRemovedGame(game);
+            var data = await ReadGameAchievementsAsync(game, request).ConfigureAwait(false);
+            ApplyRemovedGameUnlocks(game, data);
+            return data;
+        }
+
+        private async Task<GameAchievementData> ReadGameAchievementsAsync(Game game, RefreshRequest request)
+        {
             using var pollingStage = PlayniteAchievements.Services.Logging.PollingDebugLog.Stage("local.fetch-and-correlate");
             if (TryGetNativeConfiguration(game, out var nativeConfig, out var nativeInstall))
                 return await ReadNativeSourceAsync(game, nativeConfig, nativeInstall).ConfigureAwait(false);

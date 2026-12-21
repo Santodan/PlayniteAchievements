@@ -164,6 +164,10 @@ The **SuccessStory** section imports unlock states from SuccessStory JSON files.
 
 Importing creates or matches library entries; it does not fix a wrong folder or App ID for an already matched game.
 
+## Removing and re-adding a game
+
+A re-added game gets a new Playnite ID. When a game is removed, its Local overrides and unlocked achievements are kept in `local_removed_games.json` in the extension's data folder. A game added later with the same name (ignoring a bracketed year or tag) on the same platform or install folder gets the overrides back, and its unlocks on its first refresh. Unlocks are only restored while cached-unlock protection is enabled. Manual edits made in Manage Achievements (custom icons, order, categories) are not kept.
+
 ## Collecting useful diagnostics
 
 When reporting a problem, include:

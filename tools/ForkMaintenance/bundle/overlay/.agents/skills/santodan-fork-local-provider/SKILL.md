@@ -118,6 +118,10 @@ Options and defaults: `source/Views/Settings/General/ForkPerformanceSettingsSect
 
 ## Rules that are easy to break
 
+- Removed games (#93): `LocalRemovedGameArchive.cs` and `LocalSavesProvider.RemovedGames.cs` keep every
+  Guid-keyed `LocalSettings` dictionary and the Local unlocks in `local_removed_games.json`. Archived from
+  `Games_ItemCollectionChanged` before the cache cleanup (orphans at startup), restored by name plus
+  platform or install folder. Unlock restore follows cached-unlock protection. Test: `LocalIssue93Tests`.
 - Separate save-source identity from Steam schema identity. An explicit App ID override
   beats links/notes for schema selection.
 - Without an App ID, refresh still resolves install and name-keyed save folders (null

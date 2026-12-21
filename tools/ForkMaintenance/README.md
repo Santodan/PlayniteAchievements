@@ -8,6 +8,10 @@ Each entry was refreshed against the unchanged v4.3.4 baseline (3aa335410848f621
 
 `GetNativeXboxDefinitionsAsync` returns the path or the failure reason, with a 30 s timeout and two attempts. The Release rebuild succeeded; the full test run had two failures (`DayCounts_...`, `HelperExe_...`).
 
+### Removed games keep their Local data
+
+`LocalRemovedGameArchive` and `LocalSavesProvider.RemovedGames.cs`, hooked from `Games_ItemCollectionChanged` and `OnApplicationStarted`. The Release rebuild succeeded; test failures were limited to DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames, HelperExe_CarriesAFullVersionResourceAndManifest.
+
 ## Exophase browser verification - 2026-12-21
 
 When Exophase returns a Cloudflare challenge during a manual single-game refresh,

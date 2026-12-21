@@ -1473,17 +1473,19 @@ index 163b591de004051d84640d7bd7440f125a562593..2584b93eae5e101809d67af9e2e0fcbb
          {
              _resourceService.EnsureAchievementResourcesLoaded(_settingsViewModel.Settings);
 diff --git a/source/PlayniteAchievementsPlugin.cs b/source/PlayniteAchievementsPlugin.cs
-index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c36b04c6f 100644
+index 3fc97a7c671108ce45457989e3e3e22e7b151258..9b9828273d549e47a164dc350e2357aa9735e1db 100644
 --- a/source/PlayniteAchievementsPlugin.cs
 +++ b/source/PlayniteAchievementsPlugin.cs
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,7 @@
 -﻿using System;
 +using ForkLog = PlayniteAchievements.Services.Logging.ForkLogger;
 +using System;
  using System.Collections.Generic;
++using PlayniteAchievements.Providers.Local;
  using System.ComponentModel;
  using System.IO;
-@@ -40,6 +41,7 @@
+ using System.Linq;
+@@ -40,6 +42,7 @@
  using PlayniteAchievements.Services.Tagging;
  using PlayniteAchievements.Services.Rules;
  using PlayniteAchievements.Services.UI;
@@ -1491,7 +1493,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
  using System.Threading.Tasks;
  using System.Threading;
  using System.Windows.Shell;
-@@ -64,7 +66,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -64,7 +67,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
  
          private static readonly string[] ProviderDisplayOrder =
          {
@@ -1500,7 +1502,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          };
  
          private static readonly string[] ProviderRefreshOrder =
-@@ -116,6 +118,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -116,6 +119,7 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
          private Services.Workshop.WorkshopStatsStore _workshopStatsStore;
          private Services.Workshop.WorkshopShareService _workshopShareService;
          private readonly NotificationPublisher _notifications;
@@ -1508,7 +1510,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          private readonly ProviderRegistry _providerRegistry;
          private readonly GameCustomDataStore _gameCustomDataStore;
          private readonly Services.CustomProviders.CustomProviderStore _customProviderStore;
-@@ -145,6 +148,9 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
+@@ -145,6 +149,9 @@ public partial class PlayniteAchievementsPlugin : GenericPlugin
          private readonly Dictionary<Guid, int?> _startedProcessIds = new Dictionary<Guid, int?>();
          private readonly RefreshEntryPoint _refreshCoordinator;
          private bool _applicationStarted;
@@ -1518,7 +1520,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
  
          // Top panel item
          private PlayniteAchievementsTopPanelItem _topPanelItem;
-@@ -536,6 +542,28 @@ public Services.Workshop.WorkshopGameMatcher CreateWorkshopGameMatcher() =>
+@@ -536,6 +543,28 @@ public Services.Workshop.WorkshopGameMatcher CreateWorkshopGameMatcher() =>
          public static event EventHandler SettingsSaved;
          public static event EventHandler<AchievementUnlockedEventArgs> AchievementUnlocked;
  
@@ -1547,7 +1549,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          /// <summary>
          /// Raises the SettingsSaved event to notify listeners that settings have changed. Every
          /// subscriber is a UI control, so when this is invoked from a background thread (e.g. a friend
-@@ -662,6 +690,74 @@ private IReadOnlyList<PortableGameKey> ResolvePortableGameKeys(Guid gameId)
+@@ -662,6 +691,74 @@ private IReadOnlyList<PortableGameKey> ResolvePortableGameKeys(Guid gameId)
              return keys;
          }
  
@@ -1622,7 +1624,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          private void TryWarmCustomDataCache()
          {
              if (_gameCustomDataStore == null)
-@@ -780,6 +876,18 @@ public void SaveTaggingSettings()
+@@ -780,6 +877,18 @@ public void SaveTaggingSettings()
          }
  
          public void PersistSettingsForUi()
@@ -1641,7 +1643,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          {
              try
              {
-@@ -790,8 +898,6 @@ public void PersistSettingsForUi()
+@@ -790,8 +899,6 @@ public void PersistSettingsForUi()
              {
                  _logger?.Warn(ex, "Failed to persist plugin settings.");
              }
@@ -1650,7 +1652,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
          }
  
          // Public bridge method for external helpers/themes that used to target SuccessStory via reflection.
-@@ -918,6 +1024,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -918,6 +1025,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
              MemoryDiagnostics.ConfigureTracing(pluginUserDataPath);
              Services.YearReview.YearReviewAvailability.Configure(pluginUserDataPath);
              _logger = PluginLogger.GetLogger(nameof(PlayniteAchievementsPlugin));
@@ -1658,7 +1660,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
              _themeControlRegistry = new ThemeControlRegistry();
              _resourceService = new AchievementResourceService(_logger);
              // Search over every long list the plugin shows; class handlers, so once per process.
-@@ -971,6 +1078,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -971,6 +1079,7 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                      _settingsViewModel?.Settings?.Persisted?.RoundRarityPercentages ?? false;
  
                  FormattingCulture.Initialize(() => _settingsViewModel?.Settings?.Persisted?.GlobalLanguage);
@@ -1666,7 +1668,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
  
                  // NECESSARY TO MAKE SURE CHARTS WORK
                  var Circle = LiveCharts.Wpf.DefaultGeometries.Circle;
-@@ -998,8 +1106,24 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -998,8 +1107,24 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                  _metadataState = new Services.Metadata.MetadataStateStore(_logger);
  
                  // Create provider registry
@@ -1692,7 +1694,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
                  settings.Persisted?.MigrateLegacyProviderFriends();
                  _gameCustomDataStore = _settingsViewModel.GameCustomDataStore;
                  _gameCustomDataStore.AttachRuntimeSettings(settings);
-@@ -1030,6 +1154,14 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
+@@ -1030,6 +1155,14 @@ public PlayniteAchievementsPlugin(IPlayniteAPI api) : base(api)
                      Services.Achievements.AutoCapstoneTemplate.MetadataTextAccessor = _metadataLinkStore.GetCapstoneText;
                  }
  
@@ -1707,7 +1709,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
                  // Phase 3: Wire core services, refresh pipeline, and tagging.
                  using (PerfScope.StartStartup(_logger, "PluginCtor.RefreshServiceCreation", thresholdMs: 50))
                  {
-@@ -1155,6 +1287,12 @@ servicing is IEnglishTitleSource englishSource
+@@ -1155,6 +1288,12 @@ servicing is IEnglishTitleSource englishSource
                      _refreshService.LinkedFilePass = (scope, cancel) => _linkedFileSyncService.RunPassAsync(scope, cancel);
  
                      _notifications = new NotificationPublisher(api, settings, _logger);
@@ -1720,7 +1722,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
                      _refreshCoordinator = new RefreshEntryPoint(
                          _refreshService,
                          _logger,
-@@ -1258,6 +1396,7 @@ servicing is IEnglishTitleSource englishSource
+@@ -1258,6 +1397,7 @@ servicing is IEnglishTitleSource englishSource
                          // the field is assigned.
                          e => _unlockRecordings?.WouldRequestClip(e) ?? false,
                          (e, capHeight) => _unlockRecordings?.TryCaptureAnchorFrame(e, capHeight),
@@ -1728,7 +1730,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
                          _unlockSounds);
                      _unlockRecordings = new Services.Recording.UnlockRecordingService(
                          PlayniteApi,
-@@ -1294,7 +1433,7 @@ servicing is IEnglishTitleSource englishSource
+@@ -1294,7 +1434,7 @@ servicing is IEnglishTitleSource englishSource
                          _cacheManager,
                          _refreshService,
                          (request, policy) => _refreshCoordinator.ExecuteAsync(request, policy),
@@ -1737,7 +1739,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
  
                      // A running game's unlocks are announced by the monitor once its write or
                      // refresh returns, so a capstone that write finished is held for the monitor
-@@ -1781,6 +1920,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+@@ -1781,6 +1921,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
              using (PerfScope.StartStartup(_logger, "OnApplicationStarted", thresholdMs: 50))
              {
                  _applicationStarted = true;
@@ -1746,16 +1748,19 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
  
                  // Measures the symptom rather than a suspected cause: every other timing here is
                  // a scope around code someone already suspected, and a reported freeze was
-@@ -1795,6 +1936,8 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+@@ -1795,6 +1937,11 @@ public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
  
                  // Before anything writes an icon: a move the last session left unfinished ends now.
                  ResumeIconCacheMoveOnStartup();
++                // Santodan: overrides of games removed before they were archived on removal.
++                LocalSavesProvider.ArchiveOrphanedOverrides(
++                    new HashSet<Guid>(PlayniteApi.Database.Games.Select(game => game.Id)));
 +                // Keep the fork release check off the startup UI thread (including proxy discovery).
 +                _ = Task.Run(() => _forkReleaseMonitor?.CheckForForkReleaseAsync() ?? Task.CompletedTask);
  
                  // Launch and preload the sound host off the UI thread so the first unlock plays with
                  // no device-open or decode cost; a settings save re-applies the same step.
-@@ -2465,9 +2608,42 @@ private void ReconfigureInGameMonitor()
+@@ -2465,9 +2612,42 @@ private void ReconfigureInGameMonitor()
              }
          }
  
@@ -1798,7 +1803,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
              _applicationStarted = false;
              // A control bar edit in the last second before exit is still waiting on its save.
              Services.Showcase.ShowcaseControlBarStateStore.Instance.Flush();
-@@ -2509,6 +2685,8 @@ public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
+@@ -2509,6 +2689,8 @@ public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
              DisposeStartPageViews();
  
              // Shutdown logging system
@@ -1807,7 +1812,7 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
              try { PluginLogger.Shutdown(); } catch (Exception ex) { System.Diagnostics.Trace.TraceError($"Failed to shutdown logger: {ex}"); }
          }
  
-@@ -3213,6 +3391,11 @@ private void Games_ItemCollectionChanged(object sender, ItemCollectionChangedEve
+@@ -3213,9 +3395,27 @@ private void Games_ItemCollectionChanged(object sender, ItemCollectionChangedEve
                          continue;
                      }
  
@@ -1816,9 +1821,25 @@ index 3fc97a7c671108ce45457989e3e3e22e7b151258..88b614f3bbfdebd4692fb6f2c3c11b8c
 +                        _deferredNewGameRefreshIds.Remove(game.Id);
 +                    }
 +
++                    // Read before the cleanup below deletes it, so a re-added game gets it back.
++                    LocalSavesProvider.ArchiveRemovedGame(game, () => _cacheManager.LoadGameData(game.Id.ToString()));
                      _ = TriggerRemovedGameCleanupAsync(game);
                  }
              }
++
++            // After the removals, so a game swapped for its replacement in one change is found.
++            foreach (var game in addedItems ?? new List<Game>())
++            {
++                LocalSavesProvider.RestoreRemovedGame(game);
++            }
++        }
++
++        internal void LogRemovedGameFailure(Exception ex, string name)
++        {
++            _logger.Error(ex, $"Failed to keep or restore the Local data of '{name}'.");
+         }
+ 
+         public override void OnLibraryUpdated(OnLibraryUpdatedEventArgs args)
 diff --git a/source/Providers/Exophase/ExophaseApiClient.cs b/source/Providers/Exophase/ExophaseApiClient.cs
 index a86fcbca1db89d311b9c664592d313b28d89cc9e..6c8a7c6f1bb48177a8eab5aa8748ace460eae715 100644
 --- a/source/Providers/Exophase/ExophaseApiClient.cs
@@ -24032,7 +24053,7 @@ index 932799ca426a9c25133b406836158fa697bf61b2..e3607fe74fb57525e3886affd077f26b
          public void Position_MapsToItsAlignment(
              ToastScreenCorner position, ToastHorizontalAlignment horizontal, bool bottom)
 diff --git a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
-index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed1965a50174b 100644
+index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..e74836708ed84065c14d517765404303ddff73e7 100644
 --- a/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 +++ b/tests/PlayniteAchievements.Tests/PlayniteAchievements.Tests.csproj
 @@ -8,6 +8,38 @@
@@ -24147,15 +24168,16 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Services\Search\SearchQuery.cs" Link="Source\Services\Search\SearchQuery.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextBuilder.cs" Link="Source\Services\Search\SearchTextBuilder.cs" />
      <Compile Include="..\..\source\Services\Search\SearchTextIndex.cs" Link="Source\Services\Search\SearchTextIndex.cs" />
-@@ -466,6 +509,7 @@
+@@ -466,6 +509,8 @@
      <Compile Include="..\..\source\Providers\Steam\SteamWebAuthSession.cs" Link="Source\Providers\Steam\SteamWebAuthSession.cs" />
      <Compile Include="..\..\source\Providers\Steam\SteamWebApiTokenResolver.cs" Link="Source\Providers\Steam\SteamWebApiTokenResolver.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseApiClient.cs" Link="Source\Providers\Exophase\ExophaseApiClient.cs" />
++    <Compile Include="..\..\source\Providers\Local\Santodan\LocalRemovedGameArchive.cs" Link="Source\Providers\Local\LocalRemovedGameArchive.cs" />
 +    <Compile Include="..\..\source\Providers\IInteractiveRefreshProvider.cs" Link="Source\Providers\IInteractiveRefreshProvider.cs" />
      <Compile Include="..\..\source\Providers\Exophase\ExophaseGamePageParser.cs" Link="Source\Providers\Exophase\ExophaseGamePageParser.cs" />
      <Compile Include="..\..\source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" Link="Source\Providers\Metadata\Exophase\ExophaseMetadataBranch.cs" />
      <Compile Include="..\..\source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" Link="Source\Providers\Metadata\TrueGaming\TrueGamingPageParser.cs" />
-@@ -638,6 +682,7 @@
+@@ -638,6 +683,7 @@
      <Compile Include="..\..\source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" Link="Source\Models\Settings\PersistedSettings.GridCompatibility.Notifications.cs" />
      <Compile Include="..\..\source\Models\Settings\ProgressDetailStyle.cs" Link="Source\Models\Settings\ProgressDetailStyle.cs" />
      <Compile Include="..\..\source\Models\Settings\CompletionBadgeKind.cs" Link="Source\Models\Settings\CompletionBadgeKind.cs" />
@@ -24163,7 +24185,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Models\Settings\ProviderNotificationOverride.cs" Link="Source\Models\Settings\ProviderNotificationOverride.cs" />
      <Compile Include="..\..\source\Models\Settings\GameNotificationOverrides.cs" Link="Source\Models\Settings\GameNotificationOverrides.cs" />
      <Compile Include="..\..\source\Models\Settings\FrameVignetteStyle.cs" Link="Source\Models\Settings\FrameVignetteStyle.cs" />
-@@ -647,6 +692,7 @@
+@@ -647,6 +693,7 @@
      <Compile Include="..\..\source\Models\Settings\NotificationStyleSettingsMigration.cs" Link="Source\Models\Settings\NotificationStyleSettingsMigration.cs" />
      <Compile Include="..\..\source\Models\Settings\RecordingEnums.cs" Link="Source\Models\Settings\RecordingEnums.cs" />
      <Compile Include="..\..\source\Models\Settings\ScreenshotResolution.cs" Link="Source\Models\Settings\ScreenshotResolution.cs" />
@@ -24171,7 +24193,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Models\Settings\RarityColorSettings.cs" Link="Source\Models\Settings\RarityColorSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\UnlockSoundSettings.cs" Link="Source\Models\Settings\UnlockSoundSettings.cs" />
      <Compile Include="..\..\source\Models\Settings\ResourceOverrideDescriptor.cs" Link="Source\Models\Settings\ResourceOverrideDescriptor.cs" />
-@@ -672,6 +718,7 @@
+@@ -672,6 +719,7 @@
      <Compile Include="..\..\source\Models\Settings\AchievementTagDisplay.cs" Link="Source\Models\Settings\AchievementTagDisplay.cs" />
      <Compile Include="..\..\source\Models\Settings\AchievementStatusColorMode.cs" Link="Source\Models\Settings\AchievementStatusColorMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GameSummariesSortMode.cs" Link="Source\Models\Settings\GameSummariesSortMode.cs" />
@@ -24179,7 +24201,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Models\Settings\FriendSummariesSortMode.cs" Link="Source\Models\Settings\FriendSummariesSortMode.cs" />
      <Compile Include="..\..\source\Models\Settings\GridOptions.cs" Link="Source\Models\Settings\GridOptions.cs" />
      <Compile Include="..\..\source\Models\Settings\GridSortColumns.cs" Link="Source\Models\Settings\GridSortColumns.cs" />
-@@ -756,6 +803,8 @@
+@@ -756,6 +804,8 @@
      <Compile Include="..\..\source\Services\Tagging\LibraryFieldSyncTarget.cs" Link="Source\Services\Tagging\LibraryFieldSyncTarget.cs" />
      <Compile Include="..\..\source\Services\Localization\LocalizedDefaultStringCatalog.cs" Link="Source\Services\Localization\LocalizedDefaultStringCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\NotificationHeaderTextService.cs" Link="Source\Services\UI\NotificationHeaderTextService.cs" />
@@ -24188,7 +24210,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Services\UI\NotificationStyleResolver.cs" Link="Source\Services\UI\NotificationStyleResolver.cs" />
      <Compile Include="..\..\source\Models\Settings\ThemeMigrationCacheEntry.cs" Link="Source\Models\Settings\ThemeMigrationCacheEntry.cs" />
      <Compile Include="..\..\source\Models\Settings\ManualAchievementLink.cs" Link="Source\Models\Settings\ManualAchievementLink.cs" />
-@@ -827,11 +876,13 @@
+@@ -827,11 +877,13 @@
      <Compile Include="..\..\source\Services\Refresh\RebuildOutcome.cs" Link="Source\Services\Refresh\RebuildOutcome.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
      <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
@@ -24202,7 +24224,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Services\ProgressReporting\ProgressReportingService.cs" Link="Source\Services\ProgressReporting\ProgressReportingService.cs" />
      <Compile Include="..\..\source\Services\ProgressReporting\RefreshProgressReporter.cs" Link="Source\Services\ProgressReporting\RefreshProgressReporter.cs" />
      <Compile Include="..\..\source\Services\Friends\FriendCacheModels.cs" Link="Source\Services\Friends\FriendCacheModels.cs" />
-@@ -846,6 +897,7 @@
+@@ -846,6 +898,7 @@
      <Compile Include="..\..\source\Services\ThemeMigration\CustomMigrationSelection.cs" Link="Source\Services\ThemeMigration\CustomMigrationSelection.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\MigrationMode.cs" Link="Source\Services\ThemeMigration\MigrationMode.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryCache.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryCache.cs" />
@@ -24210,7 +24232,7 @@ index 35567b85046f69274d7cfc4b8f39a812f0de6f2a..30f0de3454f247f9452e9055aa7ed196
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeDiscoveryService.cs" Link="Source\Services\ThemeMigration\ThemeDiscoveryService.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationResult.cs" Link="Source\Services\ThemeMigration\ThemeMigrationResult.cs" />
      <Compile Include="..\..\source\Services\ThemeMigration\ThemeMigrationService.cs" Link="Source\Services\ThemeMigration\ThemeMigrationService.cs" />
-@@ -941,10 +993,16 @@
+@@ -941,10 +994,16 @@
      <Compile Include="..\..\source\Services\UI\ScreenshotVariants.cs" Link="Source\Services\UI\ScreenshotVariants.cs" />
      <Compile Include="..\..\source\Services\UI\SystemFontCatalog.cs" Link="Source\Services\UI\SystemFontCatalog.cs" />
      <Compile Include="..\..\source\Services\UI\UnlockScreenshotVariantPolicy.cs" Link="Source\Services\UI\UnlockScreenshotVariantPolicy.cs" />
