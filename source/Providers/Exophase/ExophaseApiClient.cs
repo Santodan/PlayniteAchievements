@@ -532,6 +532,42 @@ namespace PlayniteAchievements.Providers.Exophase
                 BlockBreaker.RecordSuccess();
                 return achievements;
             }
+            finally
+            {
+                // This fetch asked for itself; the refresh must not ask a second time.
+                if (allowVerification)
+                {
+                    TakeBlockedPage();
+                }
+            }
+        }
+
+        // The last page answered with the human check and not yet offered for verification.
+        private static string _blockedPage;
+
+        internal static string TakeBlockedPage() => Interlocked.Exchange(ref _blockedPage, null);
+
+        /// <summary>A refresh the user asked for tries Exophase again, whatever an earlier one met.</summary>
+        internal static void BeginUserRefresh()
+        {
+            TakeBlockedPage();
+            BlockBreaker.RecordSuccess();
+        }
+
+        /// <summary>
+        /// Opens the human check for a blocked page. True when the user agreed to it; the pause
+        /// then ends, so the pages can be read again.
+        /// </summary>
+        internal async Task<bool> VerifyBlockedPageAsync(string url, CancellationToken ct)
+        {
+            var accepted = new System.Runtime.CompilerServices.StrongBox<bool>();
+            await VerifyAwardPageInteractivelyAsync(url, ct, accepted).ConfigureAwait(false);
+            if (accepted.Value)
+            {
+                BeginUserRefresh();
+            }
+
+            return accepted.Value;
         }
 
         /// <summary>
@@ -924,11 +960,12 @@ namespace PlayniteAchievements.Providers.Exophase
 
             if (IsAwardPageChallenge(html))
             {
+                Interlocked.Exchange(ref _blockedPage, url);
                 if (BlockBreaker.RecordChallenge())
                 {
                     _logger?.Warn("[Exophase] Blocked by Cloudflare: " + ExophaseBlockBreaker.Threshold +
                         " pages in a row were challenged, so Exophase pages are skipped for " +
-                        ExophaseBlockBreaker.Cooldown.TotalMinutes + " minutes. Refresh a single Exophase game manually to verify.");
+                        ExophaseBlockBreaker.Cooldown.TotalMinutes + " minutes. A manual refresh tries again and offers to verify.");
                 }
 
                 throw new AwardPageBlockedException(url);
@@ -959,14 +996,16 @@ namespace PlayniteAchievements.Providers.Exophase
             return html;
         }
 
-        private Task<List<AchievementDetail>> VerifyAwardPageInteractivelyAsync(string url, CancellationToken cancel)
+        private Task<List<AchievementDetail>> VerifyAwardPageInteractivelyAsync(
+            string url, CancellationToken cancel, System.Runtime.CompilerServices.StrongBox<bool> accepted = null)
         {
             return _playniteApi.MainView.UIDispatcher
-                .InvokeAsync(() => OpenAwardVerificationDialogAsync(new Uri(url), cancel))
+                .InvokeAsync(() => OpenAwardVerificationDialogAsync(new Uri(url), cancel, accepted))
                 .Task.Unwrap();
         }
 
-        private async Task<List<AchievementDetail>> OpenAwardVerificationDialogAsync(Uri page, CancellationToken cancel)
+        private async Task<List<AchievementDetail>> OpenAwardVerificationDialogAsync(
+            Uri page, CancellationToken cancel, System.Runtime.CompilerServices.StrongBox<bool> accepted)
         {
             cancel.ThrowIfCancellationRequested();
             var answer = _playniteApi.Dialogs.ShowMessage(
@@ -978,6 +1017,11 @@ namespace PlayniteAchievements.Providers.Exophase
             if (answer != MessageBoxResult.Yes)
             {
                 return null;
+            }
+
+            if (accepted != null)
+            {
+                accepted.Value = true;
             }
 
             var dispatcher = _playniteApi.MainView.UIDispatcher;

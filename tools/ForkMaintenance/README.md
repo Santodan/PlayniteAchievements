@@ -1,5 +1,14 @@
 # Fork maintenance bundle
 
+## Exophase verification for metadata lookups - 2026-12-23
+
+Local games that use Exophase only for icons or rarity never reached the verification window (#93).
+The client now remembers the challenged page, and `RefreshRuntime.ExophaseVerification.cs` offers
+verification after the refresh. Refreshed against the unchanged v4.3.4 baseline
+(`3aa335410848f621e50088e4c92acd2befd2d0e6`). The Release rebuild succeeded; preflight and actual
+replay passed. No new test, and live verification in Playnite is pending, including whether passing the
+check in the visible window unblocks the offscreen loads.
+
 ## Issue #93 follow-up - 2026-12-21
 
 Each entry was refreshed against the unchanged v4.3.4 baseline (3aa335410848f621e50088e4c92acd2befd2d0e6) in its own commit. Preflight and actual replay passed for each. Live checks in Playnite are pending.

@@ -1,4 +1,4 @@
-using ForkLog = PlayniteAchievements.Services.Logging.ForkLogger;
+﻿using ForkLog = PlayniteAchievements.Services.Logging.ForkLogger;
 using PlayniteAchievements.Models;
 using PlayniteAchievements.Providers;
 using Playnite.SDK;
@@ -2223,10 +2223,20 @@ namespace PlayniteAchievements.Services.Refresh
             }
 
             resolved.ProviderScope ??= effectiveAuthenticatedProviders;
-            await StartManagedResolvedRequestAsync(
-                    resolved,
-                    effectiveAuthContext,
-                    targetSelectionCache,
+            Task Run() => StartManagedResolvedRequestAsync(
+                resolved,
+                effectiveAuthContext,
+                targetSelectionCache,
+                externalToken);
+            if (resolved.SurfaceUserNotices)
+            {
+                PlayniteAchievements.Providers.Exophase.ExophaseApiClient.BeginUserRefresh();
+            }
+
+            await Run().ConfigureAwait(false);
+            await OfferExophaseVerificationAsync(
+                    resolved.SurfaceUserNotices && resolved.SingleGameId.HasValue,
+                    Run,
                     externalToken)
                 .ConfigureAwait(false);
             var linkedChanged = await RunLinkedFilePassAsync(request, resolved, externalToken).ConfigureAwait(false);

@@ -6,7 +6,8 @@
     <!-- ================================================================= -->
     <sys:String x:Key="LOCPlayAch_Title_PluginName">Playnite Achievements</sys:String>
     <sys:String x:Key="LOCPlayAch_Exophase_VerificationTitle">Verify on Exophase</sys:String>
-    <sys:String x:Key="LOCPlayAch_Exophase_VerificationPrompt">Exophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh?</sys:String>
+    <sys:String x:Key="LOCPlayAch_Exophase_VerificationPrompt">Exophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh? Close the window if it stays open after the page has loaded.</sys:String>
+    <sys:String x:Key="LOCPlayAch_Exophase_VerificationNotification">Exophase blocked some pages, so icons or rarity may be missing. Click to verify, then refresh again.</sys:String>
     <sys:String x:Key="LOCPlayAch_Title_Refresh">Playnite Achievements Refresh</sys:String>
 
     <!-- ================================================================= -->

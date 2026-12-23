@@ -219,9 +219,14 @@
                             "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Error_NotifySubscribers\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eFailed to notify subscribers.\u003c/sys:String\u003e"
                         },
                         {
+                            "key":  "LOCPlayAch_Exophase_VerificationNotification",
+                            "baseXml":  null,
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Exophase_VerificationNotification\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eExophase blocked some pages, so icons or rarity may be missing. Click to verify, then refresh again.\u003c/sys:String\u003e"
+                        },
+                        {
                             "key":  "LOCPlayAch_Exophase_VerificationPrompt",
                             "baseXml":  null,
-                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Exophase_VerificationPrompt\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eExophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh?\u003c/sys:String\u003e"
+                            "desiredXml":  "\u003csys:String x:Key=\"LOCPlayAch_Exophase_VerificationPrompt\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:sys=\"clr-namespace:System;assembly=mscorlib\"\u003eExophase requested browser verification. Open Exophase in Playnite and complete any verification shown to continue this refresh? Close the window if it stays open after the page has loaded.\u003c/sys:String\u003e"
                         },
                         {
                             "key":  "LOCPlayAch_Exophase_VerificationTitle",

@@ -880,6 +880,7 @@
     <Compile Include="..\..\source\Services\Refresh\RefreshRequestPlanner.cs" Link="Source\Services\Refresh\RefreshRequestPlanner.cs" />
     <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.cs" Link="Source\Services\Refresh\RefreshRuntime.cs" />
     <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.SantodanPolling.cs" Link="Source\Services\Refresh\RefreshRuntime.SantodanPolling.cs" />
+    <Compile Include="..\..\source\Services\Refresh\RefreshRuntime.ExophaseVerification.cs" Link="Source\Services\Refresh\RefreshRuntime.ExophaseVerification.cs" />
     <Compile Include="..\..\source\Services\Refresh\FriendRefreshCoordinator.cs" Link="Source\Services\Refresh\FriendRefreshCoordinator.cs" />
     <Compile Include="..\..\source\Services\Refresh\FriendRefreshWorkPolicy.cs" Link="Source\Services\Refresh\FriendRefreshWorkPolicy.cs" />
     <Compile Include="..\..\source\Services\Refresh\SteamExophaseOwnershipSupplement.cs" Link="Source\Services\Refresh\SteamExophaseOwnershipSupplement.cs" />

@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "generatedUtc":  "2026-12-21T23:07:32.2032517Z",
+    "generatedUtc":  "2026-12-23T19:32:50.4022246Z",
     "baselineRef":  "v4.3.4",
     "baselineCommit":  "3aa335410848f621e50088e4c92acd2befd2d0e6",
     "protectedPaths":  [
@@ -11,18 +11,18 @@
                        ],
     "patch":  {
                   "path":  "fork-changes.patch",
-                  "sha256":  "D627821FBEA6246495AB88D5B528B27523E36BB70E490B3CCB0B6A4203E7594A"
+                  "sha256":  "40E8358736A3F324E53F58E13CF4C3255F3EB19F0125CAB0672B9E3DBE0D8BB9"
               },
     "localizationRecipes":  {
                                 "path":  "localization-recipes.json",
-                                "sha256":  "D7E2AD97C54CF36F502F39CB6A5DDBDF1FDC0CAC7FCBC3FA740FD31846101A6A",
+                                "sha256":  "76E8EE92D29EF8F13E823464926406D230CCD36C3C36DA8010067A199F755D72",
                                 "fileCount":  3,
-                                "entryCount":  455
+                                "entryCount":  456
                             },
     "overlayFiles":  [
                          {
                              "path":  ".agents/skills/santodan-fork-context/references/source-map.md",
-                             "sha256":  "E5F500E191EB3E3F3AC7F0EF309643351DE6B2E5C9D4B61CD96E47B084D2E1CB"
+                             "sha256":  "E0B143B5D375DB152313156E62D6C556BC5ADE3A43410651BBEFF51CB573339A"
                          },
                          {
                              "path":  ".agents/skills/santodan-fork-context/SKILL.md",
@@ -122,7 +122,7 @@
                          },
                          {
                              "path":  "LOCAL_PROVIDER_TROUBLESHOOTING.md",
-                             "sha256":  "8878D08C79FE3C1E01E05BCC556C0714F84903EDB8009EA71514BFC6A745D109"
+                             "sha256":  "D98AB8E532C1D9E3A0EC7B4BB45F7BE4ED5F9544313E0D443824A2846516436A"
                          },
                          {
                              "path":  "NATIVE_SOURCES_GUIDE.md",
@@ -607,6 +607,10 @@
                          {
                              "path":  "source/Services/Refresh/NewGameAutoRefreshPolicy.cs",
                              "sha256":  "F7BD2C45188A65AAFCA2CC698B5FC5FC0ABF267DCB340137C6D01AE36BC53201"
+                         },
+                         {
+                             "path":  "source/Services/Refresh/RefreshRuntime.ExophaseVerification.cs",
+                             "sha256":  "648AC9CA832975711E15F9EDC1901548E7B7FDBE7C638D462E4F344FE634A7C6"
                          },
                          {
                              "path":  "source/Services/Refresh/RefreshRuntime.SantodanPolling.cs",
