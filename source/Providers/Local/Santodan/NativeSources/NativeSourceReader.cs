@@ -127,7 +127,7 @@ namespace PlayniteAchievements.Providers.Local
             if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
                 File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
-            if (IsRehooked(root) || IsLantern(root)) return "ps4recomp";
+            if (IsRehooked(root) || IsLantern(root) || IsSealedPs4(root)) return "ps4recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy")) &&
                 new[] { "run.py", "trophies.log", "trophies.tsv", "unlocked.txt" }.Any(n => File.Exists(Path.Combine(root, n)))) return "ps4recomp";
             // A PS3 port that has already run: its NPWRnnnnn.json sits in gamedata/ or user/trophies.
@@ -289,6 +289,7 @@ namespace PlayniteAchievements.Providers.Local
                         schemas = set != null ? new[] { set } : new string[0];
                         saves = lantern[1].Length == 0 ? new string[0] : FirstAndExtra(r, new[] { "trophies.log", "trophies.json", "trophies.dat" }.Select(n => Path.Combine(lantern[1], n))); break;
                     }
+                    if (IsSealedPs4(root)) { ResolveSealedPs4(r, out saves, out schemas); break; }
                     schemas = Files(Path.Combine(root, "sce_sys", "trophy"), "*.trp", 0).Concat(Files(root, "TROP.XML", 4)).Concat(Files(root, "trophies.tsv", 1)).ToList();
                     var uncharted = Regex.Match(c.CollectionGame ?? "", "^u([123])$");
                     if (uncharted.Success)
@@ -599,6 +600,7 @@ namespace PlayniteAchievements.Providers.Local
             if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
             if (IsTextPort(r.Source)) { ReadMerged(r, f => ParseTextPort(r.Source, Text(f))); return; }
             if (r.Source == "ps3recomp" && Path.GetExtension(r.Save).Equals(".txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParsePs3Text(Text(f))); return; }
+            if (r.Source == "ps4recomp" && Path.GetFileName(r.Save).Equals("unlocks.txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParseSealed(Bytes(f, 256 * 1024))); return; }
             if (r.Port == "rehooked")
             {
                 // Whitespace-separated trophy ids, no times; the port skips any other token.

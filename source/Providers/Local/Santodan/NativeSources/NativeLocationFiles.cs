@@ -40,7 +40,7 @@ namespace PlayniteAchievements.Providers.Local
             switch (source)
             {
                 case "ps3recomp": return new[] { "NPWR*.json", "NPWR*.txt" };
-                case "ps4recomp": return new[] { "trophies.log", "last_run.log", "unlocked.txt", "trophy*.txt", "progress_user*.txt", "trophies.json", "trophies.dat", "CUSA*-user*.bin" };
+                case "ps4recomp": return new[] { "trophies.log", "last_run.log", "unlocked.txt", "trophy*.txt", "progress_user*.txt", "trophies.json", "trophies.dat", "CUSA*-user*.bin", "unlocks.txt" };
                 case "x360recomp": return new[] { "*.toml", "*.tsv", "Achievements.json" };
                 case "markerpatch": return new[] { "settings.txt" };
                 case "madnesspatch": return new[] { "Achievements.txt" };

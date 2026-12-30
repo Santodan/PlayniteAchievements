@@ -165,6 +165,42 @@ namespace PlayniteAchievements.Tests.Providers
             return image;
         }
 
+        private static byte[] Sealed(string head, params string[] rows)
+        {
+            var body = head + "\n" + string.Concat(rows.Select(r => r + "\n"));
+            var hash = 0xcbf29ce484222325UL;
+            foreach (var b in Encoding.ASCII.GetBytes(body)) hash = unchecked((hash ^ b) * 0x100000001b3UL);
+            return Encoding.ASCII.GetBytes(body + "END " + rows.Length + " " + hash.ToString("x16") + "\n");
+        }
+
+        [TestMethod] public void SealedPs4FileIsReadAndADamagedOneRefused()
+        {
+            var bytes = Sealed("ORDER-TROPHIES 1 CUSA00035 NPWR05066_00 36", "0 " + Time, "12 " + Time);
+            var unlocks = NativeSourceReader.ParseSealed(bytes);
+            CollectionAssert.AreEquivalent(new[] { "0", "12" }, unlocks.Keys);
+            Assert.AreEqual(Date, unlocks["12"]);
+            Assert.AreEqual(0, NativeSourceReader.ParseSealed(Sealed("ORDER-TROPHIES 1 CUSA00035 NPWR05066_00 36")).Count);
+            bytes[bytes.Length - 40] ^= 1;
+            Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ParseSealed(bytes));
+            Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ParseSealed(new byte[0]));
+        }
+
+        [TestMethod] public void SealedPs4PortMergesItsEditions()
+        {
+            Write("Order/user/order1886/settings.json", "{\"game_dir\":\"" + Path.Combine(_root, "dump").Replace("\\", "\\\\") + "\"}");
+            Write("dump/sce_sys/param.sfo", "x");
+            Write("dump/sce_sys/trophy/TROP.XML", "x");
+            var definitions = Write("defs.json", "{\"achievements\":[{\"id\":\"0\",\"displayName\":\"A\"},{\"id\":\"1\",\"displayName\":\"B\"},{\"id\":\"2\",\"displayName\":\"C\"}]}");
+            WriteBytes("Order/user/order1886/trophies/CUSA00035/NPWR05066_00/user-1/unlocks.txt", Sealed("ORDER-TROPHIES 1 CUSA00035 NPWR05066_00 36", "0 " + (Time + 9)));
+            WriteBytes("Order/user/order1886/trophies/CUSA00076/NPWR05066_00/user-1/unlocks.txt", Sealed("ORDER-TROPHIES 1 CUSA00076 NPWR05066_00 36", "0 " + Time, "2 " + Time));
+            var root = Path.Combine(_root, "Order");
+            Assert.AreEqual("ps4recomp", NativeSourceReader.Detect(root));
+            var r = NativeSourceReader.Read(root, new NativeSourceConfiguration { Source = "auto", SchemaPath = definitions }, null);
+            Assert.IsTrue(r.Success, r.Message);
+            CollectionAssert.AreEqual(new[] { true, false, true }, r.Achievements.Select(a => a.Unlocked).ToArray());
+            Assert.AreEqual(Date, r.Achievements[0].Time);
+        }
+
         [TestMethod] public void NewSourcesAreInTheCatalog()
         {
             foreach (var id in new[] { "savagewind", "supernova1", "supernova2", "nebula" }) Assert.IsNotNull(NativeSourceCatalog.Find(id), id);

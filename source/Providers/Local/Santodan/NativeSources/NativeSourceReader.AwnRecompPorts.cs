@@ -248,6 +248,84 @@ namespace PlayniteAchievements.Providers.Local
             if (!File.Exists(target) || new FileInfo(target).Length != bytes.Length || !File.ReadAllBytes(target).SequenceEqual(bytes)) File.WriteAllBytes(target, bytes);
             return NativeTrophyReader.Read(target, cache);
         }
+
+        // ---- The Order: 1886 (PS4 port, AWN ps4RecompProgress.js parseSealed, ps4RecompConfig.js profileDir) ----
+
+        private static readonly string[] Ps4GameKeys = { "game_dir", "game_path", "game", "app0", "prepared_dir", "base_dir", "base", "update" };
+
+        // user\<profile>, when one folder there keeps a settings.json naming the game, with that game's dump: { profile, dump }.
+        private static string[] SealedProfile(string root)
+        {
+            var found = new List<string[]>();
+            foreach (var dir in Subfolders(Path.Combine(root, "user")))
+            {
+                var values = JsonObject(Path.Combine(dir, "settings.json"), 256 * 1024);
+                if (values == null) continue;
+                var groups = new[] { values }.Concat(values.Properties().Where(p => Regex.IsMatch(p.Name, "^(?:launcher|paths|folders)$", RegexOptions.IgnoreCase)).Select(p => p.Value).OfType<JObject>()).ToList();
+                var named = Ps4GameKeys.SelectMany(k => groups.Select(g => g[k])).Where(t => t?.Type == JTokenType.String).Select(t => (string)t).ToList();
+                if (named.Count == 0) continue;
+                var dump = named.SelectMany(v => new[] { PortPath(root, v), PortPath(dir, v) }).FirstOrDefault(p => p != null && File.Exists(Path.Combine(p, "sce_sys", "param.sfo")));
+                found.Add(new[] { dir, dump });
+            }
+            return found.Count == 1 ? found[0] : null;
+        }
+
+        // <user>\trophies\<CUSA>\<NPWR set>\user-<N>\unlocks.txt, one file per edition of the game.
+        private static List<string> SealedFiles(string user) =>
+            Subfolders(Path.Combine(user, "trophies")).Where(d => Regex.IsMatch(Path.GetFileName(d), @"^CUSA\d{5}$", RegexOptions.IgnoreCase))
+                .SelectMany(Subfolders).Where(d => Regex.IsMatch(Path.GetFileName(d), @"^NPWR\d{5}_\d{2}$"))
+                .SelectMany(Subfolders).Where(d => Regex.IsMatch(Path.GetFileName(d), @"^user-\d{1,10}$", RegexOptions.IgnoreCase))
+                .Select(d => Path.Combine(d, "unlocks.txt")).Where(File.Exists).ToList();
+
+        internal static bool IsSealedPs4(string root)
+        {
+            var user = Path.Combine(root, "user");
+            if (!Directory.Exists(user)) return false;
+            return SealedFiles(user).Count > 0 || Subfolders(user).Any(d => SealedFiles(d).Count > 0) || SealedProfile(root)?[1] != null;
+        }
+
+        private static void ResolveSealedPs4(NativeSourceResult r, out IEnumerable<string> saves, out IEnumerable<string> schemas)
+        {
+            r.Port = "ps4-sealed";
+            var user = Path.Combine(r.Root, "user");
+            var profile = SealedProfile(r.Root);
+            var dump = profile?[1];
+            var set = DefaultTrophySet(dump);
+            schemas = set != null ? new[] { set } : new string[0];
+            var files = (profile != null ? SealedFiles(profile[0]) : new List<string>()).Concat(SealedFiles(user)).ToList();
+            if (files.Count == 0) files = Subfolders(user).SelectMany(SealedFiles).ToList();
+            string Folder(string file, int up) { for (; up > 0; up--) file = Path.GetDirectoryName(file); return Path.GetFileName(file); }
+            // Every edition's file of one trophy list is merged; another list belongs to another game.
+            var lists = files.Select(f => Folder(f, 2)).Distinct().ToList();
+            if (lists.Count > 1)
+            {
+                var bind = dump == null ? null : Path.Combine(dump, "sce_sys", "npbind.dat");
+                var own = bind != null && File.Exists(bind) ? Regex.Match(Encoding.ASCII.GetString(Bytes(bind, 1024 * 1024)), @"NPWR\d{5}_\d{2}").Value : "";
+                var title = dump == null ? null : SfoTitleId(Path.Combine(dump, "sce_sys", "param.sfo"));
+                files = own.Length > 0 ? files.Where(f => Folder(f, 2) == own).ToList() : files.Where(f => Folder(f, 3).Equals(title, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+            saves = FirstAndExtra(r, files);
+        }
+
+        // "<TAG>-TROPHIES 1 <title> <set> <n>", "<id> <unix time>" rows, then "END <rows> <FNV-1a 64 of all before it>".
+        internal static Dictionary<string, DateTime?> ParseSealed(byte[] body)
+        {
+            var text = Encoding.GetEncoding("ISO-8859-1").GetString(body ?? new byte[0]);
+            var end = text.LastIndexOf("END ", StringComparison.Ordinal);
+            var lines = text.Substring(0, Math.Max(end, 0)).Split('\n');
+            if (end >= 0 && !Regex.IsMatch(lines[0], @"^[A-Z0-9]{2,16}-TROPHIES 1 CUSA\d{5} NPWR\d{5}_\d{2} \d{1,4}$")) throw new InvalidDataException("Not a sealed PS4 trophy file.");
+            var seal = Regex.Match(end < 0 ? "" : text.Substring(end).TrimEnd(), @"^END (\d{1,4}) ([0-9a-fA-F]{1,16})$");
+            var rows = lines.Skip(1).Take(Math.Max(0, lines.Length - 2)).Select(l => Regex.Match(l, @"^(\d{1,4}) (\d{1,19})$")).ToList();
+            var hash = 0xcbf29ce484222325UL;
+            for (var i = 0; i < end; i++) hash = unchecked((hash ^ body[i]) * 0x100000001b3UL);
+            if (!seal.Success || rows.Any(m => !m.Success) || int.Parse(seal.Groups[1].Value, CultureInfo.InvariantCulture) != rows.Count ||
+                ulong.Parse(seal.Groups[2].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture) != hash)
+                throw new InvalidDataException("The trophy file's seal does not match: it is being written or damaged. Retry after the game saves.");
+            var unlocks = new Dictionary<string, DateTime?>(StringComparer.Ordinal);
+            foreach (var row in rows)
+                Merge(unlocks, new Dictionary<string, DateTime?> { [int.Parse(row.Groups[1].Value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)] = UnixOrMilliseconds(row.Groups[2].Value) });
+            return unlocks;
+        }
     }
 
     // The few small files a game is recognised by inside an ISO 9660 image (AWN util/iso9660.js): only the
