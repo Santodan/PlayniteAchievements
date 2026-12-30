@@ -862,6 +862,12 @@ namespace PlayniteAchievements.Providers.Local
                 {
                     results.Add(directory);
                 }
+                else if (string.Equals(Path.GetFileName(directory), "UserData", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(Path.GetFileName(Path.GetDirectoryName(directory)), "FreeTP", StringComparison.OrdinalIgnoreCase))
+                {
+                    // SteamFix (FreeTP.Org): FreeTP\UserData\Achievements.ini, a "time" per unlocked achievement.
+                    results.Add(directory);
+                }
 
                 try
                 {
