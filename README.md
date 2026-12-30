@@ -117,7 +117,20 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 
 ## Next release - TBD
 
+## 2026-12-30 - v4.3.4.3
+
 - Fixed `Exophase` Cloudflare challenge issue
+- Fixed Xbox 360 definition downloads failing silently on a slow dbox.tools (#93)
+- Fixed Local overrides and unlocks being lost when a game is removed and added again (#93)
+- Fixed Exophase pages being requested repeatedly while Cloudflare blocks them (#93)
+- Fixed GameJolt hidden trophies keeping their placeholder icon after unlocking (#93)
+- Fixed a disabled RecompLauncher source still being detected and read (#93)
+- Fixed manual Exophase refreshes not loading the page during the Cloudflare pause (#93)
+- Added `Local` native sources for Zelda: Breath of the Wild (Savage Wind), Super Mario Galaxy (SuperNova1 and Nebula) and Super Mario Galaxy 2 (SuperNova2) (#93)
+- Added `Local` support for God of War Collection PC, Killzone 2 (K2XPC) and The Order: 1886 PC ports (#93)
+- Added `Local` support for more Grand Theft Auto VI PC runtimes and achievement mods (#93)
+- Added `Local` support for SteamFix (FreeTP.Org) saves (#93)
+- Fixed older PS3 trophy packages failing to load in `Local` native sources (#93)
 
 ## 2026-12-14 - v4.3.4.2
 
@@ -141,14 +154,13 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 - Native console sources (PS3/PS4/PS5 and Xbox 360 recomps and ports) now take icons and rarity from their Exophase console page by default, instead of every achievement showing as Common [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 - Added **Local Saves > Refresh from local files (offline)**, which refreshes a Local game from its save and cached definitions without any network request [#93](https://github.com/Santodan/PlayniteAchievements/issues/93)
 
+## Old Changelogs
+<details>
+
 ## 2026-11-26 - v4.3.3.1
 
 - v4.3.3 merge
 - Fixed Local achievement names and descriptions falling back to English from the Steam appcache schema [#96](https://github.com/Santodan/PlayniteAchievements/issues/96)
-
-
-## Old Changelogs
-<details>
 
 ## 2026-11-24 - v4.3.2.1
 

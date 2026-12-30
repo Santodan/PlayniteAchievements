@@ -1,5 +1,23 @@
 AddonId: PlayniteAchievementsSantodan
 Packages:
+  - Version: 4.3.4.3
+    RequiredApiVersion: 6.14.0
+    ReleaseDate: 2026-12-30
+    PackageUrl: https://github.com/santodan/PlayniteAchievements/releases/download/v4.3.4.3/PlayniteAchievementsSantodan_4_3_4_3.pext
+    Changelog:
+    - "Fixed `Exophase` Cloudflare challenge issue"
+    - "Fixed Xbox 360 definition downloads failing silently on a slow dbox.tools (#93)"
+    - "Fixed Local overrides and unlocks being lost when a game is removed and added again (#93)"
+    - "Fixed Exophase pages being requested repeatedly while Cloudflare blocks them (#93)"
+    - "Fixed GameJolt hidden trophies keeping their placeholder icon after unlocking (#93)"
+    - "Fixed a disabled RecompLauncher source still being detected and read (#93)"
+    - "Fixed manual Exophase refreshes not loading the page during the Cloudflare pause (#93)"
+    - "Added `Local` native sources for Zelda: Breath of the Wild (Savage Wind), Super Mario Galaxy (SuperNova1 and Nebula) and Super Mario Galaxy 2 (SuperNova2) (#93)"
+    - "Added `Local` support for God of War Collection PC, Killzone 2 (K2XPC) and The Order: 1886 PC ports (#93)"
+    - "Added `Local` support for more Grand Theft Auto VI PC runtimes and achievement mods (#93)"
+    - "Added `Local` support for SteamFix (FreeTP.Org) saves (#93)"
+    - "Fixed older PS3 trophy packages failing to load in `Local` native sources (#93)"
+
   - Version: 4.3.4.2
     RequiredApiVersion: 6.14.0
     ReleaseDate: 2026-12-14
@@ -661,7 +679,7 @@ Packages:
         - "Rare startup crashes should be fixed."
         - "Daylight Savings Time bugs fixed for Steam achievements, refreshes will fix any incorrect unlock times"
         - "Additional Fullscreen theme integration implemented for upcoming AnikiReMake update"
-  
+
   - Version: 1.6.0
     RequiredApiVersion: 6.14.0
     ReleaseDate: 2026-03-01
@@ -691,7 +709,7 @@ Packages:
       - Fixed startup crashes
       - Experimental - Added option in Xbox settings to download lower resolution images. May help in cases where Xbox icon downloads are very slow.
       - Experimental - RPCS3 suppport for unlaunched games
-      - SuccessStory theme integration improvements - Hidden achievements now hide and can be clicked to reveal 
+      - SuccessStory theme integration improvements - Hidden achievements now hide and can be clicked to reveal
 
   - Version: 1.5.0
     RequiredApiVersion: 6.14.0
@@ -756,7 +774,7 @@ Packages:
     Changelog:
       - Epic Games support! XP is being tracked, but UI is not quite prepared for displaying it yet.
       - Critical Fix - database syncing fix, where scans could show achievements for single games, but not appear in the sidebar overview, or disappear completely.
-      - The database has changed again, and data should automatically migrate. If you encounter any issues, please report them, and try clearing your cache from settings and rescanning for achievements. 
+      - The database has changed again, and data should automatically migrate. If you encounter any issues, please report them, and try clearing your cache from settings and rescanning for achievements.
       - Steam - progress bar fallback should actually work now.
       - More language fixes and global language setting. Please report any other datetime parsing issues you encounter.
       - Per-provider disable options for scanning.
@@ -855,7 +873,7 @@ Packages:
       - First public release
       - Multi-platform support for Steam and RetroAchievements
       - Beautiful achievement progression timelines and rarity breakdowns
-      - Theme migration and reversion functions, to quickly update existing themes. 
+      - Theme migration and reversion functions, to quickly update existing themes.
       - SuccessStory legacy compatibility and modern native theme controls
       - Intelligent caching with background updates
       - Flexible scanning options including Quick Scan, Full Scan, favorites, single game, and auto-scan
