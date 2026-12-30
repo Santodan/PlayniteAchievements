@@ -124,6 +124,7 @@ namespace PlayniteAchievements.Providers.Local
                     return pair[0] == "issn" && !IssnSaves(root, "issn").Any(File.Exists) && IssnSaves(root, "issnfl").Any(File.Exists) ? "issnfl" : pair[0];
             }
             if (IsNebula(root, executables)) return "nebula";
+            if (IsGta6Runtime(root)) return "meritline";
             if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
                 File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
@@ -224,7 +225,7 @@ namespace PlayniteAchievements.Providers.Local
                     // No disc: the console set the runtime keeps beside its JSON or copies to dev_hdd0 (#263, #280).
                     if (!schemas.Any()) schemas = Ps3SetDefinitions(root, saves); break;
                 case "protoachievements": saves = new[] { Path.Combine(root, "ProtoAchievementsDisplay.ini") }; break;
-                case "meritline": saves = MeritlineSaves(); break;
+                case "meritline": saves = FirstAndExtra(r, MeritlineSaves(root)); break;
                 case "savagewind": saves = new[] { Path.Combine(root, "achievements.txt") }; break;
                 case "supernova1": case "supernova2":
                     var nova = r.Source == "supernova1" ? "achievements-smg1.txt" : "achievements-smg2.txt";
@@ -598,6 +599,7 @@ namespace PlayniteAchievements.Providers.Local
         internal static void ReadState(NativeSourceResult r)
         {
             if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
+            if (r.Source == "meritline") { ReadMeritline(r); return; }
             if (IsTextPort(r.Source)) { ReadMerged(r, f => ParseTextPort(r.Source, Text(f))); return; }
             if (r.Source == "ps3recomp" && Path.GetExtension(r.Save).Equals(".txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParsePs3Text(Text(f))); return; }
             if (r.Source == "ps4recomp" && Path.GetFileName(r.Save).Equals("unlocks.txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParseSealed(Bytes(f, 256 * 1024))); return; }
@@ -791,11 +793,6 @@ namespace PlayniteAchievements.Providers.Local
                     break;
                 case "protoachievements":
                     foreach (var pair in ParseProtoAchievements(text)) set(pair.Key, pair.Value.Key, pair.Value.Value, null);
-                    break;
-                case "meritline":
-                    // Unlocked when it has a time, as the mod counts it; the percent is its progress out of 100.
-                    foreach (var pair in ParseMeritline(text, r.Achievements.Count))
-                        set(pair.Key.ToString(CultureInfo.InvariantCulture), pair.Value.Value > 0, Unix(pair.Value.Value.ToString(CultureInfo.InvariantCulture)), pair.Value.Key);
                     break;
                 case "projectdream":
                     // One unlocked id per line, no dates. An id may carry a group prefix (arcadeFTUX.Day_Dreamer2).

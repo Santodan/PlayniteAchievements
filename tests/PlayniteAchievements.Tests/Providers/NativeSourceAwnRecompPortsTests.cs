@@ -201,6 +201,25 @@ namespace PlayniteAchievements.Tests.Providers
             Assert.AreEqual(Date, r.Achievements[0].Time);
         }
 
+        [TestMethod] public void Gta6RuntimeIsDetectedByItsShadersAndItsRecordersAreMerged()
+        {
+            var root = Path.Combine(_root, "Vodka");
+            Write("Vodka/bin/shader-replace/0123456789abcdef.pixel.dxil", "x");
+            Assert.AreEqual("meritline", NativeSourceReader.Detect(root));
+            var json = Write("Vodka/data/7952987A/achievements.json", "{\"schema\":1,\"entries\":{\"1\":{\"percent\":100,\"unlocked_at\":" + (Time + 5) + "},\"2\":{\"percent\":40,\"unlocked_at\":0}}}");
+            var text = Write("Vodka/data/achievements/progress.txt", "# id percent unlocked_unix\n1 100 " + Time + "\n3 100 0\n");
+            CollectionAssert.IsSubsetOf(new[] { json, text }, NativeSourceReader.Gta6RecordFiles(root));
+            var broken = Write("broken.txt", "something else");
+            var r = new NativeSourceResult { Source = "meritline", Save = broken, ExtraSaves = new List<string> { json, text },
+                Achievements = new[] { "1", "2", "3", "4" }.Select(id => new NativeAchievement { Id = id, Name = id, Goal = 100 }).ToList() };
+            NativeSourceReader.ReadState(r);
+            CollectionAssert.AreEqual(new[] { true, false, true, false }, r.Achievements.Select(a => a.Unlocked).ToArray());
+            Assert.AreEqual(Date, r.Achievements[0].Time); Assert.IsNull(r.Achievements[2].Time);
+            Assert.AreEqual(40, r.Achievements[1].Progress);
+            r.ExtraSaves = new List<string>();
+            Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ReadState(r));
+        }
+
         [TestMethod] public void NewSourcesAreInTheCatalog()
         {
             foreach (var id in new[] { "savagewind", "supernova1", "supernova2", "nebula" }) Assert.IsNotNull(NativeSourceCatalog.Find(id), id);

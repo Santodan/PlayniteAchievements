@@ -15,7 +15,9 @@ namespace PlayniteAchievements.Providers.Local
         public string Set, File, Entry, Save;
     }
 
-    // Ports added by Achievement Watcher Next after 3.13.1 (app/parser). Files are only read, never run or written.
+    // Ports added by Achievement Watcher Next after 3.13.1 (app/parser): Savage Wind, SuperNova 1 and 2,
+    // Nebula, the PS3 ports with text unlocks (God of War Collection PC, Killzone 2 K2XPC), The Order:
+    // 1886 and the other recorders of Grand Theft Auto VI. Files are only read, never run or written.
     internal static partial class NativeSourceReader
     {
         // ---- Savage Wind, SuperNova, Nebula (AWN recompPortTable.js, recompPortFormats.js) ----
@@ -325,6 +327,153 @@ namespace PlayniteAchievements.Providers.Local
             foreach (var row in rows)
                 Merge(unlocks, new Dictionary<string, DateTime?> { [int.Parse(row.Groups[1].Value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)] = UnixOrMilliseconds(row.Groups[2].Value) });
             return unlocks;
+        }
+
+        // ---- Grand Theft Auto VI: the runtimes and the recorders other than Meritline (AWN gta6Runners.js, meritline.js) ----
+
+        // Data folders a runtime uses outside its own, under LOCALAPPDATA and APPDATA.
+        private static readonly string[] Gta6LocalData = { @"larp\data", @"bogdy\data", @"JustCity\data", @"vodka\data", "victory", @"clancy\data", @"jaxe\data", @"darner\data" };
+        private static readonly string[] Gta6LauncherApps = { "app.vglalala.vodka-rdna", "app.kovak", "app.skuza.vodka", "app.tequila.launcher" };
+        private static readonly string[] Gta6DataVariables = { "LARP_DATA_DIR", "KOVAK_DATA_DIR", "DARNER_DATA_DIR", "VICTORY_DATA_DIR", "BOGDY_DATA_DIR", "JAXE_DATA_DIR", "CLANCY_DATA_DIR", "LEONIDA_DATA_DIR" };
+
+        // A LARP-family runtime by its replacement shaders (shader-replace\<16 hex>.<stage>.dxil), beside its program or in bin.
+        internal static bool IsGta6Runtime(string root) => new[] { root, Path.Combine(root, "bin") }.Any(d => Files(Path.Combine(d, "shader-replace"), "*.dxil", 0)
+            .Any(f => Regex.IsMatch(Path.GetFileName(f), @"^[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)\.dxil$", RegexOptions.IgnoreCase)));
+
+        // The runtime's own folders: the install, its bin and native, and the package around them.
+        private static List<string> Gta6Homes(string root)
+        {
+            if (string.IsNullOrWhiteSpace(root)) return new List<string>();
+            var full = Path.GetFullPath(root).TrimEnd('\\', '/');
+            var inside = Regex.IsMatch(Path.GetFileName(full), "^(?:bin|native)$", RegexOptions.IgnoreCase) ? Path.GetDirectoryName(full) : null;
+            var package = inside ?? full;
+            return new[] { full, package, Path.Combine(package, "bin"), Path.Combine(package, "native") }.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // Every file a recorder may keep the unlocks in, missing ones included: Meritline's, its per-runtime
+        // stores, the SumoNoir mod, Achievements Enhanced, LarpCity, Larp More Better, Tequila and Local Achievements.
+        internal static List<string> Gta6RecordFiles(string root)
+        {
+            var files = new List<string>();
+            if (string.IsNullOrWhiteSpace(Local)) return files;
+            files.Add(Path.Combine(Local, "victory", "Achievements", "progress.txt"));
+            var homes = Gta6Homes(root);
+            var stems = homes.SelectMany(h => Files(h, "*.exe", 0)).Select(f => Path.GetFileNameWithoutExtension(f).ToLowerInvariant())
+                .Where(s => Regex.IsMatch(s, "^[a-z0-9_-]{1,64}$") && !Regex.IsMatch(s, "launcher|setup|unins|^(?:larp|vodka|victory|game_scarlett_master)$"));
+            files.AddRange(new[] { "darner" }.Concat(stems).Distinct().Select(s => Path.Combine(Local, s, "Achievements", "progress.txt")));
+
+            var data = new List<string>();
+            var mods = homes.Select(h => Path.Combine(h, "mods")).ToList();
+            void Add(List<string> into, string from, string value)
+            {
+                var path = string.IsNullOrWhiteSpace(value) || Regex.IsMatch(value, "[%$]") ? null : PortPath(from, value);
+                if (path != null) into.Add(path);
+            }
+            foreach (var home in homes)
+            {
+                data.Add(Path.Combine(home, "data"));
+                // Settings beside the runtime: a portable VODKA-style launcher's, Larp More Better's.
+                var paths = JsonObject(Path.Combine(home, "launcher-config.json"), 1024 * 1024)?["paths"] as JObject;
+                Add(data, home, paths?["dataDir"]?.ToString());
+                Add(mods, home, paths?["modsDir"]?.ToString());
+                var overrides = Regex.Match(SmallText(Path.Combine(home, "lmb.toml")), @"(?ms)^[ \t]*\[overrides\][ \t]*(?:#[^\n]*)?\r?\n(.*?)(?=^[ \t]*\[|\z)").Groups[1].Value;
+                string Toml(string name)
+                {
+                    var m = Regex.Match(overrides, @"(?m)^[ \t]*" + name + @"[ \t]*=[ \t]*(?:'([^']*)'|""((?:[^""\\]|\\.)*)"")");
+                    return m.Groups[1].Success ? m.Groups[1].Value : Regex.Replace(m.Groups[2].Value, @"\\(.)", "$1");
+                }
+                Add(data, home, Toml("LARP_DATA_DIR"));
+                Add(mods, home, Toml("LARP_MODS_DIR"));
+            }
+            foreach (var app in Gta6LauncherApps.Where(_ => !string.IsNullOrWhiteSpace(Roaming)))
+            {
+                var folder = Path.Combine(Roaming, app);
+                data.Add(Path.Combine(folder, "data"));
+                var paths = JsonObject(Path.Combine(folder, "launcher-config.json"), 1024 * 1024)?["paths"] as JObject;
+                Add(data, folder, paths?["dataDir"]?.ToString());
+                Add(mods, folder, paths?["modsDir"]?.ToString());
+            }
+            if (!string.IsNullOrWhiteSpace(Roaming)) data.Add(Path.Combine(Roaming, "GimzzyLarp", "data"));
+            data.AddRange(Gta6LocalData.Select(d => Path.Combine(Local, d)));
+            // AmericasLauncher's launch options, for any runner, when they name a whole path.
+            var options = JsonObject(Path.Combine(Local, "AmericasLauncher", "launch-options.json"), 1024 * 1024);
+            foreach (var runner in (options?["runners"] as JObject ?? options)?.Properties().Select(p => p.Value).OfType<JObject>() ?? Enumerable.Empty<JObject>())
+                foreach (var variable in (runner["env"] as JObject ?? runner["Env"] as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
+                {
+                    var value = variable.Value.ToString().Trim().Trim('"');
+                    if (!Regex.IsMatch(value, @"^[a-zA-Z]:[\\/]")) continue;
+                    if (Gta6DataVariables.Contains(variable.Name.ToUpperInvariant())) Add(data, Local, value);
+                    else if (variable.Name.Equals("LARP_MODS_DIR", StringComparison.OrdinalIgnoreCase)) Add(mods, Local, value);
+                }
+            // XSEmu keeps each runner's data in its own folder.
+            ReadSectionIni(Path.Combine(Local, "XSEmu", "XSEmuLauncher", "settings.ini")).TryGetValue("runners.folder", out var chosen);
+            foreach (var runners in new[] { PortPath(Local, (chosen ?? "").Replace(@"\\", @"\")), Path.Combine(Local, "XSEmu", "runners") }.Where(d => d != null))
+                foreach (var home in Subfolders(runners).Where(d => File.Exists(Path.Combine(d, "runner.json"))).Take(64))
+                {
+                    data.Add(Path.Combine(home, "data"));
+                    var adopted = JsonObject(Path.Combine(home, "adopted.json"), 1024 * 1024)?["home"]?.ToString();
+                    if (!string.IsNullOrWhiteSpace(adopted)) Add(data, home, Path.Combine(adopted.Trim(), "data"));
+                }
+
+            foreach (var dir in data.Distinct(StringComparer.OrdinalIgnoreCase))
+                files.AddRange(new[] { Path.Combine(dir, "achievements", "progress.txt"), Path.Combine(dir, "7952987A", "achievements.json"), Path.Combine(dir, "7952987A", "achievements.txt") });
+            files.Add(Path.Combine(Local, "GTA VI Achievements Enhanced", "progress.txt"));
+            files.Add(Path.Combine(Local, "larp", "achievements", "progress.txt"));
+            foreach (var dir in mods.Distinct(StringComparer.OrdinalIgnoreCase).Where(d => File.Exists(Path.Combine(d, "local_achievements.dll"))))
+                files.AddRange(new[] { Path.Combine(dir, "Local-interactives", "local_achievements.txt"), Path.Combine(dir, "local-achievements", "achievements.txt") });
+            return files.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // Each recorder keeps only what it saw: unlocked when any says so (a time, or 100% from one that keeps no
+        // time), at the earliest time. A file of another program is skipped while one can be read.
+        private static void ReadMeritline(NativeSourceResult r)
+        {
+            var merged = new Dictionary<int, KeyValuePair<int, long>>();
+            Exception failure = null;
+            var readable = false;
+            foreach (var file in new[] { r.Save }.Concat(r.ExtraSaves).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    foreach (var pair in ParseMeritline(Encoding.UTF8.GetString(Bytes(file, 8 * 1024 * 1024)), r.Achievements.Count))
+                    {
+                        var known = merged.TryGetValue(pair.Key, out var k) ? k : new KeyValuePair<int, long>(0, 0);
+                        var time = known.Value == 0 ? pair.Value.Value : pair.Value.Value == 0 ? known.Value : Math.Min(known.Value, pair.Value.Value);
+                        merged[pair.Key] = new KeyValuePair<int, long>(Math.Max(known.Key, pair.Value.Key), time);
+                    }
+                    readable = true;
+                }
+                catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException) { failure = ex; }
+            }
+            if (!readable) throw new InvalidDataException(failure?.Message ?? "No readable GTA VI progress file.");
+            foreach (var a in r.Achievements)
+            {
+                if (!int.TryParse(a.Id, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !merged.TryGetValue(id, out var state)) continue;
+                a.Unlocked = state.Value > 0 || state.Key >= 100;
+                a.Time = a.Unlocked ? Unix(state.Value.ToString(CultureInfo.InvariantCulture)) : null;
+                a.Progress = a.Goal > 0 ? Math.Min(state.Key, a.Goal.Value) : (int?)null;
+            }
+        }
+
+        // The rows of a recorder's file as "<id> <percent> <time>" lines: an achievements.json (schema 1, entries by
+        // id), the [[achievements.txt]] part of a file made of named parts, or the text itself.
+        private static IEnumerable<string> Gta6Rows(string text)
+        {
+            if (text.TrimStart().StartsWith("{", StringComparison.Ordinal))
+            {
+                JObject saved;
+                try { saved = JObject.Parse(text); }
+                catch (Newtonsoft.Json.JsonException) { throw new InvalidDataException("The GTA VI progress file is being written or is not one."); }
+                if (saved["schema"]?.ToString() != "1" || !(saved["entries"] is JObject entries)) throw new InvalidDataException("No GTA VI progress in this file.");
+                long Whole(JToken t) => t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? Math.Max(0, (long)(double)t) : 0;
+                return new[] { "#" }.Concat(entries.Properties().Select(p => p.Name + " " + Whole((p.Value as JObject)?["percent"]) + " " + Whole((p.Value as JObject)?["unlocked_at"])));
+            }
+            var lines = text.Split('\n').Select(l => l.Trim()).ToList();
+            bool Head(string l) => Regex.IsMatch(l, @"^\[\[.+\]\]$");
+            if (!lines.Any(Head)) return lines;
+            var start = lines.IndexOf("[[achievements.txt]]");
+            if (start < 0) throw new InvalidDataException("No GTA VI progress in this file.");
+            return new[] { "#" }.Concat(lines.Skip(start + 1).TakeWhile(l => !Head(l)));
         }
     }
 
