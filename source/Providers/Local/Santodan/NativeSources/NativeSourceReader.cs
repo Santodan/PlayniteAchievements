@@ -113,7 +113,7 @@ namespace PlayniteAchievements.Providers.Local
                 "smas:SuperMarioAllStars", "rr64:RoadRash64Recompiled", "gdiffuser:G-Diffuser", "gdiffuser:G-Diffuser-JP",
                 "nectar2:pikmin2_pc", "nectar2:pikmin2_pc-usa", "nectar2:nectar2", "nectar2:nectar2-pal", "nectar:nectar", "nectar:nectar-pal",
                 "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation", "projectdream:ProjectDream",
-                "protoachievements:prototypef", "meritline:larp" })
+                "protoachievements:prototypef", "meritline:larp", "savagewind:savagewind", "supernova1:nova1recomp", "supernova2:nova2recomp" })
             {
                 var pair = entry.Split(':');
                 if (executables.Any(e => string.Equals(e, pair[1], StringComparison.OrdinalIgnoreCase) ||
@@ -121,6 +121,7 @@ namespace PlayniteAchievements.Providers.Local
                     // One issn_pc launcher plays both games; First Light only when only its trophies exist.
                     return pair[0] == "issn" && !IssnSaves(root, "issn").Any(File.Exists) && IssnSaves(root, "issnfl").Any(File.Exists) ? "issnfl" : pair[0];
             }
+            if (IsNebula(root, executables)) return "nebula";
             if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
                 File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
@@ -221,6 +222,11 @@ namespace PlayniteAchievements.Providers.Local
                     if (!schemas.Any()) schemas = Ps3SetDefinitions(root, saves); break;
                 case "protoachievements": saves = new[] { Path.Combine(root, "ProtoAchievementsDisplay.ini") }; break;
                 case "meritline": saves = MeritlineSaves(); break;
+                case "savagewind": saves = new[] { Path.Combine(root, "achievements.txt") }; break;
+                case "supernova1": case "supernova2":
+                    var nova = r.Source == "supernova1" ? "achievements-smg1.txt" : "achievements-smg2.txt";
+                    saves = FirstAndExtra(r, new[] { Path.Combine(root, nova), Path.Combine(root, "user", nova) }); break;
+                case "nebula": saves = new[] { NebulaSave(root) }; break;
                 case "evac": ResolveEvac(r, c, context, out saves, out schemas); break;
                 case "cogbox": ResolveCogbox(r, c, context, out saves, out schemas); break;
                 case "recomplauncher":
@@ -419,6 +425,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "projectdream": return "https://m.exophase.com/apple/awards/m/";
                 // AWN protoachievements.js: Exophase's pictures of the console trophies the mod copies.
                 case "protoachievements": return "https://m.exophase.com/psn/awards/m/";
+                case "supernova1": case "supernova2": return "https://media.retroachievements.org/Badge/";
                 default: return null;
             }
         }
@@ -586,6 +593,7 @@ namespace PlayniteAchievements.Providers.Local
         internal static void ReadState(NativeSourceResult r)
         {
             if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
+            if (IsTextPort(r.Source)) { ReadMerged(r, f => ParseTextPort(r.Source, Text(f))); return; }
             if (r.Port == "rehooked")
             {
                 // Whitespace-separated trophy ids, no times; the port skips any other token.

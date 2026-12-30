@@ -32,7 +32,8 @@ namespace PlayniteAchievements.Providers.Local
                     case "markerpatch": case "madnesspatch": return "EA";
                     case "ladxhd": case "dusklight": case "ghostship": case "dkrr":
                     case "smb1r": case "sms": case "smseclipse":
-                    case "smas": case "rr64": case "gdiffuser": case "nectar": case "nectar2": return "RetroAchievements";
+                    case "smas": case "rr64": case "gdiffuser": case "nectar": case "nectar2":
+                    case "savagewind": case "supernova1": case "supernova2": case "nebula": return "RetroAchievements";
                     default: return "Local";
                 }
             }
@@ -93,7 +94,11 @@ namespace PlayniteAchievements.Providers.Local
             Option("deadnation", "Dead Nation — PS4 Recompiled", "Save: <install>/save/trophies.dat, or the save= folder of paths.ini (16-byte trophy flags)."),
             Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: bundled list of 46; <install>/achievements-schema.json or a JSON file selected in Local Overrides replaces it."),
             Option("protoachievements", "Prototype — ProtoAchievements mod", "Install: prototypef.exe. Save: <install>/ProtoAchievementsDisplay.ini (unlocked, unlocked_at per achievement). Definitions: bundled list of 41 (the console trophies the mod copies)."),
-            Option("meritline", "Grand Theft Auto VI — Meritline mod", "Install: larp.exe. Save: %LOCALAPPDATA%/victory/Achievements/progress.txt, or the folder AmericasLauncher's runner sets (VICTORY_ACH_DIR). Definitions: bundled list of 54 with progress in percent.")
+            Option("meritline", "Grand Theft Auto VI — Meritline mod", "Install: larp.exe. Save: %LOCALAPPDATA%/victory/Achievements/progress.txt, or the folder AmericasLauncher's runner sets (VICTORY_ACH_DIR). Definitions: bundled list of 54 with progress in percent."),
+            Option("savagewind", "The Legend of Zelda: Breath of the Wild — Savage Wind", "Save: <install>/achievements.txt. Turn achievements on in the game's Gameplay options."),
+            Option("supernova1", "Super Mario Galaxy — SuperNova1", "Save: <install>/achievements-smg1.txt, or user/achievements-smg1.txt."),
+            Option("supernova2", "Super Mario Galaxy 2 — SuperNova2", "Save: <install>/achievements-smg2.txt, or user/achievements-smg2.txt."),
+            Option("nebula", "Super Mario Galaxy — Nebula", "Save: %LOCALAPPDATA%/Nebula/achievements.ini, or data/achievements.ini beside portable.txt.")
         };
         private static NativeSourceOption Option(string key, string name, string files) => new NativeSourceOption { Key = key, Name = name, Files = files };
         public static NativeSourceOption Find(string key) => Sources.FirstOrDefault(s => s.Key == key);
