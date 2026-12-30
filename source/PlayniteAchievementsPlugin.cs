@@ -528,6 +528,13 @@ namespace PlayniteAchievements
                 () => PlayniteApi?.Database?.Games);
         public ThemeIntegrationService ThemeIntegrationService => _themeIntegrationService;
         public ThemeIntegrationService ThemeUpdateService => _themeIntegrationService;
+
+        /// <summary>
+        /// Santodan: checks for a newer fork release on request. StartPage Enhanced finds this method by
+        /// its name when its updates button is pressed, so keep the name, no parameters and public.
+        /// </summary>
+        public Task<string> CheckForUpdatesNow() =>
+            Task.Run(() => _forkReleaseMonitor?.CheckForForkReleaseAsync(manual: true) ?? Task.FromResult<string>(null));
         public TagSyncService TagSyncService => _tagSyncService;
         internal RefreshEntryPoint RefreshEntryPoint => _refreshCoordinator;
         internal Services.Friends.IFriendCacheManager FriendCacheManager => _friendCacheManager;
@@ -1941,7 +1948,7 @@ namespace PlayniteAchievements
                 LocalSavesProvider.ArchiveOrphanedOverrides(
                     new HashSet<Guid>(PlayniteApi.Database.Games.Select(game => game.Id)));
                 // Keep the fork release check off the startup UI thread (including proxy discovery).
-                _ = Task.Run(() => _forkReleaseMonitor?.CheckForForkReleaseAsync() ?? Task.CompletedTask);
+                _ = Task.Run(() => _forkReleaseMonitor?.CheckForForkReleaseAsync() ?? Task.FromResult<string>(null));
 
                 // Launch and preload the sound host off the UI thread so the first unlock plays with
                 // no device-open or decode cost; a settings save re-applies the same step.

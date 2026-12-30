@@ -35,51 +35,62 @@ namespace PlayniteAchievements.Services.ReleaseMonitoring
             _logger = logger;
         }
 
-        public async Task CheckForForkReleaseAsync()
+        /// <param name="manual">Asked for by the user: a version that was already announced is announced again.</param>
+        /// <returns>The newer version, or null when there is none or the check failed.</returns>
+        public async Task<string> CheckForForkReleaseAsync(bool manual = false)
         {
             try
             {
-                if (_settings?.Persisted?.EnableNotifications != true)
+                if (_settings?.Persisted == null || (!manual && !_settings.Persisted.EnableNotifications))
                 {
-                    return;
+                    return null;
                 }
 
                 var currentVersion = GetInstalledVersion();
                 if (string.IsNullOrWhiteSpace(currentVersion))
                 {
-                    return;
+                    return null;
                 }
 
                 var forkVersion = await DownloadLatestForkVersionAsync().ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(forkVersion) || !IsVersionNewer(forkVersion, currentVersion))
                 {
-                    return;
+                    return null;
                 }
 
-                if (string.Equals(
+                if (!manual && string.Equals(
                     _settings.Persisted.LastForkReleaseNotificationVersion,
                     forkVersion,
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    return;
+                    return null;
                 }
 
-                _settings.Persisted.LastForkReleaseNotificationVersion = forkVersion;
-                _persistSettings?.Invoke();
+                if (!string.Equals(
+                    _settings.Persisted.LastForkReleaseNotificationVersion,
+                    forkVersion,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.Persisted.LastForkReleaseNotificationVersion = forkVersion;
+                    _persistSettings?.Invoke();
+                }
 
                 var dispatcher = _api?.MainView?.UIDispatcher;
                 if (dispatcher != null)
                 {
-                    dispatcher.Invoke(() => _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl));
+                    dispatcher.Invoke(() => _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl, manual));
                 }
                 else
                 {
-                    _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl);
+                    _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl, manual);
                 }
+
+                return forkVersion;
             }
             catch (Exception ex)
             {
                 ForkLog.Wrap(_logger)?.Debug(ex, "Failed checking for Santodan fork releases.");
+                return null;
             }
         }
 

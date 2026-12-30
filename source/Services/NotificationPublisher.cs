@@ -215,9 +215,9 @@ namespace PlayniteAchievements.Services
             }
         }
 
-        public void ShowForkReleaseAvailable(string forkVersion, string releaseUrl)
+        public void ShowForkReleaseAvailable(string forkVersion, string releaseUrl, bool manual = false)
         {
-            if (_settings?.Persisted?.EnableNotifications != true)
+            if (!manual && _settings?.Persisted?.EnableNotifications != true)
             {
                 return;
             }
