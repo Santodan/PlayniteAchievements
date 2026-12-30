@@ -30,6 +30,8 @@ namespace PlayniteAchievements.Providers.Local
         // A layout within a source (rehooked, lantern, xlive-steamworks, evac-ps4, evac-xbox360) and the
         // game read from a collection launcher or RecompLauncher.
         public string Port, CollectionId;
+        // The trophy set inside a disc image named by Schema.
+        public string SchemaEntry;
         public bool Success;
         // Files came from a recursive search of the install folder (NativeDeepScan).
         public bool DeepScan;
@@ -129,7 +131,7 @@ namespace PlayniteAchievements.Providers.Local
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy")) &&
                 new[] { "run.py", "trophies.log", "trophies.tsv", "unlocked.txt" }.Any(n => File.Exists(Path.Combine(root, n)))) return "ps4recomp";
             // A PS3 port that has already run: its NPWRnnnnn.json sits in gamedata/ or user/trophies.
-            if (!Directory.Exists(Path.Combine(root, "sce_sys")) && HasPs3Saves(root)) return "ps3recomp";
+            if (!Directory.Exists(Path.Combine(root, "sce_sys")) && (HasPs3Saves(root) || IsPs3TextPort(root))) return "ps3recomp";
             if (Files(Path.Combine(root, "achievements"), "*.toml", 1).Any() || File.Exists(Path.Combine(root, "SaveData", "Achievements.json"))) return "x360recomp";
             if (executables.Any(e => NativeX360PortTable.All.Any(p => p.Exes.Any(x => string.Equals(Path.GetFileNameWithoutExtension(x), e, StringComparison.OrdinalIgnoreCase))))) return "x360recomp";
             // XEXRecomp keeps hdd\achievements.bin beside its exe; a launcher's data folder holds the game in runtime.
@@ -217,6 +219,7 @@ namespace PlayniteAchievements.Providers.Local
                     saves = new[] { Path.Combine(sms, r.Source == "sms" ? "achievements.txt" : "achievements-eclipse.txt") }; break;
                 case "ps3recomp":
                     saves = Ps3Saves(root).ToList();
+                    if (!saves.Any() && ResolvePs3Text(r, c, context, out saves, out schemas)) break;
                     schemas = Files(root, "TROPHY.TRP", 5).ToList();
                     // No disc: the console set the runtime keeps beside its JSON or copies to dev_hdd0 (#263, #280).
                     if (!schemas.Any()) schemas = Ps3SetDefinitions(root, saves); break;
@@ -382,6 +385,7 @@ namespace PlayniteAchievements.Providers.Local
                 if (r.Source == "xlln") return NativeXllnReader.Schema(r.Schema, r.TitleId, cache);
                 var ext = Path.GetExtension(r.Schema).ToLowerInvariant();
                 if (ext == ".trp" || ext == ".ucp" || ext == ".xml" || ext == ".sfm" || ext == ".esfm") return NativeTrophyReader.Read(r.Schema, cache);
+                if (ext == ".iso" && r.Source == "ps3recomp") return Ps3IsoSchema(r, cache);
                 if (ext == ".json") return JsonSchema(JToken.Parse(Text(r.Schema)), Path.GetDirectoryName(r.Schema));
                 if (ext == ".tsv") return TsvSchema(Text(r.Schema));
                 if (r.Source == "markerpatch" || r.Source == "madnesspatch")
@@ -525,7 +529,7 @@ namespace PlayniteAchievements.Providers.Local
             if (string.IsNullOrWhiteSpace(r.Save) || string.IsNullOrWhiteSpace(r.Schema)) return;
             if (r.Source == "ps3recomp")
             {
-                var expected = Regex.Match(r.Schema, @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
+                var expected = Regex.Match(r.SchemaEntry ?? r.Schema, @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
                 var actual = Regex.Match(Path.GetFileName(r.Save), @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
                 if (expected.Length > 0 && actual.Length > 0 && !expected.Equals(actual, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The PS3 save and trophy definitions belong to different NPWR sets.");
             }
@@ -594,6 +598,7 @@ namespace PlayniteAchievements.Providers.Local
         {
             if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
             if (IsTextPort(r.Source)) { ReadMerged(r, f => ParseTextPort(r.Source, Text(f))); return; }
+            if (r.Source == "ps3recomp" && Path.GetExtension(r.Save).Equals(".txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParsePs3Text(Text(f))); return; }
             if (r.Port == "rehooked")
             {
                 // Whitespace-separated trophy ids, no times; the port skips any other token.

@@ -87,6 +87,84 @@ namespace PlayniteAchievements.Tests.Providers
                 Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ParseTextPort(bad[0], bad[1]), bad[0] + ": " + bad[1]);
         }
 
+        private static byte[] Trp(string title, string set, params string[] ids)
+        {
+            var xml = "<trophyconf><npcommid>" + set + "</npcommid><title-name>" + title + "</title-name>" +
+                string.Concat(ids.Select(id => "<trophy id=\"" + id + "\" hidden=\"no\" ttype=\"B\"><name>" + title + " " + id + "</name><detail>d</detail></trophy>")) + "</trophyconf>";
+            return global::PlayniteAchievements.Providers.Tests.Rpcs3TrophyParserTrpTests.BuildBinaryTrp(1, ("TROPCONF.SFM", Encoding.UTF8.GetBytes(xml)), ("TROP.SFM", Encoding.UTF8.GetBytes(xml)));
+        }
+
+        [TestMethod] public void Ps3TextPortPicksTheGameOfItsDiscCopyByName()
+        {
+            Write("GOWC/disc/PS3_GAME/PARAM.SFO", "x");
+            WriteBytes("GOWC/disc/PS3_GAME/TROPDIR/NPWR00684_00/TROPHY.TRP", Trp("God of War", "NPWR00684_00", "000", "001"));
+            WriteBytes("GOWC/disc/PS3_GAME/TROPDIR/NPWR00685_00/TROPHY.TRP", Trp("God of War II", "NPWR00685_00", "000", "001", "002"));
+            Write("GOWC/port.ini", "[paths]\r\ndisc = disc\r\n");
+            Write("GOWC/userdata/trophies/NPWR00684_00.txt", "# God of War\n1 " + Time + " Name\n");
+            Write("GOWC/userdata/dev_hdd0/home/00000001/trophy/NPWR00685_00.txt", "# God of War II\n0\n2 " + Time + "\n");
+            Assert.AreEqual("ps3recomp", NativeSourceReader.Detect(Path.Combine(_root, "GOWC")));
+
+            var second = Read("GOWC", "God of War II");
+            Assert.IsTrue(second.Success, second.Message);
+            CollectionAssert.AreEqual(new[] { true, false, true }, second.Achievements.Select(a => a.Unlocked).ToArray());
+            Assert.IsNull(second.Achievements[0].Time); Assert.AreEqual(Date, second.Achievements[2].Time);
+
+            var first = Read("GOWC", "Anything", "NPWR00684_00");
+            Assert.IsTrue(first.Success, first.Message);
+            CollectionAssert.AreEqual(new[] { false, true }, first.Achievements.Select(a => a.Unlocked).ToArray());
+
+            Assert.IsFalse(Read("GOWC", "Something else").Success);
+        }
+
+        [TestMethod] public void Ps3TextPortReadsItsDefinitionsFromADiscImage()
+        {
+            WriteBytes("discs/k2.iso", Iso("NPWR00313_00", Trp("Killzone 2", "NPWR00313_00", "000", "001")));
+            Write("K2/k2xpc.cfg", "scan_folder " + Path.Combine(_root, "discs") + "\n");
+            Write("K2/userdata/trophies/NPWR00313_00.txt", "# Killzone 2\n0 " + Time + "\n");
+            var r = Read("K2");
+            Assert.AreEqual("ps3recomp", r.Source, r.Message);
+            Assert.IsTrue(r.Success, r.Message);
+            CollectionAssert.AreEqual(new[] { true, false }, r.Achievements.Select(a => a.Unlocked).ToArray());
+            Assert.AreEqual(Date, r.Achievements[0].Time);
+        }
+
+        [TestMethod] public void Ps3TextCutFileFails()
+        {
+            Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ParsePs3Text(""));
+            Assert.ThrowsException<InvalidDataException>(() => NativeSourceReader.ParsePs3Text("# t\n1 17925"));
+            Assert.AreEqual(0, NativeSourceReader.ParsePs3Text("# t\n").Count);
+        }
+
+        // A disc image holding PS3_GAME/TROPDIR/<set>/TROPHY.TRP, one sector per folder from sector 20.
+        private static byte[] Iso(string set, byte[] trp)
+        {
+            const int sector = 2048;
+            var image = new byte[24 * sector + trp.Length];
+            byte[] Record(string name, uint extent, int length, bool folder)
+            {
+                var id = Encoding.ASCII.GetBytes(name);
+                var record = new byte[(33 + id.Length + 1) & ~1];
+                record[0] = (byte)record.Length;
+                BitConverter.GetBytes(extent).CopyTo(record, 2); BitConverter.GetBytes(length).CopyTo(record, 10);
+                record[25] = (byte)(folder ? 2 : 0); record[32] = (byte)id.Length; id.CopyTo(record, 33);
+                return record;
+            }
+            void Folder(int at, byte[] child)
+            {
+                var self = Record("\0", (uint)at, sector, true); var parent = Record("\u0001", (uint)at, sector, true);
+                self.Concat(parent).Concat(child).ToArray().CopyTo(image, at * sector);
+            }
+            image[16 * sector] = 1; Encoding.ASCII.GetBytes("CD001").CopyTo(image, 16 * sector + 1);
+            BitConverter.GetBytes((ushort)sector).CopyTo(image, 16 * sector + 128);
+            Record("\0", 20, sector, true).CopyTo(image, 16 * sector + 156);
+            Folder(20, Record("PS3_GAME", 21, sector, true));
+            Folder(21, Record("TROPDIR", 22, sector, true));
+            Folder(22, Record(set, 23, sector, true));
+            Folder(23, Record("TROPHY.TRP;1", 24, trp.Length, false));
+            trp.CopyTo(image, 24 * sector);
+            return image;
+        }
+
         [TestMethod] public void NewSourcesAreInTheCatalog()
         {
             foreach (var id in new[] { "savagewind", "supernova1", "supernova2", "nebula" }) Assert.IsNotNull(NativeSourceCatalog.Find(id), id);
