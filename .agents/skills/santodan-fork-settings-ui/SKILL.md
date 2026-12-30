@@ -15,7 +15,7 @@ Notifications, Workshop) are upstream. Change those only for a minimal routing h
 
 | Fork sub-tab | Content set in `SettingsControl.xaml.cs` | Source |
 | --- | --- | --- |
-| General | `ForkGeneralSettingsContent` | `source/Views/Settings/General/ForkGeneralSettingsSection.xaml` (cached unlock protection, Debug mode, Logs buttons) |
+| General | `ForkGeneralSettingsContent` | `source/Views/Settings/General/ForkGeneralSettingsSection.xaml` (Check for update button, cached unlock protection, Debug mode, Logs buttons) |
 | Platforms | `ForkProviderNavigationItems` master/detail | Local settings view, native source views, Steam secondary view |
 | Achievement Notification | `AchievementNotificationsContent` | `LegacyNotificationSettingsControl.DetachAchievementNotificationsContent()` |
 | Performance (Experimental) | `ForkPerformanceSettingsContent` | `ForkPerformanceSettingsSection.xaml` (+ `ForkPerformanceDefaults.cs`, Restore defaults) |

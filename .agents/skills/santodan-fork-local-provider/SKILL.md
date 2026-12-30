@@ -54,6 +54,18 @@ read the whole file.
   The user doc is `NATIVE_SOURCES_GUIDE.md`. Keep the license/attribution files.
 - Xbox 360 definition downloads (`GetNativeXboxDefinitionsAsync`, dbox.tools; 30 s, two tries) return
   the failure reason, which is appended to the `NATIVE SOURCE:` log message. Inspect never downloads (#93).
+- `NativeSourceReader.AwnRecompPorts.cs` (AWN 3.13.3, #93; test `NativeSourceAwnRecompPortsTests`):
+  - Text ports `savagewind`, `supernova1`, `supernova2`, `nebula` (`ParseTextPort`): a file without its final
+    newline or header is still being written and throws, so cached unlocks stay. `ReadMerged` merges several saves.
+  - PS3 text ports (God of War Collection PC, Killzone 2 K2XPC), source `ps3recomp`: `NPWR*.txt` under `userdata`,
+    or RACiT `trophies.txt`; definitions come from the disc copy, a folder or decrypted `.iso` (`NativeIsoReader`,
+    `NativeSourceResult.SchemaEntry`). Several games in one port: `CollectionGame` (NPWR set) or the Playnite name.
+  - The Order: 1886, source `ps4recomp`: sealed `unlocks.txt` (`ParseSealed`, FNV-1a 64); a wrong seal is refused.
+  - GTA VI runtimes, source `meritline`: `IsGta6Runtime` (shader-replace files); `ReadMeritline` merges every
+    recorder from `MeritlineSaves(root)`, not only the newest.
+- `NativeTrophyReader` reads `TROPHY.TRP` with a 48-byte (version 1) or 64-byte header.
+- SteamFix (FreeTP.Org): `FreeTP\UserData\Achievements.ini` in the install, found by
+  `EnumerateAwnInstallConfigSaveFolders`; a section with only `time=` counts as unlocked.
 - Disabled native sources: `NativeSourceReader.Detect(root, disabled)` never picks a disabled
   `recomplauncher`, and Inspect reads nothing from a disabled source (#93).
 - PS3 Recomp saves (`NativeSourceReader.Ps3Saves`): the `installer/launch.txt` folder (`cwd=`,
