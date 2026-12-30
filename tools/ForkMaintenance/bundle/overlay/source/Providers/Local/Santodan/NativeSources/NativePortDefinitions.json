@@ -6673,5 +6673,1747 @@
                 "icon": "https://raw.githubusercontent.com/iamdopamine/Meritline/60a3bb6b075bb1392059ceb80910058b892686c4/icons/54.png"
             }
         ]
+    },
+    "savagewind": {
+        "repository": "Revivedx/SavageWindRecomp",
+        "license": "MIT",
+        "achievements": [
+            {
+                "name": "leave_shrine",
+                "displayName": "Awakening",
+                "description": "Leave the Shrine of Resurrection."
+            },
+            {
+                "name": "first_enemy",
+                "displayName": "What's That?",
+                "description": "Defeat your first enemy."
+            },
+            {
+                "name": "shrine_1",
+                "displayName": "First Trial",
+                "description": "Complete a shrine."
+            },
+            {
+                "name": "shrine_4",
+                "displayName": "Four Trials",
+                "description": "Complete 4 shrines."
+            },
+            {
+                "name": "paraglider",
+                "displayName": "Take Flight",
+                "description": "Get the Paraglider."
+            },
+            {
+                "name": "beedle",
+                "displayName": "My Best Friend",
+                "description": "Talk to Beedle."
+            },
+            {
+                "name": "flurry_rush",
+                "displayName": "Bullet Time",
+                "description": "Dodge an attack at the last moment and slow down time."
+            },
+            {
+                "name": "perfect_guard",
+                "displayName": "Not Today, Thanks",
+                "description": "Parry an attack with your shield."
+            },
+            {
+                "name": "shield_surf",
+                "displayName": "Just Like the Beach",
+                "description": "Surf down a slope on your shield."
+            },
+            {
+                "name": "korok_1",
+                "displayName": "Is That Its Poop?",
+                "description": "Find your first Korok seed."
+            },
+            {
+                "name": "horse_registered",
+                "displayName": "A Little Horse",
+                "description": "Register a horse at a stable."
+            },
+            {
+                "name": "horse_iwata",
+                "displayName": "Satoru Iwata",
+                "description": "Register a horse named Satoru."
+            },
+            {
+                "name": "cook_10",
+                "displayName": "Improvised Chef",
+                "description": "Cook 10 different recipes."
+            },
+            {
+                "name": "runes",
+                "displayName": "Field Engineer",
+                "description": "Get every Sheikah Slate rune."
+            },
+            {
+                "name": "guardians_10",
+                "displayName": "Guardian Hunter",
+                "description": "Destroy 10 Guardians."
+            },
+            {
+                "name": "shrine_25",
+                "displayName": "Shrine Wanderer",
+                "description": "Complete 25 shrines."
+            },
+            {
+                "name": "map_towers",
+                "displayName": "Cartographer",
+                "description": "Reveal the whole map: activate all 15 Sheikah Towers."
+            },
+            {
+                "name": "korok_100",
+                "displayName": "Seed Gatherer",
+                "description": "Find 100 Korok seeds."
+            },
+            {
+                "name": "beast_ruta",
+                "displayName": "Waters Calmed",
+                "description": "Free Divine Beast Vah Ruta."
+            },
+            {
+                "name": "beast_rudania",
+                "displayName": "Fire Quelled",
+                "description": "Free Divine Beast Vah Rudania."
+            },
+            {
+                "name": "beast_naboris",
+                "displayName": "Storm Stilled",
+                "description": "Free Divine Beast Vah Naboris."
+            },
+            {
+                "name": "beast_medoh",
+                "displayName": "Winds Freed",
+                "description": "Free Divine Beast Vah Medoh."
+            },
+            {
+                "name": "beast_all",
+                "displayName": "Four Beasts Freed",
+                "description": "Free all four Divine Beasts."
+            },
+            {
+                "name": "hylian_shield",
+                "displayName": "The Legendary Shield",
+                "description": "Get the Hylian Shield."
+            },
+            {
+                "name": "master_sword",
+                "displayName": "Blade That Seals the Darkness",
+                "description": "Pull the Master Sword."
+            },
+            {
+                "name": "lost_woods",
+                "displayName": "Been Here Before",
+                "description": "Make your way through the Lost Woods."
+            },
+            {
+                "name": "maracas",
+                "displayName": "Shake 'Em",
+                "description": "Get Hestu's maracas back."
+            },
+            {
+                "name": "gerudo_outfit",
+                "displayName": "Strange Tastes",
+                "description": "Get the outfit to sneak into Gerudo Town."
+            },
+            {
+                "name": "arrows",
+                "displayName": "Fletcher",
+                "description": "Get every type of arrow."
+            },
+            {
+                "name": "old_memories",
+                "displayName": "Old Memories",
+                "description": "Get the Master Sword and the Hylian Shield."
+            },
+            {
+                "name": "ancient_parts",
+                "displayName": "Ancient Collection",
+                "description": "Get every type of ancient part."
+            },
+            {
+                "name": "plus_ultra",
+                "displayName": "Plus Ultra",
+                "description": "Upgrade the Sheikah Slate to the max."
+            },
+            {
+                "name": "cook_50",
+                "displayName": "Camp Cook",
+                "description": "Cook 50 different recipes."
+            },
+            {
+                "name": "ganon",
+                "displayName": "End of the Calamity",
+                "description": "Defeat Calamity Ganon."
+            },
+            {
+                "name": "ganon_no_beasts",
+                "displayName": "Straight to the Castle",
+                "description": "Bonus: defeat Calamity Ganon without freeing any Divine Beast."
+            },
+            {
+                "name": "yiga_leader",
+                "displayName": "Yiga Threat",
+                "description": "Bonus: defeat the leader of the Yiga Clan in its hideout."
+            },
+            {
+                "name": "hearts_20",
+                "displayName": "Stronger Heart",
+                "description": "Reach 20 hearts."
+            },
+            {
+                "name": "shrine_60",
+                "displayName": "Shrine Veteran",
+                "description": "Complete 60 shrines."
+            },
+            {
+                "name": "eventide",
+                "displayName": "The Lost Island",
+                "description": "Complete Eventide Island."
+            },
+            {
+                "name": "stables",
+                "displayName": "Horse Lover",
+                "description": "Visit every stable."
+            },
+            {
+                "name": "lynel_all",
+                "displayName": "Kings of the Wild",
+                "description": "Defeat one Lynel of each type."
+            },
+            {
+                "name": "memories",
+                "displayName": "Captured Memories",
+                "description": "Recover every memory."
+            },
+            {
+                "name": "korok_mask",
+                "displayName": "Spitting Image",
+                "description": "Get the Korok Mask."
+            },
+            {
+                "name": "majora_mask",
+                "displayName": "A Moon?",
+                "description": "Get Majora's Mask."
+            },
+            {
+                "name": "phantom_ganon",
+                "displayName": "Feel the Evil",
+                "description": "Get the Phantom Ganon armor."
+            },
+            {
+                "name": "royal_guard",
+                "displayName": "Royal Protector",
+                "description": "Get the Royal Guard armor."
+            },
+            {
+                "name": "obliterator",
+                "displayName": "The Divine Annihilator",
+                "description": "Get the most powerful weapon in all of Hyrule."
+            },
+            {
+                "name": "song_mipha",
+                "displayName": "Mipha's Song",
+                "description": "Complete Mipha's Song."
+            },
+            {
+                "name": "song_revali",
+                "displayName": "Revali's Song",
+                "description": "Complete Revali's Song."
+            },
+            {
+                "name": "song_daruk",
+                "displayName": "Daruk's Song",
+                "description": "Complete Daruk's Song."
+            },
+            {
+                "name": "song_urbosa",
+                "displayName": "Urbosa's Song",
+                "description": "Complete Urbosa's Song."
+            },
+            {
+                "name": "maz_koshia",
+                "displayName": "Why You?",
+                "description": "Defeat Maz Koshia."
+            },
+            {
+                "name": "ballad",
+                "displayName": "The Champions' Ballad",
+                "description": "Complete every Champion's song."
+            },
+            {
+                "name": "champions_photo",
+                "displayName": "A Picture for the Memories",
+                "description": "Get the photo of the Champions."
+            },
+            {
+                "name": "master_cycle",
+                "displayName": "Why a Motorcycle?",
+                "description": "Get the Master Cycle Zero."
+            },
+            {
+                "name": "great_fairy",
+                "displayName": "Thank You, Great Fairy!",
+                "description": "Fully upgrade an armor set."
+            },
+            {
+                "name": "korok_450",
+                "displayName": "Seed Hoarder",
+                "description": "Find 450 Korok seeds."
+            },
+            {
+                "name": "hearts_30",
+                "displayName": "Heart of a Hero",
+                "description": "Reach 30 hearts."
+            },
+            {
+                "name": "cook_100",
+                "displayName": "Master Chef",
+                "description": "Cook 100 different recipes."
+            },
+            {
+                "name": "dark_armor",
+                "displayName": "The Dark Side",
+                "description": "Get Dark Link's armor."
+            },
+            {
+                "name": "dex_food",
+                "displayName": "Flavor Hunter",
+                "description": "Complete the Compendium's food ingredients."
+            },
+            {
+                "name": "shrine_120",
+                "displayName": "Shrine Master",
+                "description": "Complete all 120 shrines."
+            },
+            {
+                "name": "dex_creatures",
+                "displayName": "Photographer of the Realm",
+                "description": "Fill the Compendium's creatures."
+            },
+            {
+                "name": "korok_900",
+                "displayName": "Seed Legend",
+                "description": "Find all 900 Korok seeds."
+            },
+            {
+                "name": "master_mode",
+                "displayName": "Master Hylian",
+                "description": "Beat the game in Master Mode."
+            },
+            {
+                "name": "master_red_bokoblin",
+                "displayName": "Caught Ya",
+                "description": "Bonus: defeat the only red Bokoblin in Master Mode."
+            },
+            {
+                "name": "all",
+                "displayName": "King of Hyrule",
+                "description": "Unlock every achievement except the bonus ones."
+            }
+        ]
+    },
+    "supernova1": {
+        "repository": "gminustwo/SuperNova1",
+        "license": "MIT",
+        "achievements": [
+            {
+                "name": "gateway",
+                "displayName": "Out of the Gate",
+                "description": "Rescue the Grand Star in Gateway Galaxy: the first star.",
+                "icon": "663014"
+            },
+            {
+                "name": "terrace",
+                "displayName": "Terrace Lit",
+                "description": "Beat Megaleg in Bowser Jr.'s Robot Reactor and bring the Terrace its Grand Star, as Mario.",
+                "icon": "663015"
+            },
+            {
+                "name": "fountain",
+                "displayName": "Fountain Flowing",
+                "description": "Beat Bowser in Bowser's Star Reactor and bring the Fountain its Grand Star, as Mario.",
+                "icon": "663016"
+            },
+            {
+                "name": "kitchen",
+                "displayName": "Kitchen Warm",
+                "description": "Beat Bowser Jr. in his Airship Armada and bring the Kitchen its Grand Star, as Mario.",
+                "icon": "663017"
+            },
+            {
+                "name": "bedroom",
+                "displayName": "Bedroom Bright",
+                "description": "Beat Bowser in his Dark Matter Plant and bring the Bedroom its Grand Star, as Mario.",
+                "icon": "663018"
+            },
+            {
+                "name": "engine",
+                "displayName": "Engine Running",
+                "description": "Beat King Kaliente in Bowser Jr.'s Lava Reactor and bring the Engine Room its Grand Star, as Mario.",
+                "icon": "663019"
+            },
+            {
+                "name": "full_power",
+                "displayName": "Every Dome Aglow",
+                "description": "Power the whole Comet Observatory back up, as Mario: Rosalina tells of the Lumas afterward.",
+                "icon": "663020"
+            },
+            {
+                "name": "universe",
+                "displayName": "The Center Holds",
+                "description": "Beat Bowser at the center of the universe, as Mario.",
+                "icon": "663021"
+            },
+            {
+                "name": "toads",
+                "displayName": "Fungus Among Us",
+                "description": "Find the Toad Brigade in Honeyhive Galaxy, then gather 7 stars so they set up at the Comet Observatory.",
+                "icon": "663029"
+            },
+            {
+                "name": "luigi_found",
+                "displayName": "Brother in the Mansion",
+                "description": "Save Luigi from the haunted mansion in Ghostly Galaxy.",
+                "icon": "663031"
+            },
+            {
+                "name": "red_star",
+                "displayName": "Seeing Red",
+                "description": "Find the red star in Gateway Galaxy.",
+                "icon": "663032"
+            },
+            {
+                "name": "library",
+                "displayName": "Story Corner",
+                "description": "Open Rosalina's library.",
+                "icon": "663033"
+            },
+            {
+                "name": "storybook",
+                "displayName": "The Last Page",
+                "description": "Hear every chapter of Rosalina's storybook.",
+                "icon": "663034"
+            },
+            {
+                "name": "grand_finale",
+                "displayName": "One for the Road",
+                "description": "Take the star in Grand Finale Galaxy.",
+                "icon": "663067"
+            },
+            {
+                "name": "life_mushroom",
+                "displayName": "Six Pieces of Health",
+                "description": "Eat a Life Mushroom.",
+                "icon": "663022"
+            },
+            {
+                "name": "rainbow",
+                "displayName": "Every Color at Once",
+                "description": "Become Rainbow Mario.",
+                "icon": "663023"
+            },
+            {
+                "name": "bee",
+                "displayName": "Busy Bee",
+                "description": "Become Bee Mario.",
+                "icon": "663024"
+            },
+            {
+                "name": "ice",
+                "displayName": "Cold Feet",
+                "description": "Become Ice Mario.",
+                "icon": "663025"
+            },
+            {
+                "name": "boo",
+                "displayName": "See-Through",
+                "description": "Become Boo Mario.",
+                "icon": "663026"
+            },
+            {
+                "name": "fire",
+                "displayName": "Hot Hands",
+                "description": "Become Fire Mario.",
+                "icon": "663027"
+            },
+            {
+                "name": "spring",
+                "displayName": "Boing",
+                "description": "Become Spring Mario.",
+                "icon": "663028"
+            },
+            {
+                "name": "comet_speedy",
+                "displayName": "Beat the Clock",
+                "description": "Take a Speedy Comet's star.",
+                "icon": "663035"
+            },
+            {
+                "name": "comet_daredevil",
+                "displayName": "One Hit",
+                "description": "Take a Daredevil Comet's star.",
+                "icon": "663036"
+            },
+            {
+                "name": "comet_cosmic",
+                "displayName": "Outrun Yourself",
+                "description": "Take a Cosmic Comet's star: win a race against Cosmic Mario.",
+                "icon": "663037"
+            },
+            {
+                "name": "comet_fast_foe",
+                "displayName": "Quick Enemies",
+                "description": "Take a Fast Foe Comet's star.",
+                "icon": "663038"
+            },
+            {
+                "name": "comet_purple",
+                "displayName": "Purple Haul",
+                "description": "Take a Purple Comet's star.",
+                "icon": "663039"
+            },
+            {
+                "name": "green_stars",
+                "displayName": "Green Light",
+                "description": "Find all three green stars.",
+                "icon": "663040"
+            },
+            {
+                "name": "trials",
+                "displayName": "Trial Run",
+                "description": "Clear all three trial galaxies: Rolling Gizmo, Loopdeeswoop and Bubble Blast.",
+                "icon": "663041"
+            },
+            {
+                "name": "hungry_lumas",
+                "displayName": "Feeding Time",
+                "description": "Take the star of each of the seven galaxies a Hungry Luma opens.",
+                "icon": "663057"
+            },
+            {
+                "name": "good_egg",
+                "displayName": "Good Egg, All Done",
+                "description": "Take every star in Good Egg Galaxy but its Purple Comet's.",
+                "icon": "663042"
+            },
+            {
+                "name": "honeyhive",
+                "displayName": "Hive Mind",
+                "description": "Take every star in Honeyhive Galaxy but its Purple Comet's.",
+                "icon": "663043"
+            },
+            {
+                "name": "space_junk",
+                "displayName": "Spring Cleaning",
+                "description": "Take every star in Space Junk Galaxy but its Purple Comet's.",
+                "icon": "663044"
+            },
+            {
+                "name": "battlerock",
+                "displayName": "Rock Solid",
+                "description": "Take every star in Battlerock Galaxy but its Purple Comet's.",
+                "icon": "663045"
+            },
+            {
+                "name": "beach_bowl",
+                "displayName": "Day at the Beach",
+                "description": "Take every star in Beach Bowl Galaxy but its Purple Comet's.",
+                "icon": "663046"
+            },
+            {
+                "name": "ghostly",
+                "displayName": "House Cleared",
+                "description": "Take every star in Ghostly Galaxy but its Purple Comet's.",
+                "icon": "705626"
+            },
+            {
+                "name": "gusty_garden",
+                "displayName": "Gone with the Wind",
+                "description": "Take every star in Gusty Garden Galaxy but its Purple Comet's.",
+                "icon": "663048"
+            },
+            {
+                "name": "freezeflame",
+                "displayName": "Hot and Cold",
+                "description": "Take every star in Freezeflame Galaxy but its Purple Comet's.",
+                "icon": "663049"
+            },
+            {
+                "name": "dusty_dune",
+                "displayName": "Sand in Every Shoe",
+                "description": "Take every star in Dusty Dune Galaxy but its Purple Comet's.",
+                "icon": "663050"
+            },
+            {
+                "name": "gold_leaf",
+                "displayName": "Autumn Harvest",
+                "description": "Take every star in Gold Leaf Galaxy but its Purple Comet's.",
+                "icon": "663051"
+            },
+            {
+                "name": "sea_slide",
+                "displayName": "Making Waves",
+                "description": "Take every star in Sea Slide Galaxy but its Purple Comet's.",
+                "icon": "663052"
+            },
+            {
+                "name": "toy_time",
+                "displayName": "Toy Box Emptied",
+                "description": "Take every star in Toy Time Galaxy but its Purple Comet's.",
+                "icon": "663053"
+            },
+            {
+                "name": "deep_dark",
+                "displayName": "Out of the Depths",
+                "description": "Take every star in Deep Dark Galaxy but its Purple Comet's.",
+                "icon": "705627"
+            },
+            {
+                "name": "dreadnought",
+                "displayName": "Fleet Sunk",
+                "description": "Take every star in Dreadnought Galaxy but its Purple Comet's.",
+                "icon": "663055"
+            },
+            {
+                "name": "melty_molten",
+                "displayName": "Cooled Off",
+                "description": "Take every star in Melty Molten Galaxy but its Purple Comet's.",
+                "icon": "663056"
+            },
+            {
+                "name": "luigi_unlocked",
+                "displayName": "Player Two Has Entered",
+                "description": "Take all 120 stars as Mario and beat Bowser again: Luigi can be played.",
+                "icon": "663058"
+            },
+            {
+                "name": "terrace_luigi",
+                "displayName": "Terrace Lit Again",
+                "description": "Beat Megaleg and bring the Terrace its Grand Star, as Luigi.",
+                "icon": "663059"
+            },
+            {
+                "name": "fountain_luigi",
+                "displayName": "Fountain Flowing Again",
+                "description": "Beat Bowser and bring the Fountain its Grand Star, as Luigi.",
+                "icon": "663060"
+            },
+            {
+                "name": "kitchen_luigi",
+                "displayName": "Kitchen Warm Again",
+                "description": "Beat Bowser Jr. and bring the Kitchen its Grand Star, as Luigi.",
+                "icon": "663061"
+            },
+            {
+                "name": "bedroom_luigi",
+                "displayName": "Bedroom Bright Again",
+                "description": "Beat Bowser and bring the Bedroom its Grand Star, as Luigi.",
+                "icon": "663062"
+            },
+            {
+                "name": "engine_luigi",
+                "displayName": "Engine Running Again",
+                "description": "Beat King Kaliente and bring the Engine Room its Grand Star, as Luigi.",
+                "icon": "663063"
+            },
+            {
+                "name": "full_power_luigi",
+                "displayName": "Every Dome Aglow Again",
+                "description": "Power the whole Comet Observatory back up, as Luigi.",
+                "icon": "663064"
+            },
+            {
+                "name": "universe_luigi",
+                "displayName": "Green Hero",
+                "description": "Beat Bowser at the center of the universe, as Luigi.",
+                "icon": "663065"
+            },
+            {
+                "name": "luigi_120",
+                "displayName": "Sky Full of Stars",
+                "description": "Take 120 stars as Luigi.",
+                "icon": "663066"
+            },
+            {
+                "name": "surf_101",
+                "displayName": "Hang Ten",
+                "description": "Ride the course in Surfing 101 (Loopdeeloop Galaxy) in under a minute.",
+                "icon": "663086"
+            },
+            {
+                "name": "surf_wave",
+                "displayName": "Big Wave Rider",
+                "description": "Ride The Galaxy's Greatest Wave (Loopdeeswoop Galaxy) in under a minute.",
+                "icon": "663131"
+            },
+            {
+                "name": "boo_race",
+                "displayName": "Ghost Outrun",
+                "description": "Win A Very Spooky Sprint in Ghostly Galaxy in under a minute.",
+                "icon": "663110"
+            },
+            {
+                "name": "boo_race_2",
+                "displayName": "Bone Dry Dash",
+                "description": "Win Racing the Spooky Speedster in Boo's Boneyard Galaxy in under 45 seconds.",
+                "icon": "663159"
+            },
+            {
+                "name": "penguin_race",
+                "displayName": "Flipper Speed",
+                "description": "Win Faster than a Speeding Penguin in Sea Slide Galaxy in under 1:15.",
+                "icon": "663142"
+            },
+            {
+                "name": "dino_speed",
+                "displayName": "Extinct in Record Time",
+                "description": "Take the Dino Piranha Speed Run star in Good Egg Galaxy in under 2 minutes.",
+                "icon": "663082"
+            },
+            {
+                "name": "omelet",
+                "displayName": "Fast Food",
+                "description": "Take the Purple Coin Omelet star in Good Egg Galaxy in under 1:30.",
+                "icon": "663163"
+            },
+            {
+                "name": "pull_star_speed",
+                "displayName": "Pulled Along",
+                "description": "Take the Pull Star Path Speed Run star in Space Junk Galaxy in under 2:20.",
+                "icon": "663093"
+            },
+            {
+                "name": "spacewalk",
+                "displayName": "Quick Spacewalk",
+                "description": "Take the Purple Coin Spacewalk star in Space Junk Galaxy in under a minute.",
+                "icon": "663094"
+            },
+            {
+                "name": "sticky",
+                "displayName": "Unstuck",
+                "description": "Take the star of A Very Sticky Situation in Sling Pod Galaxy in under 50 seconds.",
+                "icon": "663104"
+            },
+            {
+                "name": "swim_test",
+                "displayName": "Passed with Honors",
+                "description": "Take the star of Passing the Swim Test in Beach Bowl Galaxy in under a minute.",
+                "icon": "663107"
+            },
+            {
+                "name": "mansion_fast",
+                "displayName": "Mansion Dash",
+                "description": "Take the Matter Splatter Mansion star in Ghostly Galaxy in under a minute.",
+                "icon": "663112"
+            },
+            {
+                "name": "sandblast",
+                "displayName": "Sand Sprinter",
+                "description": "Take the Sandblast Speed Run star in Dusty Dune Galaxy in under 3 minutes.",
+                "icon": "665855"
+            },
+            {
+                "name": "woods_purple",
+                "displayName": "Through the Woods",
+                "description": "Take the Purple Coins in the Woods star in Gold Leaf Galaxy in under 2:30.",
+                "icon": "663141"
+            },
+            {
+                "name": "topman_speed",
+                "displayName": "Topped Off",
+                "description": "Take the Topman Tribe Speed Run star in Dreadnought Galaxy in under 2:30.",
+                "icon": "663155"
+            },
+            {
+                "name": "luigi_purple_fast",
+                "displayName": "Toy Box Sprint",
+                "description": "Take the Luigi's Purple Coins star in Toy Time Galaxy in under 2 minutes.",
+                "icon": "663151"
+            },
+            {
+                "name": "clouds_fast",
+                "displayName": "Hole in One",
+                "description": "Take the star of Rolling in the Clouds in Rolling Green Galaxy in under 40 seconds.",
+                "icon": "663099"
+            },
+            {
+                "name": "clouds_bits",
+                "displayName": "Rolling in Riches",
+                "description": "Take the star of Rolling in the Clouds in Rolling Green Galaxy with 125 or more Star Bits and no life lost.",
+                "icon": "663100"
+            },
+            {
+                "name": "mansion_bits",
+                "displayName": "Bits of the Mansion",
+                "description": "Take the Matter Splatter Mansion star in Ghostly Galaxy with 80 or more Star Bits.",
+                "icon": "663111"
+            },
+            {
+                "name": "sticky_wall_bits",
+                "displayName": "Sweet Haul",
+                "description": "Take the star of Scaling the Sticky Wall in Honeyclimb Galaxy with 250 or more Star Bits and no life lost.",
+                "icon": "663134"
+            },
+            {
+                "name": "gizmo_coins",
+                "displayName": "Geared for Coins",
+                "description": "Take the star of Gizmos, Gears, and Gadgets in Rolling Gizmo Galaxy with 100 or more coins.",
+                "icon": "663132"
+            },
+            {
+                "name": "cube_purple",
+                "displayName": "Cube Collector",
+                "description": "Take the Purple Coins on the Puzzle Cube star in Gusty Garden Galaxy with 125 or more purple coins.",
+                "icon": "663121"
+            },
+            {
+                "name": "luigi_purple_all",
+                "displayName": "Every Purple Coin",
+                "description": "Take the Luigi's Purple Coins star in Toy Time Galaxy with all 150 purple coins.",
+                "icon": "657972"
+            },
+            {
+                "name": "snack_bee",
+                "displayName": "Taste Tester",
+                "description": "Take the star of Choosing a Favorite Snack in Sand Spiral Galaxy as Bee Mario.",
+                "icon": "663158"
+            },
+            {
+                "name": "mecha_no_spring",
+                "displayName": "No Springs Attached",
+                "description": "Beat Heavy Metal Mecha-Bowser in Toy Time Galaxy as Mario without a Spring Mushroom and with no life lost.",
+                "icon": "663147"
+            },
+            {
+                "name": "cake_lane_luigi",
+                "displayName": "Born to Bounce",
+                "description": "Take the star of Bouncing Down Cake Lane in Toy Time Galaxy as Luigi without a Spring Mushroom.",
+                "icon": "663149"
+            },
+            {
+                "name": "brrr_ice",
+                "displayName": "Thin Ice",
+                "description": "Take the star of The Frozen Peak of Baron Brrr in Freezeflame Galaxy becoming Ice Mario no more than twice, with no life lost.",
+                "icon": "663122"
+            },
+            {
+                "name": "core_fire",
+                "displayName": "Low Heat",
+                "description": "Take the star of Freezeflame's Blistering Core in Freezeflame Galaxy becoming Fire Mario no more than twice.",
+                "icon": "663124"
+            },
+            {
+                "name": "rain_bee",
+                "displayName": "Rain or Shine",
+                "description": "Take the star of When It Rains, It Pours in Gold Leaf Galaxy as Bee Mario, never losing the bee suit.",
+                "icon": "663139"
+            },
+            {
+                "name": "bugaboom_bee",
+                "displayName": "Stinger Kept",
+                "description": "Beat Big Bad Bugaboom in Honeyhive Galaxy as Bee Mario, never losing the bee suit.",
+                "icon": "657968"
+            },
+            {
+                "name": "satellite_ground",
+                "displayName": "Feet on the Ground",
+                "description": "Take the star of Shrinking Satellite in Hurry-Scurry Galaxy without jumping.",
+                "icon": "663101"
+            },
+            {
+                "name": "flipswitch_ground",
+                "displayName": "Walk It Off",
+                "description": "Take the star of Painting the Planet Yellow in Flipswitch Galaxy without jumping.",
+                "icon": "657969"
+            },
+            {
+                "name": "fiery_dino",
+                "displayName": "Not a Scratch",
+                "description": "Beat Fiery Dino Piranha in Melty Molten Galaxy without a hit.",
+                "icon": "663157"
+            },
+            {
+                "name": "star_bit_1up",
+                "displayName": "Bits Add Up",
+                "description": "Collect 50 Star Bits in one galaxy run: a life from them.",
+                "icon": "663068"
+            },
+            {
+                "name": "spin_lesson",
+                "displayName": "Spin Lesson",
+                "description": "Learn the spin from the Luma, as Mario.",
+                "icon": "663013"
+            },
+            {
+                "name": "comet_caller",
+                "displayName": "Comet Caller",
+                "description": "Feed the purple Luma to bring a comet or move one.",
+                "icon": "663069"
+            },
+            {
+                "name": "mail_call",
+                "displayName": "Mail Call",
+                "description": "Get 1-Up Mushrooms from a letter.",
+                "icon": "663070"
+            },
+            {
+                "name": "treasure_hold",
+                "displayName": "Treasure Hold",
+                "description": "Find the treasure room on Kamella's airship.",
+                "icon": "663090"
+            },
+            {
+                "name": "volcano_bits",
+                "displayName": "Volcano Floor",
+                "description": "Gather 30 Star Bits at the bottom of the volcano in Melty Molten Galaxy.",
+                "icon": "657974"
+            },
+            {
+                "name": "rupee_bits",
+                "displayName": "Rupee Bits",
+                "description": "From up high, collect the Star Bits laid out like a currency from another world.",
+                "icon": "663130"
+            },
+            {
+                "name": "library_coins",
+                "displayName": "Bookworm's Purse",
+                "description": "Take every one of the 48 coins in the haunted mansion's hidden library.",
+                "icon": "663108"
+            },
+            {
+                "name": "purple_none",
+                "displayName": "Purple Pacifist",
+                "description": "Get to the end of Battlestation's Purple Coins in Dreadnought Galaxy with no purple coin taken.",
+                "icon": "657975"
+            },
+            {
+                "name": "sweet_walk",
+                "displayName": "Sweet Tooth, No Star",
+                "description": "Reach Sweet Sweet Galaxy without a launch star.",
+                "icon": "663072"
+            },
+            {
+                "name": "roof_no_pipe",
+                "displayName": "Roof Access",
+                "description": "Take the star of Luigi on the Roof without going into the orange pipe.",
+                "icon": "663083"
+            },
+            {
+                "name": "swamp_bits",
+                "displayName": "Bubble Bits",
+                "description": "Gather 40 Star Bits on the launch to the second area of Through the Poison Swamp in Bubble Breeze Galaxy.",
+                "icon": "663113"
+            },
+            {
+                "name": "tree_1up",
+                "displayName": "Treetop Life",
+                "description": "Take the 1-Up Mushroom at the top of a tall tree in Gold Leaf Galaxy.",
+                "icon": "663138"
+            },
+            {
+                "name": "boulder_bits",
+                "displayName": "Underground Haul",
+                "description": "Gather 54 Star Bits in the hidden pipe room on Honeyhive Galaxy's first planet, without the Rainbow Star.",
+                "icon": "663084"
+            },
+            {
+                "name": "stone_leap",
+                "displayName": "Blind Jump",
+                "description": "Jump from the high ground near the start to the 1-Up Mushroom by the Cyclone Stone's turning platforms, and live.",
+                "icon": "657970"
+            },
+            {
+                "name": "core_1up",
+                "displayName": "Behind the Lift",
+                "description": "Take the 1-Up Mushroom hidden behind the elevator in Freezeflame's Blistering Core.",
+                "icon": "663123"
+            },
+            {
+                "name": "torus_1ups",
+                "displayName": "Donut Lives",
+                "description": "Take both 1-Up Mushrooms on the donut planet in Gusty Garden Galaxy.",
+                "icon": "663120"
+            },
+            {
+                "name": "plant_1ups",
+                "displayName": "Factory Spares",
+                "description": "Take all four 1-Up Mushrooms in Bowser's Dark Matter Plant without losing a life.",
+                "icon": "663135"
+            },
+            {
+                "name": "toy_launch_bits",
+                "displayName": "Twin Launch",
+                "description": "Gather 30 Star Bits on the launch off the first planet of Mario Meets Mario in Toy Time Galaxy, before landing.",
+                "icon": "663143"
+            },
+            {
+                "name": "plant_bowser",
+                "displayName": "Unscathed in the Plant",
+                "description": "Beat Bowser in Bowser's Dark Matter Plant without a hit.",
+                "icon": "663136"
+            },
+            {
+                "name": "beach_notes",
+                "displayName": "Beach Melody",
+                "description": "Finish the note trail in Sunken Treasure in Beach Bowl Galaxy for its 1-Up Mushroom.",
+                "icon": "663105"
+            },
+            {
+                "name": "armada_1up",
+                "displayName": "Tiny Trampoline",
+                "description": "Take the 1-Up Mushroom on the little trampoline planet in Bowser Jr.'s Airship Armada.",
+                "icon": "663115"
+            },
+            {
+                "name": "petari",
+                "displayName": "Track Record",
+                "description": "Beat a Petari.",
+                "icon": "663074"
+            },
+            {
+                "name": "mini_gateway_coins",
+                "displayName": "Little Gateway's Coins",
+                "description": "Take all 53 coins on the small Gateway Galaxy planet in Deep Dark Galaxy.",
+                "icon": "657973"
+            },
+            {
+                "name": "tree_orbit",
+                "displayName": "Around the Trunk",
+                "description": "Launch around the giant tree in Gold Leaf Galaxy.",
+                "icon": "663137"
+            },
+            {
+                "name": "burrows_bits",
+                "displayName": "Four Big Coins",
+                "description": "Gather the 30 Star Bits you get for the four large coins in The Dirty Tricks of Major Burrows in Gusty Garden Galaxy.",
+                "icon": "663118"
+            },
+            {
+                "name": "spire_1ups",
+                "displayName": "Lava Spire Lives",
+                "description": "Take both 1-Up Mushrooms on the lava spire in Melty Molten Galaxy.",
+                "icon": "663156"
+            },
+            {
+                "name": "labyrinth_1ups",
+                "displayName": "Live Wires",
+                "description": "Take all three 1-Up Mushrooms in the second area of The Electric Labyrinth in Bubble Blast Galaxy.",
+                "icon": "663129"
+            },
+            {
+                "name": "sticky_1ups",
+                "displayName": "Only One Life",
+                "description": "Take all three 1-Up Mushrooms in A Very Sticky Situation in Sling Pod Galaxy without losing a life.",
+                "icon": "663103"
+            },
+            {
+                "name": "reactor_1ups",
+                "displayName": "Stocked for the End",
+                "description": "Take all seven 1-Up Mushrooms in Bowser's Galaxy Reactor without losing a life in the star.",
+                "icon": "663161"
+            },
+            {
+                "name": "pillar_1ups",
+                "displayName": "Pillar Spring",
+                "description": "Take both 1-Up Mushrooms above the first pillar on the right in the last area of Watch Your Step in Matter Splatter Galaxy.",
+                "icon": "663160"
+            }
+        ]
+    },
+    "supernova2": {
+        "repository": "gminustwo/SuperNova2",
+        "license": "MIT",
+        "achievements": [
+            {
+                "name": "star_1",
+                "displayName": "First Light",
+                "description": "Collect a Power Star.",
+                "icon": "637074"
+            },
+            {
+                "name": "star_16",
+                "displayName": "Gate Opener",
+                "description": "Collect 16 Power Stars.",
+                "icon": "637075"
+            },
+            {
+                "name": "star_40",
+                "displayName": "Halfway There",
+                "description": "Collect 40 Power Stars.",
+                "icon": "637076"
+            },
+            {
+                "name": "star_70",
+                "displayName": "Closing In",
+                "description": "Collect 70 Power Stars.",
+                "icon": "637077"
+            },
+            {
+                "name": "grand_1",
+                "displayName": "Flotilla Sunk",
+                "description": "Beat Gobblegut in Bowser Jr.'s Fiery Flotilla: the first Grand Star.",
+                "icon": "637079"
+            },
+            {
+                "name": "grand_2",
+                "displayName": "Lava Lair Cooled",
+                "description": "Beat Bowser in his Lava Lair: the second Grand Star.",
+                "icon": "637080"
+            },
+            {
+                "name": "grand_3",
+                "displayName": "Hammer Down",
+                "description": "Beat the Megahammer in Bowser Jr.'s Fearsome Fleet: the third Grand Star.",
+                "icon": "637081"
+            },
+            {
+                "name": "grand_4",
+                "displayName": "Through the Gauntlet",
+                "description": "Beat Bowser in his Gravity Gauntlet: the fourth Grand Star.",
+                "icon": "637082"
+            },
+            {
+                "name": "grand_5",
+                "displayName": "Boom Bunker Busted",
+                "description": "Beat the Boomsday Machine in Bowser Jr.'s Boom Bunker: the fifth Grand Star.",
+                "icon": "637083"
+            },
+            {
+                "name": "grand_6",
+                "displayName": "Peach Saved Again",
+                "description": "Beat Bowser in his Galaxy Generator: the last Grand Star.",
+                "icon": "637084"
+            },
+            {
+                "name": "star_120",
+                "displayName": "Full Power",
+                "description": "Collect all 120 Power Stars.",
+                "icon": "637078"
+            },
+            {
+                "name": "medal_16",
+                "displayName": "Medal Collector",
+                "description": "Collect 16 Comet Medals.",
+                "icon": "637462"
+            },
+            {
+                "name": "medal_32",
+                "displayName": "Medal Hoarder",
+                "description": "Collect 32 Comet Medals.",
+                "icon": "637463"
+            },
+            {
+                "name": "medal_48",
+                "displayName": "Every Medal Bar One",
+                "description": "Collect 48 Comet Medals.",
+                "icon": "637464"
+            },
+            {
+                "name": "green_20",
+                "displayName": "Going Green",
+                "description": "Collect 20 green stars.",
+                "icon": "637513"
+            },
+            {
+                "name": "green_40",
+                "displayName": "Greener",
+                "description": "Collect 40 green stars.",
+                "icon": "637514"
+            },
+            {
+                "name": "green_60",
+                "displayName": "Half the Green",
+                "description": "Collect 60 green stars.",
+                "icon": "637515"
+            },
+            {
+                "name": "green_80",
+                "displayName": "Green Streak",
+                "description": "Collect 80 green stars.",
+                "icon": "637516"
+            },
+            {
+                "name": "green_100",
+                "displayName": "Green Thumb",
+                "description": "Collect 100 green stars.",
+                "icon": "637517"
+            },
+            {
+                "name": "green_120",
+                "displayName": "Every Green Star",
+                "description": "Collect all 120 green stars: Grandmaster Galaxy opens.",
+                "icon": "637518"
+            },
+            {
+                "name": "grandmaster_1",
+                "displayName": "The Ultimate Medal",
+                "description": "Clear The Ultimate Test in Grandmaster Galaxy with its Comet Medal.",
+                "icon": "637520"
+            },
+            {
+                "name": "grandmaster_2",
+                "displayName": "Every Star There Is",
+                "description": "Clear The Perfect Run in Grandmaster Galaxy: all 242 stars.",
+                "icon": "637521"
+            },
+            {
+                "name": "bank_9999",
+                "displayName": "Savings Account",
+                "description": "Deposit 9,999 Star Bits with Banktoad.",
+                "icon": "637947"
+            },
+            {
+                "name": "coins_9999",
+                "displayName": "Coin Ghost",
+                "description": "Save up 9,999 coins: a green ghost of Luigi waits in every star.",
+                "icon": "637948"
+            },
+            {
+                "name": "world_1",
+                "displayName": "World 1 Done",
+                "description": "Collect every Power Star of World 1.",
+                "icon": "637506"
+            },
+            {
+                "name": "world_2",
+                "displayName": "World 2 Done",
+                "description": "Collect every Power Star of World 2.",
+                "icon": "637507"
+            },
+            {
+                "name": "world_3",
+                "displayName": "World 3 Done",
+                "description": "Collect every Power Star of World 3.",
+                "icon": "637508"
+            },
+            {
+                "name": "world_4",
+                "displayName": "World 4 Done",
+                "description": "Collect every Power Star of World 4.",
+                "icon": "637509"
+            },
+            {
+                "name": "world_5",
+                "displayName": "World 5 Done",
+                "description": "Collect every Power Star of World 5.",
+                "icon": "637510"
+            },
+            {
+                "name": "world_6",
+                "displayName": "World 6 Done",
+                "description": "Collect every Power Star of World 6.",
+                "icon": "637511"
+            },
+            {
+                "name": "world_s",
+                "displayName": "World S Done",
+                "description": "Collect every Power Star of World S, Grandmaster Galaxy aside.",
+                "icon": "637512"
+            },
+            {
+                "name": "speed_1",
+                "displayName": "World 1 in a Hurry",
+                "description": "Clear the first star of each World 1 galaxy, the Fiery Flotilla aside, in 12 minutes of best times together.",
+                "icon": "638337"
+            },
+            {
+                "name": "speed_2",
+                "displayName": "World 2 in a Hurry",
+                "description": "Clear the first star of each World 2 galaxy, the Lava Lair aside, in 12 minutes of best times together.",
+                "icon": "638338"
+            },
+            {
+                "name": "speed_3",
+                "displayName": "World 3 in a Hurry",
+                "description": "Clear the first star of each World 3 galaxy, the Fearsome Fleet aside, in 10 minutes of best times together.",
+                "icon": "638339"
+            },
+            {
+                "name": "speed_4",
+                "displayName": "World 4 in a Hurry",
+                "description": "Clear the first star of each World 4 galaxy, the Gravity Gauntlet aside, in 13 minutes of best times together.",
+                "icon": "638340"
+            },
+            {
+                "name": "speed_5",
+                "displayName": "World 5 in a Hurry",
+                "description": "Clear the first star of each World 5 galaxy, the Boom Bunker aside, in 13 minutes of best times together.",
+                "icon": "638341"
+            },
+            {
+                "name": "speed_6",
+                "displayName": "World 6 in a Hurry",
+                "description": "Clear the first star of each World 6 galaxy, the Galaxy Generator aside, in 14 minutes of best times together.",
+                "icon": "638342"
+            },
+            {
+                "name": "speed_s",
+                "displayName": "World S in a Hurry",
+                "description": "Clear the first star of each World S galaxy, Grandmaster aside, in 11 minutes of best times together.",
+                "icon": "638343"
+            },
+            {
+                "name": "chimp_stomp",
+                "displayName": "Stomp Champ",
+                "description": "Score 15,000 or more in the Chimp's Stomp Challenge in Fluffy Bluff Galaxy.",
+                "icon": "638396"
+            },
+            {
+                "name": "chimp_score",
+                "displayName": "High Scorer",
+                "description": "Score 13,000 or more in the Chimp's Score Challenge in Honeyhop Galaxy.",
+                "icon": "638986"
+            },
+            {
+                "name": "chimp_coin",
+                "displayName": "Coin Diver",
+                "description": "Score 15,000 or more in the Chimp's Coin Challenge in Slimy Spring Galaxy.",
+                "icon": "639019"
+            },
+            {
+                "name": "chimp_skate",
+                "displayName": "Figure Eights",
+                "description": "Score 750 or more in the Chimp's Skating Challenge in Freezy Flake Galaxy.",
+                "icon": "638462"
+            },
+            {
+                "name": "dig_fast",
+                "displayName": "Dig Deep, Dig Fast",
+                "description": "Take the Silver Stars Down Deep star in Spin-Dig Galaxy in under 2 minutes.",
+                "icon": "638392"
+            },
+            {
+                "name": "twin_falls_fast",
+                "displayName": "Up the Falls",
+                "description": "Take the Twin Falls Hideaway star in Cosmic Cove Galaxy in under 1:20.",
+                "icon": "638432"
+            },
+            {
+                "name": "weird_side_fast",
+                "displayName": "Upside Sprint",
+                "description": "Take the star of A Walk on the Weird Side in Upside Dizzy Galaxy in under 1:15.",
+                "icon": "638992"
+            },
+            {
+                "name": "ledge_hammer_fast",
+                "displayName": "Hammer Time",
+                "description": "Take the star of The Ledge Hammer Trap in Clockwork Ruins Galaxy in under 40 seconds.",
+                "icon": "639015"
+            },
+            {
+                "name": "clones_fast",
+                "displayName": "One Step Ahead",
+                "description": "Take the Cosmic Clone Wall Jumpers star in Flip-Out Galaxy in under 1:45.",
+                "icon": "639027"
+            },
+            {
+                "name": "shake_fast",
+                "displayName": "Steady Hands",
+                "description": "Take the star of Think Before You Shake in Flip-Swap Galaxy in under a minute, without spinning.",
+                "icon": "638398"
+            },
+            {
+                "name": "falls_coins",
+                "displayName": "Falls Fortune",
+                "description": "Take the Hightail Falls Speed Run star with 53 or more coins.",
+                "icon": "638415"
+            },
+            {
+                "name": "fluzzard_bits",
+                "displayName": "Flight Snacks",
+                "description": "Take the star of Fluzzard's First Flight in Wild Glide Galaxy with 60 or more Star Bits and no life lost.",
+                "icon": "638433"
+            },
+            {
+                "name": "lava_lair_coins",
+                "displayName": "Lair Loot",
+                "description": "Take the Lava Lair Speed Run star in Bowser's Lava Lair with 14 or more coins.",
+                "icon": "638457"
+            },
+            {
+                "name": "corridor_ground",
+                "displayName": "Tiptoe",
+                "description": "Take the star of Sneaking Down the Creepy Corridor in Haunty Halls Galaxy without jumping.",
+                "icon": "638461"
+            },
+            {
+                "name": "masterpiece_coins",
+                "displayName": "Rolling in Coins",
+                "description": "Take the Masterpiece Speed Run star in Rolling Masterpiece Galaxy with 31 or more coins.",
+                "icon": "638463"
+            },
+            {
+                "name": "beep_jumps",
+                "displayName": "On the Beat",
+                "description": "Take the star of Step to the Beep in Beat Block Galaxy jumping no more than twice.",
+                "icon": "638741"
+            },
+            {
+                "name": "wigglers_coins",
+                "displayName": "Wiggle Room",
+                "description": "Take the Big Wigglers Speed Run star in Supermassive Galaxy with 30 or more coins.",
+                "icon": "638980"
+            },
+            {
+                "name": "chompworks_no_spring",
+                "displayName": "Springless",
+                "description": "Take the star of Spring into the Chompworks in Chompworks Galaxy without a Spring Mushroom.",
+                "icon": "638984"
+            },
+            {
+                "name": "swamp_jumps",
+                "displayName": "Swamp Stroll",
+                "description": "Take the star of The Star in the Sinking Swamp in Boo Moon Galaxy jumping no more than once.",
+                "icon": "638991"
+            },
+            {
+                "name": "feathers_full",
+                "displayName": "Smooth Landing",
+                "description": "Take the Fastest Feathers in the Galaxy star in Fleet Glide Galaxy with 6 health.",
+                "icon": "638993"
+            },
+            {
+                "name": "rolling_lane_bits",
+                "displayName": "Rolling Haul",
+                "description": "Take the star of A Stroll Down Rolling Lane in Melty Monster Galaxy with 150 or more Star Bits and no life lost.",
+                "icon": "639014"
+            },
+            {
+                "name": "battle_belt_no_fire",
+                "displayName": "Cold Belt",
+                "description": "Take any star in Battle Belt Galaxy without a Fire Flower.",
+                "icon": "639017"
+            },
+            {
+                "name": "octo_coins",
+                "displayName": "Octo Pocket",
+                "description": "Take the Dark Octo-Army Romp star in Flash Black Galaxy with 32 or more coins.",
+                "icon": "639018"
+            },
+            {
+                "name": "mario_squared_jumps",
+                "displayName": "One Hop",
+                "description": "Take the star of Make Mario a Star in Mario Squared Galaxy jumping no more than once.",
+                "icon": "639021"
+            },
+            {
+                "name": "twisty_bits",
+                "displayName": "Turning Bits",
+                "description": "Take the star of Turning Turning Double Time in Twisty Trials Galaxy with 122 or more Star Bits and no life lost.",
+                "icon": "639023"
+            },
+            {
+                "name": "throwback_no_hits",
+                "displayName": "Untouched",
+                "description": "Take the Throwback Throwdown star in Boss Blitz Galaxy without a hit.",
+                "icon": "639026"
+            },
+            {
+                "name": "rightside_coins",
+                "displayName": "Upside Riches",
+                "description": "Collect 130 or more coins in one run in Rightside Down Galaxy.",
+                "icon": "638399"
+            },
+            {
+                "name": "starshine_coins",
+                "displayName": "Beach Budget",
+                "description": "Collect 112 or more coins in one run in Starshine Beach Galaxy.",
+                "icon": "638983"
+            },
+            {
+                "name": "gauntlet_coins",
+                "displayName": "Gauntlet Gold",
+                "description": "Collect 48 or more coins in one run in Bowser's Gravity Gauntlet.",
+                "icon": "638987"
+            },
+            {
+                "name": "bonus_pair",
+                "displayName": "Double Up",
+                "description": "Earn a life from 100 Star Bits and another from 100 coins in the same run.",
+                "icon": "637858"
+            },
+            {
+                "name": "passengers_8",
+                "displayName": "All Aboard",
+                "description": "Bring 8 passengers on board Starship Mario.",
+                "icon": "637945"
+            },
+            {
+                "name": "passengers_15",
+                "displayName": "Full Starship",
+                "description": "Bring 15 passengers on board Starship Mario.",
+                "icon": "637946"
+            },
+            {
+                "name": "supermassive_lives",
+                "displayName": "Ten-Up",
+                "description": "Earn 10 extra lives in a row in Supermassive Galaxy.",
+                "icon": "638145"
+            },
+            {
+                "name": "sandy_1ups",
+                "displayName": "Against the Sand",
+                "description": "Take the three 1-Up Mushrooms at the end of the first planet of Sailing the Sandy Seas in Slipsand Galaxy.",
+                "icon": "638146"
+            },
+            {
+                "name": "trunk_no_purple",
+                "displayName": "No Purple, Please",
+                "description": "Reach the end of the slide in Tall Trunk's Purple Coins without one purple coin.",
+                "icon": "638459"
+            },
+            {
+                "name": "pikante_cloud",
+                "displayName": "Cool Head",
+                "description": "Take the star of Prince Pikante's Peppery Mood in Shiverburn Galaxy as Cloud Mario.",
+                "icon": "638990"
+            },
+            {
+                "name": "rainbow_purple",
+                "displayName": "Over the Rainbow",
+                "description": "Gather all 110 purple coins in Purple Coins on the Rainbow Road in Rolling Coaster Galaxy.",
+                "icon": "639022"
+            },
+            {
+                "name": "pipe_room",
+                "displayName": "Bonus Room Sweep",
+                "description": "Take every coin in a Warp Pipe bonus room and earn three extra lives.",
+                "icon": "637860"
+            },
+            {
+                "name": "throwback_1ups",
+                "displayName": "No Teleporter Needed",
+                "description": "Clear the teleporter gauntlet in Throwback Galaxy and take its three 1-Up Mushrooms without going into the teleporter.",
+                "icon": "639016"
+            },
+            {
+                "name": "lava_bowser",
+                "displayName": "Light Steps in the Lava Lair",
+                "description": "Beat Bowser in Bowser's Lava Lair without a hit, ground-pounding no more than four times.",
+                "icon": "638147"
+            },
+            {
+                "name": "gauntlet_bowser",
+                "displayName": "Light Steps in the Gauntlet",
+                "description": "Beat Bowser in Bowser's Gravity Gauntlet without a hit, ground-pounding no more than four times.",
+                "icon": "638149"
+            },
+            {
+                "name": "generator_bowser",
+                "displayName": "Light Steps at the Generator",
+                "description": "Beat Bowser in Bowser's Galaxy Generator without a hit, ground-pounding no more than eight times.",
+                "icon": "638331"
+            },
+            {
+                "name": "gobblegut_spins",
+                "displayName": "Six Spins for Gobblegut",
+                "description": "Take Gobblegut's Aching Belly in Bowser Jr.'s Fiery Flotilla spinning no more than six times in the fight (by the launch star).",
+                "icon": "638413"
+            },
+            {
+                "name": "flipsville_pounds",
+                "displayName": "Soft Landings",
+                "description": "Take Flip-Flopping in Flipsville ground-pounding no more than eight times.",
+                "icon": "638982"
+            },
+            {
+                "name": "squizzard_fire",
+                "displayName": "Sixteen Fireballs",
+                "description": "Take Squizzard's Sandy Sinkhole in Slipsand Galaxy throwing no more than 16 fireballs in the fight.",
+                "icon": "638989"
+            },
+            {
+                "name": "generator_no_yoshi",
+                "displayName": "Solo Assault",
+                "description": "Take the Grand Star of Bowser's Fortified Fortress in Bowser's Galaxy Generator without Yoshi.",
+                "icon": "639020"
+            }
+        ]
+    },
+    "nebula": {
+        "repository": "keepvaibin/nebula",
+        "license": "GPL-3.0",
+        "achievements": [
+            {
+                "name": "first_star",
+                "displayName": "A Star Is Born",
+                "description": "Grab your very first Power Star."
+            },
+            {
+                "name": "gateway",
+                "displayName": "Welcome Aboard",
+                "description": "Finish talking to Rosalina in the Comet Observatory after the first Grand Star."
+            },
+            {
+                "name": "robot_reactor",
+                "displayName": "Mega Takedown",
+                "description": "Topple Bowser Jr.'s Robot Reactor and bring the Fountain back to life."
+            },
+            {
+                "name": "star_reactor",
+                "displayName": "Reactor Overload",
+                "description": "Defeat Bowser in Bowser's Star Reactor and fire up the Kitchen."
+            },
+            {
+                "name": "airship_armada",
+                "displayName": "Sink the Fleet",
+                "description": "Sink Bowser Jr.'s Airship Armada and open the Bedroom."
+            },
+            {
+                "name": "dark_matter",
+                "displayName": "Anti-Matter? I Barely Know Her!",
+                "description": "Defeat Bowser in Bowser's Dark Matter Plant and restart the Engine Room."
+            },
+            {
+                "name": "lava_reactor",
+                "displayName": "Too Hot to Handle",
+                "description": "Cool down Bowser Jr.'s Lava Reactor and open the Garden."
+            },
+            {
+                "name": "luigi_found",
+                "displayName": "Found You, Luigi!",
+                "description": "Rescue Luigi from the haunted mansion in Ghostly Galaxy."
+            },
+            {
+                "name": "halfway",
+                "displayName": "Halfway There",
+                "description": "Collect 60 Power Stars."
+            },
+            {
+                "name": "ending",
+                "displayName": "The Universe Reborn",
+                "description": "Defeat Bowser in Bowser's Galaxy Reactor and save the universe."
+            },
+            {
+                "name": "storybook",
+                "displayName": "The Mother of Stars",
+                "description": "Read every chapter of Rosalina's storybook."
+            },
+            {
+                "name": "stars120",
+                "displayName": "Super Mario Galaxy",
+                "description": "Collect all 120 Power Stars."
+            },
+            {
+                "name": "luigi120",
+                "displayName": "Super Luigi Galaxy",
+                "description": "Collect all 120 Power Stars as Luigi."
+            },
+            {
+                "name": "grandfinale",
+                "displayName": "Grand Finale",
+                "description": "Celebrate in the Grand Finale Galaxy and get its Power Star."
+            },
+            {
+                "name": "comets",
+                "displayName": "Comet Chaser",
+                "description": "Clear every Speedy Comet, Daredevil Comet, Cosmic Comet and Fast Foe Comet."
+            },
+            {
+                "name": "daredevil",
+                "displayName": "One-Hit Wonder",
+                "description": "Clear every Daredevil Comet, where a single hit costs a life."
+            },
+            {
+                "name": "cosmic",
+                "displayName": "Light-Years Ahead",
+                "description": "Win every Cosmic Comet race against your cosmic double."
+            },
+            {
+                "name": "speedy",
+                "displayName": "Beat the Clock",
+                "description": "Clear every Speedy Comet before time runs out."
+            },
+            {
+                "name": "purplecoins",
+                "displayName": "Purple Reign",
+                "description": "Get the Power Star from every purple coin challenge."
+            },
+            {
+                "name": "hidden",
+                "displayName": "Hidden Treasures",
+                "description": "Find every hidden Power Star."
+            },
+            {
+                "name": "wayfarer",
+                "displayName": "Galactic Wayfarer",
+                "description": "Get at least one Power Star in every galaxy."
+            },
+            {
+                "name": "greenstars",
+                "displayName": "Going Green",
+                "description": "Find all three Green Stars."
+            },
+            {
+                "name": "trials",
+                "displayName": "Trial Run",
+                "description": "Conquer Rolling Gizmo Galaxy, Loopdeeswoop Galaxy and Bubble Blast Galaxy."
+            },
+            {
+                "name": "lumas",
+                "displayName": "All You Can Eat",
+                "description": "Feed every Hungry Luma until it transforms into a new galaxy."
+            },
+            {
+                "name": "bank",
+                "displayName": "Star Bit Tycoon",
+                "description": "Stash away 9,999 Star Bits."
+            },
+            {
+                "name": "lives",
+                "displayName": "1UP Hoarder",
+                "description": "Stock up the maximum of 99 lives."
+            },
+            {
+                "name": "no_miss_ending",
+                "displayName": "One-Life Wonder",
+                "description": "Defeat Bowser in Bowser's Galaxy Reactor without ever losing a life.",
+                "hidden": true
+            },
+            {
+                "name": "no_miss_120",
+                "displayName": "Cosmic Immortal",
+                "description": "Collect all 120 Power Stars without losing a life, then beat Bowser in Bowser's Galaxy Reactor once more.",
+                "hidden": true
+            },
+            {
+                "name": "first_comet",
+                "displayName": "Wish Upon A Star",
+                "description": "Clear your first Prankster Comet challenge."
+            },
+            {
+                "name": "red_star",
+                "displayName": "All Aboard Air Mario!",
+                "description": "Find the Red Star and take to the skies as Flying Mario."
+            },
+            {
+                "name": "first_luma",
+                "displayName": "Snack Time",
+                "description": "Feed a Hungry Luma until it transforms into a new galaxy."
+            },
+            {
+                "name": "luigi_play",
+                "displayName": "Green Means Go",
+                "description": "Get a Power Star as Luigi."
+            },
+            {
+                "name": "bits1000",
+                "displayName": "Pocketful of Star Bits",
+                "description": "Stash away 1,000 Star Bits."
+            },
+            {
+                "name": "lives50",
+                "displayName": "Life of the Party",
+                "description": "Have 50 lives in reserve at once."
+            },
+            {
+                "name": "coins999",
+                "displayName": "Coin-noisseur",
+                "description": "Collect 999 coins over your adventures."
+            }
+        ]
     }
 }

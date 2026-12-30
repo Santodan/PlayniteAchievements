@@ -13,6 +13,16 @@
         <StackPanel Margin="20">
             <Border Style="{StaticResource SettingGroupCardStyle}">
                 <StackPanel>
+                    <TextBlock Text="Updates" Style="{StaticResource SubSectionHeaderStyle}"/>
+                    <controls:SettingRow Label="Extension updates"
+                                         Hint="Check GitHub now for a newer version of the Santodan fork. Works even when notifications are disabled.">
+                        <Button Content="Check for update" Click="CheckForUpdate_Click" MinWidth="130"
+                                Padding="{StaticResource PlayAch.Thickness.ButtonPadding.Wide}"/>
+                    </controls:SettingRow>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SettingGroupCardStyle}">
+                <StackPanel>
                     <TextBlock Text="Cached unlock protection" Style="{StaticResource SubSectionHeaderStyle}"/>
                     <controls:SettingRow Label="Preserve cached unlocks on refresh"
                                          Hint="When enabled, refreshes keep previously unlocked achievements even if the provider reports them locked. Disable to accept the selected account's current unlock states, including zero unlocks. Failed or empty responses remain protected.">

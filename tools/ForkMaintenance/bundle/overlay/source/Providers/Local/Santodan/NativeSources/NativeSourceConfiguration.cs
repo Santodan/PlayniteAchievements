@@ -32,7 +32,8 @@ namespace PlayniteAchievements.Providers.Local
                     case "markerpatch": case "madnesspatch": return "EA";
                     case "ladxhd": case "dusklight": case "ghostship": case "dkrr":
                     case "smb1r": case "sms": case "smseclipse":
-                    case "smas": case "rr64": case "gdiffuser": case "nectar": case "nectar2": return "RetroAchievements";
+                    case "smas": case "rr64": case "gdiffuser": case "nectar": case "nectar2":
+                    case "savagewind": case "supernova1": case "supernova2": case "nebula": return "RetroAchievements";
                     default: return "Local";
                 }
             }
@@ -65,8 +66,8 @@ namespace PlayniteAchievements.Providers.Local
         {
             Option("auto", "Automatic detection", "Detect from this game's install folder. Select a source and paths below when detection is ambiguous."),
             Option("kytyps5", "KytyPS5", "Kyty root: _Trophies/<title>/trophies_<user>_<service>.json. Schema: game/sce_sys/trophy2/trophyNN.ucp. Select the exact save and UCP if several users or sets exist."),
-            Option("ps3recomp", "PS3 Recomp", "Save: NPWRnnnnn.json in gamedata/trophies, user/trophies or the folder installer/launch.txt declares. Schema: PS3_GAME/TROPDIR/<NPWR>/TROPHY.TRP. Unlock time: timestamp (Unix) or tick (microseconds since 0001)."),
-            Option("ps4recomp", "PS4 Recomp", "Save: trophies.log, last_run.log, unlocked.txt, or trophy/trophyNN.txt; GOW3rehooked: _rehooked_/saves/trophies.txt beside eboot.bin; Lantern Engine (Bloodborne): trophies.log in the launcher's player profile. Schema: sce_sys/trophy/trophyNN.trp, extracted TROP.XML, or trophies.tsv (Lantern: the dump its launcher names). Select one trophy set per Playnite game."),
+            Option("ps3recomp", "PS3 Recomp", "Save: NPWRnnnnn.json in gamedata/trophies, user/trophies or the folder installer/launch.txt declares; text saves NPWRnnnnn_NN.txt in userdata/trophies (God of War Collection PC) or userdata/dev_hdd0/home/<user>/trophy (Killzone 2 K2XPC), with the disc copy its settings name (folder or decrypted .iso). A port holding several games uses the Playnite name, or the NPWR set entered as the collection game. Schema: PS3_GAME/TROPDIR/<NPWR>/TROPHY.TRP. Unlock time: timestamp (Unix) or tick (microseconds since 0001)."),
+            Option("ps4recomp", "PS4 Recomp", "Save: trophies.log, last_run.log, unlocked.txt, or trophy/trophyNN.txt; GOW3rehooked: _rehooked_/saves/trophies.txt beside eboot.bin; Lantern Engine (Bloodborne): trophies.log in the launcher's player profile; The Order: 1886: user/order1886/trophies/<CUSA>/<NPWR>/user-N/unlocks.txt. Schema: sce_sys/trophy/trophyNN.trp, extracted TROP.XML, or trophies.tsv (Lantern: the dump its launcher names). Select one trophy set per Playnite game."),
             Option("x360recomp", "Xbox 360 Recomp / ReXGlue", "Save: achievements/<TITLEID>.toml, Achievements/<TITLEID>/<XUID>.tsv, SaveData/Achievements.json, or XEXRecomp's hdd/achievements.bin (title from assets/default.xex). Also searches Documents/<game>/achievements. Select a profile file when several exist. Schema: JSON achievement definitions or an extracted trophy/achievement list."),
             Option("evac", "EVAC collection launcher", "Install: EVAC PC LABEL.exe with games/catalogue.json or release.json. PS4 games: user-data/<id>/<profile>/profiles/1000/<CUSA>/trophy/service-<set>/unlocks.bin, trophy list from game-data/<id>/sce_sys/trophy. Xbox 360 games: user-data/<id>/<profile>/achievements/<TITLEID>.toml. All profiles are merged. Enter the game id as the collection game when the name does not match."),
             Option("cogbox", "Gears of War — COGBox", "Install: CogBox.exe with Gears1/Gears2/Gears3/Judgment folders. Save: <game>/user and user-p<N>/achievements/<TITLEID>.toml (all profiles merged). Definitions: achievements/<TITLEID>/catalog.txt with icons, else dbox.tools. Collection game: gears1, gears2, gears3 or judgment."),
@@ -93,7 +94,11 @@ namespace PlayniteAchievements.Providers.Local
             Option("deadnation", "Dead Nation — PS4 Recompiled", "Save: <install>/save/trophies.dat, or the save= folder of paths.ini (16-byte trophy flags)."),
             Option("projectdream", "Sonic Dream Team — Project Dream", "Save: <install>/PCSaveData/achievements.txt (one unlocked id per line). Definitions: bundled list of 46; <install>/achievements-schema.json or a JSON file selected in Local Overrides replaces it."),
             Option("protoachievements", "Prototype — ProtoAchievements mod", "Install: prototypef.exe. Save: <install>/ProtoAchievementsDisplay.ini (unlocked, unlocked_at per achievement). Definitions: bundled list of 41 (the console trophies the mod copies)."),
-            Option("meritline", "Grand Theft Auto VI — Meritline mod", "Install: larp.exe. Save: %LOCALAPPDATA%/victory/Achievements/progress.txt, or the folder AmericasLauncher's runner sets (VICTORY_ACH_DIR). Definitions: bundled list of 54 with progress in percent.")
+            Option("meritline", "Grand Theft Auto VI — PC runtimes", "Install: larp.exe or another LARP-family runtime (VODKA, Tequila, Clancy, ...). Save: the Meritline mod's %LOCALAPPDATA%/victory/Achievements/progress.txt, the runtime's own store or the folder AmericasLauncher sets, plus the SumoNoir, Achievements Enhanced and Local Achievements mods and the runtimes that record by themselves; all are merged. Definitions: bundled list of 54 with progress in percent."),
+            Option("savagewind", "The Legend of Zelda: Breath of the Wild — Savage Wind", "Save: <install>/achievements.txt. Turn achievements on in the game's Gameplay options."),
+            Option("supernova1", "Super Mario Galaxy — SuperNova1", "Save: <install>/achievements-smg1.txt, or user/achievements-smg1.txt."),
+            Option("supernova2", "Super Mario Galaxy 2 — SuperNova2", "Save: <install>/achievements-smg2.txt, or user/achievements-smg2.txt."),
+            Option("nebula", "Super Mario Galaxy — Nebula", "Save: %LOCALAPPDATA%/Nebula/achievements.ini, or data/achievements.ini beside portable.txt.")
         };
         private static NativeSourceOption Option(string key, string name, string files) => new NativeSourceOption { Key = key, Name = name, Files = files };
         public static NativeSourceOption Find(string key) => Sources.FirstOrDefault(s => s.Key == key);

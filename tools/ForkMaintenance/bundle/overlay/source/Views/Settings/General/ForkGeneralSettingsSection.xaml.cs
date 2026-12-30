@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Playnite.SDK;
 using PlayniteAchievements.Models;
+using PlayniteAchievements.Services.ReleaseMonitoring;
 
 namespace PlayniteAchievements.Views.Settings.General
 {
@@ -32,6 +34,41 @@ namespace PlayniteAchievements.Views.Settings.General
             catch (Exception ex)
             {
                 _plugin.PlayniteApi.Dialogs.ShowErrorMessage(ex.Message, "Debug mode");
+            }
+        }
+
+        private async void CheckForUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            const string title = "Check for update";
+            var dialogs = _plugin.PlayniteApi.Dialogs;
+            var button = (Button)sender;
+            button.IsEnabled = false;
+            button.Content = "Checking...";
+            try
+            {
+                // Off the UI thread: the first request can block on proxy discovery.
+                var status = await Task.Run(() => ForkReleaseMonitor.GetUpdateStatusAsync());
+                if (status.Newer == null)
+                {
+                    dialogs.ShowMessage($"You have the latest version ({status.Installed}).", title,
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else if (dialogs.ShowMessage(
+                    $"Version {status.Newer} is available. You have {status.Installed}.\n\nOpen the releases page?", title,
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo { FileName = ForkReleaseMonitor.ForkReleasesUrl, UseShellExecute = true });
+                }
+            }
+            catch (Exception ex)
+            {
+                dialogs.ShowErrorMessage("The update check failed: " +
+                    (ex is TaskCanceledException ? "GitHub did not answer in time." : ex.Message), title);
+            }
+            finally
+            {
+                button.Content = title;
+                button.IsEnabled = true;
             }
         }
 

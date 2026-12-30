@@ -18,8 +18,8 @@
 
 ## Achievement Watcher Next compatibility - 2026-11-23
 
-- Local save handling follows Achievement Watcher Next (AWN) commit `f9903eb`
-  (3.12.8). `source/Providers/Local/Santodan/AWN_SYNC.md` maps each AWN file to the
+- Local save handling follows Achievement Watcher Next (AWN), last compared at commit
+  `72ac84a2` (v3.13.3-nightly.75, 2026-12-30). `source/Providers/Local/Santodan/AWN_SYNC.md` maps each AWN file to the
   fork code and lists what is deliberately not ported; the upstream-update skill
   compares against AWN on every upstream update and updates that file.
 - `LocalSavesProvider.AwnCompat.cs`: RLD! hex values, ALI213, 3DM, Hoodlum times,
@@ -162,6 +162,16 @@
   (`NativeX360Ports.json` regenerated from AWN). Collection games are picked by the
   collection-game field or the Playnite name. RUNE spelling twins never relock an
   unlocked entry (`ApplyIniField`). Fixtures: `NativeSourceAwnPortsTests`.
+- AWN 3.13.3 additions (`NativeSourceReader.AwnRecompPorts.cs`, #93):
+  sources `savagewind`, `supernova1`, `supernova2` and `nebula` with bundled lists; God of
+  War Collection PC and Killzone 2 (K2XPC) text saves in `ps3recomp`, with definitions from
+  the disc copy (folder or decrypted `.iso`); The Order: 1886 sealed `unlocks.txt` in
+  `ps4recomp`; more GTA VI runtimes in `meritline`, merging every recorder found. A file still
+  being written, or with a wrong seal, fails the read and keeps cached unlocks.
+  Version 1 `TROPHY.TRP` files (48-byte header) load. Fixtures:
+  `NativeSourceAwnRecompPortsTests`. Not tried with real game installs.
+- SteamFix (FreeTP.Org) saves in `<install>\FreeTP\UserData\Achievements.ini` are found, and a
+  section with only a `time` counts as unlocked.
 
 ## Local refresh completion and automatic capstones - 2026-11-07
 
@@ -888,6 +898,12 @@ Primary fork areas:
   persistence callback. `ForkReleaseStartupTests` guards this integration (#91).
   With notifications enabled, a newer fork manifest version produces a clickable
   Playnite notification once per version. Upstream monitoring stays inactive.
+- `PlayniteAchievementsPlugin.CheckForUpdatesNow()` is called by name from the StartPage
+  Enhanced updates button: keep it public, without parameters, returning the newer version or
+  null. This manual check works with notifications disabled and announces a version again.
+- **Santodan-Fork > General** has a `Check for update` button. It reports the latest version, a
+  newer version (offering the releases page) or a failed check, and never saves settings, so
+  unsaved edits can still be cancelled (`ForkReleaseMonitor.GetUpdateStatusAsync`).
 - Upstream and fork release monitoring still point at their intended
   repositories.
 - `source/extension.yaml` and `InstallerManifest.yaml` are edited manually and

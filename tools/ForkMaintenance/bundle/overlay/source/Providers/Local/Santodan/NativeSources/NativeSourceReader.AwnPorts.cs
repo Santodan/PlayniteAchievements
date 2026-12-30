@@ -119,22 +119,23 @@ namespace PlayniteAchievements.Providers.Local
         // ---- Meritline (Grand Theft Auto VI, AWN meritline.js) ----
 
         // progress.txt where AmericasLauncher's runner sends Meritline (VICTORY_ACH_DIR), then its default
-        // %LOCALAPPDATA%\victory\Achievements; the one written last is read.
-        internal static IEnumerable<string> MeritlineSaves()
+        // %LOCALAPPDATA%\victory\Achievements, then the other recorders; every one that exists is merged.
+        internal static IEnumerable<string> MeritlineSaves(string root = null)
         {
             var files = new List<string>();
             var moved = MeritlineLauncherDir();
             if (!string.IsNullOrWhiteSpace(moved)) files.Add(Path.Combine(moved, "progress.txt"));
-            if (!string.IsNullOrWhiteSpace(Local)) files.Add(Path.Combine(Local, "victory", "Achievements", "progress.txt"));
-            var newest = files.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-            return newest != null ? new[] { newest } : files.Take(1);
+            files.AddRange(Gta6RecordFiles(root));
+            return files;
         }
 
         private static readonly Dictionary<string, string[]> MeritlineRunners = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["cnf:community"] = new[] { "CnfCommunityFolder", "CNF-Larp-Community" }, ["cnf"] = new[] { "CnfFolder", "CNF-Larp" },
             ["cnf:official"] = new[] { "CnfFolder", "CNF-Larp" }, ["cnf:amd"] = new[] { "CnfAmdFolder", "CNF-Larp-AMD" },
-            ["revictory"] = new[] { "ReVIctoryFolder", "victory" },
+            ["revictory"] = new[] { "ReVIctoryFolder", "victory" }, ["cnf:gimzzy"] = new[] { "", "gimzzylarp" },
+            ["vodka"] = new[] { "VodkaInstallDir", "vodka" }, ["lmb"] = new[] { "", "larp-more-better" }, ["minixs"] = new[] { "MiniXsLinkedDir", "minixs" },
+            ["victory-bogdy"] = new[] { "", "VIctoryBogdy" }, ["darner"] = new[] { "DarnerFolder", "darner" }, ["foxhound"] = new[] { "FoxHoundFolder", @"AmericasLauncher\foxhound" },
         };
 
         // The folder AmericasLauncher's selected runner gives Meritline: launch-options.json Env,
@@ -147,9 +148,12 @@ namespace PlayniteAchievements.Providers.Local
             if (config == null) return "";
             var id = ((string)config["OneClickRunnerId"] ?? (string)config["SelectedRunnerId"] ?? "").ToLowerInvariant();
             if (!MeritlineRunners.TryGetValue(id, out var runner)) return "";
-            var named = (string)config[runner[0]];
+            var named = runner[0].Length > 0 ? (string)config[runner[0]] : null;
             var runnerRoot = !string.IsNullOrWhiteSpace(named) && Path.IsPathRooted(named.Trim()) ? named.Trim() : Path.Combine(Local, runner[1]);
-            var env = JsonObject(Path.Combine(home, "launch-options.json"), 64 * 1024)?[id]?["Env"] as JObject;
+            // runners.<id>.env, or <id>.Env before AmericasLauncher 1.9.
+            var options = JsonObject(Path.Combine(home, "launch-options.json"), 1024 * 1024);
+            var saved = (options?["runners"] as JObject)?[id] as JObject ?? options?[id] as JObject;
+            var env = saved?["env"] as JObject ?? saved?["Env"] as JObject;
             var value = (string)env?.Properties().FirstOrDefault(p => p.Name.Equals("VICTORY_ACH_DIR", StringComparison.OrdinalIgnoreCase))?.Value ?? "";
             var script = Path.Combine(runnerRoot, "bin", "launch.ps1");
             try
@@ -176,16 +180,18 @@ namespace PlayniteAchievements.Providers.Local
         internal static Dictionary<int, KeyValuePair<int, long>> ParseMeritline(string text, int count)
         {
             var progress = new Dictionary<int, KeyValuePair<int, long>>();
+            text = string.Join("\n", Gta6Rows((text ?? "").TrimStart('\uFEFF')));
             var header = false;
             foreach (var raw in (text ?? "").TrimStart('﻿').Split('\n'))
             {
                 var line = raw.Trim();
                 if (line.StartsWith("#", StringComparison.Ordinal)) { header = true; continue; }
-                var row = Regex.Match(line, @"^(\d{1,9})\s+(\d{1,9})\s+(\d{1,12})$");
+                var row = Regex.Match(line, @"^(\d{1,9})\s+(\d{1,9})(?:\s+(\d{1,12})(?:\s+imported)?)?$");
                 if (!row.Success) continue;
                 var id = int.Parse(row.Groups[1].Value, CultureInfo.InvariantCulture);
                 var percent = Math.Min(int.Parse(row.Groups[2].Value, CultureInfo.InvariantCulture), 100);
-                var time = long.Parse(row.Groups[3].Value, CultureInfo.InvariantCulture);
+                var time = row.Groups[3].Success ? long.Parse(row.Groups[3].Value, CultureInfo.InvariantCulture) : 0;
+                if (time == 1) time = 0; // the SumoNoir mod's unknown time
                 if (id < 1 || id > count) continue;
                 var known = progress.TryGetValue(id, out var k) ? k : new KeyValuePair<int, long>(0, 0);
                 progress[id] = new KeyValuePair<int, long>(Math.Max(known.Key, percent), time == 0 ? known.Value : known.Value == 0 ? time : Math.Min(known.Value, time));

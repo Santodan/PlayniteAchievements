@@ -39,8 +39,8 @@ namespace PlayniteAchievements.Providers.Local
         {
             switch (source)
             {
-                case "ps3recomp": return new[] { "NPWR*.json" };
-                case "ps4recomp": return new[] { "trophies.log", "last_run.log", "unlocked.txt", "trophy*.txt", "progress_user*.txt", "trophies.json", "trophies.dat", "CUSA*-user*.bin" };
+                case "ps3recomp": return new[] { "NPWR*.json", "NPWR*.txt" };
+                case "ps4recomp": return new[] { "trophies.log", "last_run.log", "unlocked.txt", "trophy*.txt", "progress_user*.txt", "trophies.json", "trophies.dat", "CUSA*-user*.bin", "unlocks.txt" };
                 case "x360recomp": return new[] { "*.toml", "*.tsv", "Achievements.json" };
                 case "markerpatch": return new[] { "settings.txt" };
                 case "madnesspatch": return new[] { "Achievements.txt" };
@@ -63,6 +63,10 @@ namespace PlayniteAchievements.Providers.Local
                 case "projectdream": return new[] { "achievements.txt" };
                 case "protoachievements": return new[] { "ProtoAchievementsDisplay.ini" };
                 case "meritline": return new[] { "progress.txt" };
+                case "savagewind": return new[] { "achievements.txt" };
+                case "supernova1": return new[] { "achievements-smg1.txt" };
+                case "supernova2": return new[] { "achievements-smg2.txt" };
+                case "nebula": return new[] { "achievements.ini" };
                 case "recomplauncher": return new[] { "store.json" };
                 case "evac": return new[] { "unlocks.bin", "*.toml" };
                 case "cogbox": return new[] { "*.toml" };

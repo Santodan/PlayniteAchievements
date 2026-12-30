@@ -1,5 +1,18 @@
 # Fork maintenance bundle
 
+## Achievement Watcher Next 3.13.3 ports and manual update check - 2026-12-30
+
+Captures the Local ports from AWN `72ac84a2` (Savage Wind, SuperNova1/2, Nebula, God of War
+Collection PC, Killzone 2 K2XPC, The Order: 1886, more GTA VI runtimes), SteamFix saves, version 1
+`TROPHY.TRP` files (#93), `CheckForUpdatesNow()` for the StartPage Enhanced updates button,
+and the `Check for update` button in Santodan-Fork > General.
+Refreshed against the unchanged v4.3.4 baseline (`3aa335410848f621e50088e4c92acd2befd2d0e6`): 295
+overlays (2 new), 3 localization recipes. Preflight and actual replay passed, and all 2900 compared
+files matched the working tree. The Release rebuild succeeded; the full test run had 6483 passes and
+three failures: DayCounts_FollowUnlockTimeOverrides_AndSkipAManuallyLinkedGames,
+BundledToastTemplate_LoadsThroughTheRuntimeXamlParser and
+HelperExe_CarriesAFullVersionResourceAndManifest. Live checks in Playnite are pending.
+
 ## Exophase verification for metadata lookups - 2026-12-23
 
 Local games that use Exophase only for icons or rarity never reached the verification window (#93).

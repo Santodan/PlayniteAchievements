@@ -1,4 +1,4 @@
-NativePortDefinitions.json contains the achievement definition data for sixteen
+NativePortDefinitions.json contains the achievement definition data for twenty
 ports, selected without changes to their entries from Achievement Watcher Next.
 Its "projectdream" entry (Sonic Dream Team) is not from AWN: the achievement ids,
 names and descriptions were extracted from the game's English strings (v1.10.1)
@@ -8,9 +8,13 @@ m.exophase.com at runtime, as for the other Exophase-backed ports.
 Sonic Dream Team is a trademark of SEGA.
 The first six were taken at:
 https://github.com/Shirowwww/Achievement-Watcher-Next/blob/9069ff6a6b3ef59837f42ac13d0f79513918fef0/app/assets/recomp-ports.json
-The remaining ten (smas, rr64, gdiffuser, nectar, nectar2, fh2azimuth, sanctuary,
+The next ten (smas, rr64, gdiffuser, nectar, nectar2, fh2azimuth, sanctuary,
 issn, issnfl, deadnation) were taken at:
 https://github.com/Shirowwww/Achievement-Watcher-Next/blob/f9903eb404f0eedf152144c576f197dcd96e2950/app/assets/recomp-ports.json
+The last four (savagewind, supernova1, supernova2, nebula) were taken from the
+same file at commit 72ac84a2 (v3.13.3-nightly.75):
+https://github.com/Shirowwww/Achievement-Watcher-Next/blob/72ac84a2/app/assets/recomp-ports.json
+The SuperNova icons load from media.retroachievements.org at runtime.
 
 Achievement Watcher Next fork maintained by Shirowwww
 Copyright (c) 2026 Shirowwww and contributors.
@@ -30,6 +34,10 @@ Trinculo54/fh2-achievements: GPL-3.0
 CaduGimenes/SanctuaryPort: GPL-2.0
 Liondarkz/issn_pc (Second Son and First Light): GPL-2.0
 rcostanza/dead-nation-ps4-recomp: GPL-2.0
+Revivedx/SavageWindRecomp: MIT
+gminustwo/SuperNova1: MIT
+gminustwo/SuperNova2: MIT
+keepvaibin/nebula: GPL-3.0
 
 Copyright belongs to the respective project contributors. Definition data is
 provided without warranty. Source for the distributed data is the JSON file

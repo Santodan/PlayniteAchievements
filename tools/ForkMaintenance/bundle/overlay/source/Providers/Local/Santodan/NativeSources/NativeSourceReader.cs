@@ -30,6 +30,8 @@ namespace PlayniteAchievements.Providers.Local
         // A layout within a source (rehooked, lantern, xlive-steamworks, evac-ps4, evac-xbox360) and the
         // game read from a collection launcher or RecompLauncher.
         public string Port, CollectionId;
+        // The trophy set inside a disc image named by Schema.
+        public string SchemaEntry;
         public bool Success;
         // Files came from a recursive search of the install folder (NativeDeepScan).
         public bool DeepScan;
@@ -113,7 +115,7 @@ namespace PlayniteAchievements.Providers.Local
                 "smas:SuperMarioAllStars", "rr64:RoadRash64Recompiled", "gdiffuser:G-Diffuser", "gdiffuser:G-Diffuser-JP",
                 "nectar2:pikmin2_pc", "nectar2:pikmin2_pc-usa", "nectar2:nectar2", "nectar2:nectar2-pal", "nectar:nectar", "nectar:nectar-pal",
                 "fh2azimuth:azimuth", "sanctuary:SanctuaryPort", "issn:inFAMOUS Second Son", "issn:Play inFAMOUS Second Son", "deadnation:deadnation", "projectdream:ProjectDream",
-                "protoachievements:prototypef", "meritline:larp" })
+                "protoachievements:prototypef", "meritline:larp", "savagewind:savagewind", "supernova1:nova1recomp", "supernova2:nova2recomp" })
             {
                 var pair = entry.Split(':');
                 if (executables.Any(e => string.Equals(e, pair[1], StringComparison.OrdinalIgnoreCase) ||
@@ -121,14 +123,16 @@ namespace PlayniteAchievements.Providers.Local
                     // One issn_pc launcher plays both games; First Light only when only its trophies exist.
                     return pair[0] == "issn" && !IssnSaves(root, "issn").Any(File.Exists) && IssnSaves(root, "issnfl").Any(File.Exists) ? "issnfl" : pair[0];
             }
+            if (IsNebula(root, executables)) return "nebula";
+            if (IsGta6Runtime(root)) return "meritline";
             if (File.Exists(Path.Combine(root, "ps3recomp.toml")) || File.Exists(Path.Combine(root, "ps3recomp", "libs", "network", "sceNpTrophy.c")) ||
                 File.Exists(Path.Combine(root, "installer", "launch.txt"))) return "ps3recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy2"))) return "kytyps5";
-            if (IsRehooked(root) || IsLantern(root)) return "ps4recomp";
+            if (IsRehooked(root) || IsLantern(root) || IsSealedPs4(root)) return "ps4recomp";
             if (Directory.Exists(Path.Combine(root, "sce_sys", "trophy")) &&
                 new[] { "run.py", "trophies.log", "trophies.tsv", "unlocked.txt" }.Any(n => File.Exists(Path.Combine(root, n)))) return "ps4recomp";
             // A PS3 port that has already run: its NPWRnnnnn.json sits in gamedata/ or user/trophies.
-            if (!Directory.Exists(Path.Combine(root, "sce_sys")) && HasPs3Saves(root)) return "ps3recomp";
+            if (!Directory.Exists(Path.Combine(root, "sce_sys")) && (HasPs3Saves(root) || IsPs3TextPort(root))) return "ps3recomp";
             if (Files(Path.Combine(root, "achievements"), "*.toml", 1).Any() || File.Exists(Path.Combine(root, "SaveData", "Achievements.json"))) return "x360recomp";
             if (executables.Any(e => NativeX360PortTable.All.Any(p => p.Exes.Any(x => string.Equals(Path.GetFileNameWithoutExtension(x), e, StringComparison.OrdinalIgnoreCase))))) return "x360recomp";
             // XEXRecomp keeps hdd\achievements.bin beside its exe; a launcher's data folder holds the game in runtime.
@@ -216,11 +220,17 @@ namespace PlayniteAchievements.Providers.Local
                     saves = new[] { Path.Combine(sms, r.Source == "sms" ? "achievements.txt" : "achievements-eclipse.txt") }; break;
                 case "ps3recomp":
                     saves = Ps3Saves(root).ToList();
+                    if (!saves.Any() && ResolvePs3Text(r, c, context, out saves, out schemas)) break;
                     schemas = Files(root, "TROPHY.TRP", 5).ToList();
                     // No disc: the console set the runtime keeps beside its JSON or copies to dev_hdd0 (#263, #280).
                     if (!schemas.Any()) schemas = Ps3SetDefinitions(root, saves); break;
                 case "protoachievements": saves = new[] { Path.Combine(root, "ProtoAchievementsDisplay.ini") }; break;
-                case "meritline": saves = MeritlineSaves(); break;
+                case "meritline": saves = FirstAndExtra(r, MeritlineSaves(root)); break;
+                case "savagewind": saves = new[] { Path.Combine(root, "achievements.txt") }; break;
+                case "supernova1": case "supernova2":
+                    var nova = r.Source == "supernova1" ? "achievements-smg1.txt" : "achievements-smg2.txt";
+                    saves = FirstAndExtra(r, new[] { Path.Combine(root, nova), Path.Combine(root, "user", nova) }); break;
+                case "nebula": saves = new[] { NebulaSave(root) }; break;
                 case "evac": ResolveEvac(r, c, context, out saves, out schemas); break;
                 case "cogbox": ResolveCogbox(r, c, context, out saves, out schemas); break;
                 case "recomplauncher":
@@ -280,6 +290,7 @@ namespace PlayniteAchievements.Providers.Local
                         schemas = set != null ? new[] { set } : new string[0];
                         saves = lantern[1].Length == 0 ? new string[0] : FirstAndExtra(r, new[] { "trophies.log", "trophies.json", "trophies.dat" }.Select(n => Path.Combine(lantern[1], n))); break;
                     }
+                    if (IsSealedPs4(root)) { ResolveSealedPs4(r, out saves, out schemas); break; }
                     schemas = Files(Path.Combine(root, "sce_sys", "trophy"), "*.trp", 0).Concat(Files(root, "TROP.XML", 4)).Concat(Files(root, "trophies.tsv", 1)).ToList();
                     var uncharted = Regex.Match(c.CollectionGame ?? "", "^u([123])$");
                     if (uncharted.Success)
@@ -376,6 +387,7 @@ namespace PlayniteAchievements.Providers.Local
                 if (r.Source == "xlln") return NativeXllnReader.Schema(r.Schema, r.TitleId, cache);
                 var ext = Path.GetExtension(r.Schema).ToLowerInvariant();
                 if (ext == ".trp" || ext == ".ucp" || ext == ".xml" || ext == ".sfm" || ext == ".esfm") return NativeTrophyReader.Read(r.Schema, cache);
+                if (ext == ".iso" && r.Source == "ps3recomp") return Ps3IsoSchema(r, cache);
                 if (ext == ".json") return JsonSchema(JToken.Parse(Text(r.Schema)), Path.GetDirectoryName(r.Schema));
                 if (ext == ".tsv") return TsvSchema(Text(r.Schema));
                 if (r.Source == "markerpatch" || r.Source == "madnesspatch")
@@ -419,6 +431,7 @@ namespace PlayniteAchievements.Providers.Local
                 case "projectdream": return "https://m.exophase.com/apple/awards/m/";
                 // AWN protoachievements.js: Exophase's pictures of the console trophies the mod copies.
                 case "protoachievements": return "https://m.exophase.com/psn/awards/m/";
+                case "supernova1": case "supernova2": return "https://media.retroachievements.org/Badge/";
                 default: return null;
             }
         }
@@ -518,7 +531,7 @@ namespace PlayniteAchievements.Providers.Local
             if (string.IsNullOrWhiteSpace(r.Save) || string.IsNullOrWhiteSpace(r.Schema)) return;
             if (r.Source == "ps3recomp")
             {
-                var expected = Regex.Match(r.Schema, @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
+                var expected = Regex.Match(r.SchemaEntry ?? r.Schema, @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
                 var actual = Regex.Match(Path.GetFileName(r.Save), @"NPWR\d{5}", RegexOptions.IgnoreCase).Value;
                 if (expected.Length > 0 && actual.Length > 0 && !expected.Equals(actual, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The PS3 save and trophy definitions belong to different NPWR sets.");
             }
@@ -586,6 +599,10 @@ namespace PlayniteAchievements.Providers.Local
         internal static void ReadState(NativeSourceResult r)
         {
             if (r.Source == "recomplauncher") { ApplyUnlocks(r, RecompLauncherUnlocks(RecompLauncherStore(r.Save), r.CollectionId)); return; }
+            if (r.Source == "meritline") { ReadMeritline(r); return; }
+            if (IsTextPort(r.Source)) { ReadMerged(r, f => ParseTextPort(r.Source, Text(f))); return; }
+            if (r.Source == "ps3recomp" && Path.GetExtension(r.Save).Equals(".txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParsePs3Text(Text(f))); return; }
+            if (r.Source == "ps4recomp" && Path.GetFileName(r.Save).Equals("unlocks.txt", StringComparison.OrdinalIgnoreCase)) { ReadMerged(r, f => ParseSealed(Bytes(f, 256 * 1024))); return; }
             if (r.Port == "rehooked")
             {
                 // Whitespace-separated trophy ids, no times; the port skips any other token.
@@ -776,11 +793,6 @@ namespace PlayniteAchievements.Providers.Local
                     break;
                 case "protoachievements":
                     foreach (var pair in ParseProtoAchievements(text)) set(pair.Key, pair.Value.Key, pair.Value.Value, null);
-                    break;
-                case "meritline":
-                    // Unlocked when it has a time, as the mod counts it; the percent is its progress out of 100.
-                    foreach (var pair in ParseMeritline(text, r.Achievements.Count))
-                        set(pair.Key.ToString(CultureInfo.InvariantCulture), pair.Value.Value > 0, Unix(pair.Value.Value.ToString(CultureInfo.InvariantCulture)), pair.Value.Key);
                     break;
                 case "projectdream":
                     // One unlocked id per line, no dates. An id may carry a group prefix (arcadeFTUX.Day_Dreamer2).

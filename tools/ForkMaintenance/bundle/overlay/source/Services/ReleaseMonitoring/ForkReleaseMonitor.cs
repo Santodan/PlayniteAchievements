@@ -13,7 +13,7 @@ namespace PlayniteAchievements.Services.ReleaseMonitoring
     internal sealed class ForkReleaseMonitor
     {
         private const string ForkInstallerManifestUrl = "https://raw.githubusercontent.com/santodan/PlayniteAchievements/main/InstallerManifest.yaml";
-        private const string ForkReleasesUrl = "https://github.com/santodan/PlayniteAchievements/releases/latest";
+        internal const string ForkReleasesUrl = "https://github.com/santodan/PlayniteAchievements/releases/latest";
 
         private readonly IPlayniteAPI _api;
         private readonly PlayniteAchievementsSettings _settings;
@@ -35,52 +35,85 @@ namespace PlayniteAchievements.Services.ReleaseMonitoring
             _logger = logger;
         }
 
-        public async Task CheckForForkReleaseAsync()
+        /// <param name="manual">Asked for by the user: a version that was already announced is announced again.</param>
+        /// <returns>The newer version, or null when there is none or the check failed.</returns>
+        public async Task<string> CheckForForkReleaseAsync(bool manual = false)
         {
             try
             {
-                if (_settings?.Persisted?.EnableNotifications != true)
+                if (_settings?.Persisted == null || (!manual && !_settings.Persisted.EnableNotifications))
                 {
-                    return;
+                    return null;
                 }
 
                 var currentVersion = GetInstalledVersion();
                 if (string.IsNullOrWhiteSpace(currentVersion))
                 {
-                    return;
+                    return null;
                 }
 
                 var forkVersion = await DownloadLatestForkVersionAsync().ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(forkVersion) || !IsVersionNewer(forkVersion, currentVersion))
                 {
-                    return;
+                    return null;
                 }
 
-                if (string.Equals(
+                if (!manual && string.Equals(
                     _settings.Persisted.LastForkReleaseNotificationVersion,
                     forkVersion,
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    return;
+                    return null;
                 }
 
-                _settings.Persisted.LastForkReleaseNotificationVersion = forkVersion;
-                _persistSettings?.Invoke();
+                if (!string.Equals(
+                    _settings.Persisted.LastForkReleaseNotificationVersion,
+                    forkVersion,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    _settings.Persisted.LastForkReleaseNotificationVersion = forkVersion;
+                    _persistSettings?.Invoke();
+                }
 
                 var dispatcher = _api?.MainView?.UIDispatcher;
                 if (dispatcher != null)
                 {
-                    dispatcher.Invoke(() => _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl));
+                    dispatcher.Invoke(() => _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl, manual));
                 }
                 else
                 {
-                    _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl);
+                    _notifications?.ShowForkReleaseAvailable(forkVersion, ForkReleasesUrl, manual);
                 }
+
+                return forkVersion;
             }
             catch (Exception ex)
             {
                 ForkLog.Wrap(_logger)?.Debug(ex, "Failed checking for Santodan fork releases.");
+                return null;
             }
+        }
+
+        /// <summary>
+        /// The settings button's check. It only reports: no notification, and nothing is saved, because
+        /// saving while the settings window is open would also store edits the user may still cancel.
+        /// </summary>
+        /// <returns>The installed version, and the newer one or null when up to date. Throws when the check fails.</returns>
+        public static async Task<(string Installed, string Newer)> GetUpdateStatusAsync()
+        {
+            var installed = GetInstalledVersion();
+            if (string.IsNullOrWhiteSpace(installed))
+            {
+                throw new InvalidOperationException("The installed version could not be read from extension.yaml.");
+            }
+
+            var latest = await DownloadLatestForkVersionAsync().ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(latest))
+            {
+                throw new InvalidOperationException("The latest version could not be read from the release list.");
+            }
+
+            return (installed, IsVersionNewer(latest, installed) ? latest : null);
         }
 
         private static string GetInstalledVersion()
