@@ -118,6 +118,7 @@ The entries below are fork-side changes, grouped by date. When a date includes a
 ## Next release - TBD
 
 - Added a manual update check that the StartPage Enhanced updates button can start
+- Added a `Check for update` button in `Santodan-Fork > General`
 
 ## 2026-12-30 - v4.3.4.3
 

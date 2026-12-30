@@ -13,7 +13,7 @@ namespace PlayniteAchievements.Services.ReleaseMonitoring
     internal sealed class ForkReleaseMonitor
     {
         private const string ForkInstallerManifestUrl = "https://raw.githubusercontent.com/santodan/PlayniteAchievements/main/InstallerManifest.yaml";
-        private const string ForkReleasesUrl = "https://github.com/santodan/PlayniteAchievements/releases/latest";
+        internal const string ForkReleasesUrl = "https://github.com/santodan/PlayniteAchievements/releases/latest";
 
         private readonly IPlayniteAPI _api;
         private readonly PlayniteAchievementsSettings _settings;
@@ -92,6 +92,28 @@ namespace PlayniteAchievements.Services.ReleaseMonitoring
                 ForkLog.Wrap(_logger)?.Debug(ex, "Failed checking for Santodan fork releases.");
                 return null;
             }
+        }
+
+        /// <summary>
+        /// The settings button's check. It only reports: no notification, and nothing is saved, because
+        /// saving while the settings window is open would also store edits the user may still cancel.
+        /// </summary>
+        /// <returns>The installed version, and the newer one or null when up to date. Throws when the check fails.</returns>
+        public static async Task<(string Installed, string Newer)> GetUpdateStatusAsync()
+        {
+            var installed = GetInstalledVersion();
+            if (string.IsNullOrWhiteSpace(installed))
+            {
+                throw new InvalidOperationException("The installed version could not be read from extension.yaml.");
+            }
+
+            var latest = await DownloadLatestForkVersionAsync().ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(latest))
+            {
+                throw new InvalidOperationException("The latest version could not be read from the release list.");
+            }
+
+            return (installed, IsVersionNewer(latest, installed) ? latest : null);
         }
 
         private static string GetInstalledVersion()
