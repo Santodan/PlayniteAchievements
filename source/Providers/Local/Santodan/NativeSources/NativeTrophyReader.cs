@@ -62,7 +62,8 @@ namespace PlayniteAchievements.Providers.Local
                 if (ucp && (U32(header, 4) != 1 || U64(header, 8) < 64 || U64(header, 8) > (ulong)stream.Length)) throw new InvalidDataException("Invalid UCP header.");
                 var count = U32(header, 16);
                 var stride = ucp ? 64U : U32(header, 20);
-                var start = ucp ? (long)U32(header, 20) + 32 : Path.GetFileName(file).Equals("TROPHY.TRP", StringComparison.OrdinalIgnoreCase) ? 64 : 96;
+                // A PS3 package has a 64-byte header ending in 16 zero bytes; version 1 has no such padding, so its first entry name starts there.
+                var start = ucp ? (long)U32(header, 20) + 32 : Path.GetFileName(file).Equals("TROPHY.TRP", StringComparison.OrdinalIgnoreCase) ? U32(header, 4) < 2 && header[48] != 0 ? 48 : 64 : 96;
                 if (count > 4096 || stride < 64 || stride > 4096 || start + count * (long)stride > stream.Length) throw new InvalidDataException("Invalid trophy entry table.");
                 long total = 0;
                 for (var i = 0; i < count; i++)
